@@ -22,9 +22,15 @@
           "from": "user",
           "text": "hola",
           "at": "2026-12-05T18:26:44.499Z"
+        },
+        {
+          "id": "m_mxaqv0x3biz1",
+          "from": "bot",
+          "text": "Maaf, di luar wewenangku 😅 Aku **Nexa Bot** — asisten khusus NEXA STORE (top up game). Aku nggak bisa bantu soal itu.\n\nTanya aku soal **harga game**, **cara top up**, atau **lacak pesanan** ya!",
+          "at": "2026-12-05T18:26:46.503Z"
         }
       ],
-      "lastMessageAt": "2026-12-05T18:26:44.499Z",
+      "lastMessageAt": "2026-12-05T18:26:46.503Z",
       "unreadByOwner": 2,
       "ownerLastReadAt": null
     },
