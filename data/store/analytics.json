@@ -1,60 +1,5 @@
 {
   "days": {
-    "2026-10-19": {
-      "views": 102,
-      "uniques": 8,
-      "byPath": {
-        "/": 29,
-        "/games/free-fire": 8,
-        "/admin/products": 3,
-        "/games": 23,
-        "/games/valorant": 3,
-        "/help": 3,
-        "/track": 19,
-        "/login": 2,
-        "/games/ff-max": 5,
-        "/reports": 2,
-        "/games/fc-mobile": 1,
-        "/games/genshin-impact": 1,
-        "/dev/control": 1,
-        "/admin/chat": 2
-      },
-      "byReferrer": {
-        "langsung": 91,
-        "com.google.android.googlequicksearchbox": 10,
-        "github.com": 1
-      },
-      "byDevice": {
-        "desktop": 86,
-        "mobile": 16
-      },
-      "events": {
-        "chat_open": 9,
-        "order_click": 3,
-        "wa_handoff": 2,
-        "order_track": 4
-      }
-    },
-    "2026-10-21": {
-      "views": 13,
-      "uniques": 4,
-      "byPath": {
-        "/": 11,
-        "/login": 1,
-        "/dev/ai": 1
-      },
-      "byReferrer": {
-        "langsung": 12,
-        "github.com": 1
-      },
-      "byDevice": {
-        "desktop": 12,
-        "mobile": 1
-      },
-      "events": {
-        "chat_open": 7
-      }
-    },
     "2026-10-22": {
       "views": 10,
       "uniques": 3,
@@ -647,6 +592,21 @@
         "mobile": 2
       },
       "events": {}
+    },
+    "2026-12-06": {
+      "views": 4,
+      "uniques": 1,
+      "byPath": {
+        "/games/ff-max": 2,
+        "/games": 2
+      },
+      "byReferrer": {
+        "github.com": 4
+      },
+      "byDevice": {
+        "desktop": 4
+      },
+      "events": {}
     }
   },
   "visitors": {
@@ -727,13 +687,10 @@
     "72fc72178f10ed77fd7f217d": "2026-11-24",
     "44c4824a542af3e6be1fee31": "2026-11-26",
     "284edb811bd87b998bd4a249": "2026-11-29",
-    "7181e666cc791b31a5356ea7": "2026-12-02"
+    "7181e666cc791b31a5356ea7": "2026-12-02",
+    "c831cdc97f90302f0b7e2643": "2026-12-06"
   },
   "recent": [
-    1792387750757,
-    1792388366411,
-    1792388366411,
-    1792388366411,
     1792388475999,
     1792388475999,
     1792388537110,
@@ -1129,6 +1086,10 @@
     1795942065806,
     1795942065806,
     1796203876715,
-    1796203876715
+    1796203876715,
+    1796495028536,
+    1796495028536,
+    1796495028536,
+    1796495028536
   ]
 }
