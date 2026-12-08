@@ -1,6 +1,32 @@
 {
   "orders": [
     {
+      "id": "NEXA-261208-MZ3P",
+      "source": "instant",
+      "summary": "FF MAX — 100 Diamonds",
+      "customerName": "Hii",
+      "items": [
+        {
+          "gameName": "FF MAX",
+          "productName": "100 Diamonds",
+          "price": 13000
+        }
+      ],
+      "total": 13000,
+      "status": "pending",
+      "statusReason": null,
+      "statusUpdatedAt": null,
+      "createdAt": "2026-12-08T16:18:40.564Z",
+      "history": [
+        {
+          "status": "pending",
+          "at": "2026-12-08T16:18:40.564Z",
+          "reason": null
+        }
+      ],
+      "conversationId": "c_b16838f0e762507466e81037"
+    },
+    {
       "id": "NEXA-261124-BR29",
       "source": "cart",
       "summary": "1 item — keranjang",
