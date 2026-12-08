@@ -10,9 +10,15 @@
           "from": "user",
           "text": "[DIAG] test pesan round-trip dari diagnosa bug dashboard",
           "at": "2026-12-08T07:07:44.240Z"
+        },
+        {
+          "id": "m_mxecxecfgihh",
+          "from": "bot",
+          "text": "Ada menu **Laporan** di situs 🐞 — kirim laporan bug, saran fitur, bahkan lampiran screenshot/video.\n\nLaporanmu langsung sampai ke pengembang dan ditindaklanjuti.",
+          "at": "2026-12-08T07:07:47.295Z"
         }
       ],
-      "lastMessageAt": "2026-12-08T07:07:44.240Z",
+      "lastMessageAt": "2026-12-08T07:07:47.295Z",
       "unreadByOwner": 1,
       "ownerLastReadAt": null
     }
