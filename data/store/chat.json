@@ -1,6 +1,22 @@
 {
   "conversations": [
     {
+      "id": "c_d5c3dec4faae3ab3639100c7",
+      "name": "Verifikasi Prod",
+      "createdAt": "2026-12-08T07:36:58.430Z",
+      "messages": [
+        {
+          "id": "m_mxedyxj2kff3",
+          "from": "user",
+          "text": "halo, ini tes produksi v1.23.1",
+          "at": "2026-12-08T07:36:58.430Z"
+        }
+      ],
+      "lastMessageAt": "2026-12-08T07:36:58.430Z",
+      "unreadByOwner": 1,
+      "ownerLastReadAt": null
+    },
+    {
       "id": "c_803f071de90b30dc6ac0cdc2",
       "name": "Diag Coalesce",
       "createdAt": "2026-12-08T07:36:12.221Z",
