@@ -111,28 +111,6 @@
         ],
         "optionsAt": "2026-12-08T07:36:33.339Z"
       }
-    },
-    {
-      "id": "c_e5b4e1a5da4e94a7f586a180",
-      "name": "Diag v1231",
-      "createdAt": "2026-12-08T07:35:42.861Z",
-      "messages": [
-        {
-          "id": "m_mxedxb7xq5ee",
-          "from": "user",
-          "text": "[DIAG v1.23.1] verifikasi pesan masuk dashboard",
-          "at": "2026-12-08T07:35:42.861Z"
-        },
-        {
-          "id": "m_mxedxdjbsekl",
-          "from": "bot",
-          "text": "Tenang — semua pesanan tercatat dengan **ID Order** 📦\n\n- Status pesanan kelihatan di halaman **Lacak Pesanan**\n- Uang kembali **100%** kalau pesanan batal / nggak bisa diproses\n- Chat admin lewat WhatsApp buat dituntaskan hari itu juga 🤝",
-          "at": "2026-12-08T07:35:45.863Z"
-        }
-      ],
-      "lastMessageAt": "2026-12-08T07:35:45.863Z",
-      "unreadByOwner": 1,
-      "ownerLastReadAt": null
     }
   ]
 }
