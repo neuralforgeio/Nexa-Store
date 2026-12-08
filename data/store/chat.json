@@ -1,6 +1,22 @@
 {
   "conversations": [
     {
+      "id": "c_e5b4e1a5da4e94a7f586a180",
+      "name": "Diag v1231",
+      "createdAt": "2026-12-08T07:35:42.861Z",
+      "messages": [
+        {
+          "id": "m_mxedxb7xq5ee",
+          "from": "user",
+          "text": "[DIAG v1.23.1] verifikasi pesan masuk dashboard",
+          "at": "2026-12-08T07:35:42.861Z"
+        }
+      ],
+      "lastMessageAt": "2026-12-08T07:35:42.861Z",
+      "unreadByOwner": 1,
+      "ownerLastReadAt": null
+    },
+    {
       "id": "c_5763e7ff52482f0a60da9dc5",
       "name": "Diag Bot",
       "createdAt": "2026-12-08T07:07:44.240Z",
