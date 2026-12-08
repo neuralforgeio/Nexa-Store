@@ -1,28 +1,6 @@
 {
   "conversations": [
     {
-      "id": "c_b313a6bfdc7b8ad921196f21",
-      "name": "Dearly",
-      "createdAt": "2026-12-08T07:00:15.290Z",
-      "messages": [
-        {
-          "id": "m_mxecnpkqvja7",
-          "from": "user",
-          "text": "Halo nexa bot, anda ini siapa",
-          "at": "2026-12-08T07:00:15.290Z"
-        },
-        {
-          "id": "m_mxecnru5iux5",
-          "from": "bot",
-          "text": "Aku diciptakan oleh **Dearly Febriano Irwansyah** 👨‍💻 — seorang Software Engineer asal Surabaya, Indonesia. Karya-karyanya ada di GitHub: `github.com/neuralforgeio`. Untuk urusan top up game, aku yang siap bantu!",
-          "at": "2026-12-08T07:00:18.221Z"
-        }
-      ],
-      "lastMessageAt": "2026-12-08T07:00:18.221Z",
-      "unreadByOwner": 1,
-      "ownerLastReadAt": null
-    },
-    {
       "id": "c_31bbe98ec1e0583298c87756",
       "name": null,
       "createdAt": "2026-11-24T13:50:02.344Z",
