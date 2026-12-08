@@ -593,25 +593,25 @@
       "events": {}
     },
     "2026-12-08": {
-      "views": 9,
+      "views": 10,
       "uniques": 1,
       "byPath": {
-        "/": 2,
+        "/": 3,
         "/games/free-fire": 2,
         "/track": 1,
         "/games": 3,
         "/games/ff-max": 1
       },
       "byReferrer": {
-        "github.com": 7,
+        "github.com": 8,
         "langsung": 2
       },
       "byDevice": {
-        "mobile": 9
+        "mobile": 10
       },
       "events": {
         "order_click": 2,
-        "wa_handoff": 1
+        "wa_handoff": 2
       }
     }
   },
@@ -699,7 +699,6 @@
     "2e9b55e52f52504e493ce9aa": "2026-12-08"
   },
   "recent": [
-    1792395292182,
     1792395292182,
     1792395310282,
     1792395328112,
@@ -1098,6 +1097,7 @@
     1796745214102,
     1796746704876,
     1796746704876,
-    1796746704876
+    1796746704876,
+    1796746753082
   ]
 }
