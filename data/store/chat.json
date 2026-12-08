@@ -133,28 +133,6 @@
       "lastMessageAt": "2026-12-08T07:35:45.863Z",
       "unreadByOwner": 1,
       "ownerLastReadAt": null
-    },
-    {
-      "id": "c_5763e7ff52482f0a60da9dc5",
-      "name": "Diag Bot",
-      "createdAt": "2026-12-08T07:07:44.240Z",
-      "messages": [
-        {
-          "id": "m_mxecxbzkdfhb",
-          "from": "user",
-          "text": "[DIAG] test pesan round-trip dari diagnosa bug dashboard",
-          "at": "2026-12-08T07:07:44.240Z"
-        },
-        {
-          "id": "m_mxecxecfgihh",
-          "from": "bot",
-          "text": "Ada menu **Laporan** di situs 🐞 — kirim laporan bug, saran fitur, bahkan lampiran screenshot/video.\n\nLaporanmu langsung sampai ke pengembang dan ditindaklanjuti.",
-          "at": "2026-12-08T07:07:47.295Z"
-        }
-      ],
-      "lastMessageAt": "2026-12-08T07:07:47.295Z",
-      "unreadByOwner": 1,
-      "ownerLastReadAt": null
     }
   ]
 }
