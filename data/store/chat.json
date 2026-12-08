@@ -10,9 +10,15 @@
           "from": "user",
           "text": "[DIAG v1.23.1] uji koalescing tulis bot",
           "at": "2026-12-08T07:36:12.221Z"
+        },
+        {
+          "id": "m_mxedxznapvn7",
+          "from": "bot",
+          "text": "Aku **Nexa Bot** ⚡ — asisten AI NEXA STORE, toko top up game favoritmu. Otakku dilatih dari data katalog store ini dan diproses sepenuhnya secara lokal. Mau lihat harga? Ketik saja nama game-nya!",
+          "at": "2026-12-08T07:36:14.518Z"
         }
       ],
-      "lastMessageAt": "2026-12-08T07:36:12.221Z",
+      "lastMessageAt": "2026-12-08T07:36:14.518Z",
       "unreadByOwner": 1,
       "ownerLastReadAt": null
     },
