@@ -10,9 +10,15 @@
           "from": "user",
           "text": "[DIAG v1.23.1] verifikasi pesan masuk dashboard",
           "at": "2026-12-08T07:35:42.861Z"
+        },
+        {
+          "id": "m_mxedxdjbsekl",
+          "from": "bot",
+          "text": "Tenang — semua pesanan tercatat dengan **ID Order** 📦\n\n- Status pesanan kelihatan di halaman **Lacak Pesanan**\n- Uang kembali **100%** kalau pesanan batal / nggak bisa diproses\n- Chat admin lewat WhatsApp buat dituntaskan hari itu juga 🤝",
+          "at": "2026-12-08T07:35:45.863Z"
         }
       ],
-      "lastMessageAt": "2026-12-08T07:35:42.861Z",
+      "lastMessageAt": "2026-12-08T07:35:45.863Z",
       "unreadByOwner": 1,
       "ownerLastReadAt": null
     },
