@@ -1,6 +1,22 @@
 {
   "conversations": [
     {
+      "id": "c_803f071de90b30dc6ac0cdc2",
+      "name": "Diag Coalesce",
+      "createdAt": "2026-12-08T07:36:12.221Z",
+      "messages": [
+        {
+          "id": "m_mxedxxvhshuq",
+          "from": "user",
+          "text": "[DIAG v1.23.1] uji koalescing tulis bot",
+          "at": "2026-12-08T07:36:12.221Z"
+        }
+      ],
+      "lastMessageAt": "2026-12-08T07:36:12.221Z",
+      "unreadByOwner": 1,
+      "ownerLastReadAt": null
+    },
+    {
       "id": "c_e5b4e1a5da4e94a7f586a180",
       "name": "Diag v1231",
       "createdAt": "2026-12-08T07:35:42.861Z",
