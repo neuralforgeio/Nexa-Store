@@ -18,7 +18,7 @@ import { LoadingState, ErrorState } from "@/components/shared/state-views";
 import { useChatConsole, useChatOwnerMutation } from "@/lib/queries";
 import { formatWib } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
-import { Bot, CheckCheck, MessagesSquare, Search, Send, Trash2, UserRound } from "lucide-react";
+import { Bot, CheckCheck, CloudOff, MessagesSquare, Search, Send, Trash2, UserRound } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { MarkdownMessage } from "@/components/store/chat/markdown";
 
@@ -140,7 +140,20 @@ export function DevChat() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" translate="no">
+      {/* v1.23.1: GitHub (penyimpanan) tidak terbaca — data basi terakhir
+          ditampilkan, JANGAN terlihat seperti "obrolan kosong". */}
+      {data.degraded ? (
+        <p
+          role="status"
+          className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-700 dark:text-amber-400"
+        >
+          <CloudOff aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          Penyimpanan data sedang tidak terbaca — menampilkan data terakhir yang
+          berhasil dimuat. Pesan baru tetap tersimpan dan akan muncul setelah
+          koneksi pulih.
+        </p>
+      ) : null}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-xl font-semibold tracking-tight">Obrolan Langsung</h1>

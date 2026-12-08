@@ -419,6 +419,8 @@ export type ChatConsoleData = {
   unreadTotal: number;
   /** v1.14.0: mode jawab obrolan — true = Nexa Bot otomatis. */
   aiAutoReply?: boolean;
+  /** v1.23.1: penyimpanan tidak terbaca — data adalah salinan terakhir (basi). */
+  degraded?: boolean;
 };
 
 export function useChatConsole(enabled: boolean, refetchMs: number | false = 8_000) {

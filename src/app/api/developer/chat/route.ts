@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { jsonError, jsonOk, requireCapability } from "@/lib/api/http";
-import { readFeature, updateFeature } from "@/lib/site-features/store";
+import { readFeatureDetailed, updateFeature } from "@/lib/site-features/store";
 import { parseChat } from "@/lib/site-features/schema";
 import { notifyBotOfOwnerReply } from "@/lib/site-features/chat-notify";
 import { sendVisitorChatPush } from "@/lib/push-notify";
@@ -40,12 +40,15 @@ export async function GET(req: NextRequest) {
   const denied = await requireCapability(req, "chat.manage");
   if (denied) return denied;
   try {
-    const [raw, botState] = await Promise.all([readFeature("chat"), readFeature("bot-state")]);
-    const file = parseChat(raw);
+    const [chat, botState] = await Promise.all([
+      readFeatureDetailed("chat"),
+      readFeatureDetailed("bot-state"),
+    ]);
+    const file = parseChat(chat.value);
     const conversations = [...file.conversations].sort(
       (a, b) => Date.parse(b.lastMessageAt) - Date.parse(a.lastMessageAt)
     );
-    const state = botState as { nexaBot?: { autoReply?: boolean } } | null;
+    const state = botState.value as { nexaBot?: { autoReply?: boolean } } | null;
     return jsonOk({
       conversations: conversations.map((c) => ({
         ...summarize(c),
@@ -53,6 +56,12 @@ export async function GET(req: NextRequest) {
       })),
       unreadTotal: conversations.reduce((sum, c) => sum + c.unreadByOwner, 0),
       aiAutoReply: state?.nexaBot?.autoReply !== false,
+      /**
+       * v1.23.1: penyimpanan (GitHub) tidak terbaca → data yang disajikan
+       * adalah salinan terakhir yang berhasil (stale-while-error), bukan
+       * “belum ada pengunjung”. UI menampilkan banner peringatan bila true.
+       */
+      degraded: chat.degraded || botState.degraded,
     });
   } catch {
     return jsonError(502, "chat.unavailable", "Obrolan tidak dapat dimuat.");

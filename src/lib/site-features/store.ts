@@ -84,7 +84,27 @@ const BIG_RAW_KEYS = new Set<FeatureKey>(["bot-brain"]);
 
 const API = "https://api.github.com";
 const TIMEOUT_MS = 12000;
-const READ_CACHE_TTL_MS = 3000;
+
+/**
+ * v1.23.1: TTL baca per-file. Sebelumnya semua file memakai TTL 3 dtk —
+ * dashboard (poll 8 dtk) + widget pengunjung (poll 6 dtk) menghasilkan
+ * ~35 panggilan Contents API/menit, menembus secondary rate limit GitHub
+ * (~20 req/menit) → 403 → pembacaan gagal → panel “obrolan kosong”.
+ * File yang jarang berubah diberi TTL lebih panjang agar kuota napas.
+ */
+const READ_TTL_MS: Record<FeatureKey, number> = {
+  chat: 3_000,
+  "bot-state": 30_000,
+  analytics: 5_000,
+  reports: 15_000,
+  orders: 10_000,
+  "push-subs": 30_000,
+  "bot-brain": 30_000,
+  promos: 15_000,
+  banners: 15_000,
+  schedules: 15_000,
+  testimonials: 15_000,
+};
 
 /**
  * Circuit breaker GitHub (v1.8.0): kegagalan beruntun memutus sirkuit —
@@ -115,6 +135,16 @@ export class FeatureStoreError extends Error {
 type CachedFile = { raw: string; sha: string | null; etag: string | null; at: number };
 const fileCache = new Map<FeatureKey, CachedFile>();
 
+/**
+ * v1.23.1 — stale-while-error: salinan "last known good" TERAKHIR yang berhasil
+ * dibaca (bebas TTL). Saat GitHub menolak baca (rate limit sekunder / 5xx /
+ * breaker terbuka), data basi ini yang disajikan — BUKAN default kosong.
+ * Dulu: kegagalan baca → EMPTY → dashboard tampil “belum ada pengunjung”
+ * padahal pesan sudah tersimpan (bug “masuk Telegram tapi tidak masuk
+ * dashboard”). Sekarang: riwayat terakhir tetap tampil + flag degraded.
+ */
+const lastGood = new Map<FeatureKey, CachedFile>();
+
 function ghConfig(): GitHubConfig | null {
   return githubConfigFromEnv();
 }
@@ -125,8 +155,8 @@ export function featuresMode(): "local" | "github" {
 
 async function ghFetch(cfg: GitHubConfig, path: string, init?: RequestInit): Promise<Response> {
   try {
-    return await githubBreaker.run(() =>
-      fetch(`${API}${path}`, {
+    return await githubBreaker.run(async () => {
+      const res = await fetch(`${API}${path}`, {
         ...init,
         headers: {
           Accept: "application/vnd.github+json",
@@ -136,10 +166,21 @@ async function ghFetch(cfg: GitHubConfig, path: string, init?: RequestInit): Pro
           ...(init?.headers ?? {}),
         },
         signal: AbortSignal.timeout(TIMEOUT_MS),
-      })
-    );
+      });
+      // v1.23.1: respons non-ok transien (429 / 5xx / 403 secondary limit
+      // dengan Retry-After) dihitung sebagai kegagalan breaker — setelah 4x
+      // beruntun sirkuit terbuka 60 dtk dan lalu lintas berikutnya fail-fast
+      // (back-off alami, menjaga kuota Contents API GitHub).
+      // 409/422 (konflik sha — alur normal tulis) dan 401/403 tanpa Retry-After
+      // (masalah izin) TIDAK dihitung — responsnya cepat dan bukan transien.
+      if (res.status === 429 || res.status >= 500 || (res.status === 403 && res.headers.get("retry-after"))) {
+        throw new FeatureStoreError(`GitHub menolak sementara (HTTP ${res.status}).`);
+      }
+      return res;
+    });
   } catch (e) {
     if (e instanceof CircuitOpenError) throw e;
+    if (e instanceof FeatureStoreError) throw e;
     throw new FeatureStoreError("Koneksi ke GitHub gagal. Coba lagi sebentar lagi.");
   }
 }
@@ -155,7 +196,7 @@ async function readRaw(key: FeatureKey, forceFresh = false): Promise<CachedFile>
   }
 
   const cached = fileCache.get(key);
-  if (!forceFresh && cached && Date.now() - cached.at < READ_CACHE_TTL_MS) return cached;
+  if (!forceFresh && cached && Date.now() - cached.at < READ_TTL_MS[key]) return cached;
 
   const repoPath = `/repos/${cfg.owner}/${cfg.repository}/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`;
   const bigRaw = BIG_RAW_KEYS.has(key);
@@ -169,11 +210,13 @@ async function readRaw(key: FeatureKey, forceFresh = false): Promise<CachedFile>
   if (res.status === 304 && cached) {
     const refreshed = { ...cached, at: Date.now() };
     fileCache.set(key, refreshed);
+    lastGood.set(key, refreshed);
     return refreshed;
   }
   if (res.status === 404) {
     const fresh: CachedFile = { raw: "", sha: null, etag: null, at: Date.now() };
     fileCache.set(key, fresh);
+    lastGood.set(key, fresh);
     return fresh;
   }
   if (res.status === 401 || res.status === 403) {
@@ -198,6 +241,7 @@ async function readRaw(key: FeatureKey, forceFresh = false): Promise<CachedFile>
   }
   const fresh: CachedFile = { raw, sha, etag, at: Date.now() };
   fileCache.set(key, fresh);
+  lastGood.set(key, fresh);
   return fresh;
 }
 
@@ -294,7 +338,9 @@ export async function updateFeature<T>(
     if (validateResult) validate(key, raw);
     try {
       const sha = await writeRaw(key, raw, message, current.sha);
-      fileCache.set(key, { raw, sha, etag: null, at: Date.now() });
+      const written: CachedFile = { raw, sha, etag: null, at: Date.now() };
+      fileCache.set(key, written);
+      lastGood.set(key, written);
       return next;
     } catch (e) {
       if (e instanceof FeatureStoreError && e.message === "conflict" && attempt === 0) continue;
@@ -331,22 +377,54 @@ function defaultFor(key: FeatureKey): unknown {
   }
 }
 
-/** Parsed read of one feature file (missing/broken/GitHub down → safe default). */
+/**
+ * Parsed read of one feature file (missing/broken/GitHub down → safe default).
+ *
+ * v1.23.1: saat GitHub tidak terbaca, yang disajikan adalah SALINAN TERAKHIR
+ * yang berhasil (stale-while-error) — bukan default kosong. Default kosong
+ * hanya dipakai bila belum pernah ada pembacaan sukses (cold start + GitHub
+ * down). `readFeatureDetailed` menambah flag `degraded` agar UI (konsol
+ * obrolan pemilik) bisa memberi tahu pengguna bahwa data mungkin basi.
+ */
 export async function readFeature(key: FeatureKey): Promise<unknown> {
-  // v1.8.0: pembacaan TIDAK PERNAH melempar error ke pemanggil — saat GitHub
-  // down / circuit breaker terbuka, kembalikan default aman agar storefront
-  // tetap hidup (kegagalan diisolasi, tidak merambat ke halaman). Penulisan
-  // tetap melempar error agar request mutasi gagal secara eksplisit.
+  return (await readFeatureDetailed(key)).value;
+}
+
+export type FeatureRead<T = unknown> = {
+  value: T;
+  /** true = GitHub tidak terbaca; `value` adalah salinan basi/aman. */
+  degraded: boolean;
+  /** Umur salinan basi (ms) saat degraded; 0 saat segar. */
+  ageMs: number;
+};
+
+export async function readFeatureDetailed(key: FeatureKey): Promise<FeatureRead> {
+  const fromStale = (): FeatureRead => {
+    const stale = lastGood.get(key);
+    if (stale) {
+      try {
+        return { value: JSON.parse(stale.raw), degraded: true, ageMs: Date.now() - stale.at };
+      } catch {
+        // salinan basi korup — jatuh ke default aman
+      }
+    }
+    return { value: defaultFor(key), degraded: true, ageMs: Number.POSITIVE_INFINITY };
+  };
+
   let file: Awaited<ReturnType<typeof readRaw>>;
   try {
     file = await readRaw(key);
   } catch {
-    return defaultFor(key);
+    return fromStale();
   }
   try {
-    return file.raw ? JSON.parse(file.raw) : defaultFor(key);
+    return {
+      value: file.raw ? JSON.parse(file.raw) : defaultFor(key),
+      degraded: false,
+      ageMs: 0,
+    };
   } catch {
-    return defaultFor(key);
+    return fromStale();
   }
 }
 

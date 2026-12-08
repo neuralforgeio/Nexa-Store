@@ -91,9 +91,25 @@ function prune(conversations: ChatConversation[]): ChatConversation[] {
   }));
 }
 
-/** Tambahkan balasan Nexa Bot ke percakapan (commit terpisah agar preview
- *  notifikasi pemilik tetap menampilkan pesan PENGGUNA, bukan jawaban bot). */
-async function appendBotMessage(conversationId: string, text: string): Promise<ChatMessage | null> {
+/** Tambahkan balasan Nexa Bot + meta agent (produk tertunda / data akun /
+ *  opsi pilihan) ke percakapan.
+ *
+ * v1.23.1: SATU read-modify-write untuk semuanya (dulu 2-3 commit per pesan
+ * pengunjung — read+write beruntun menggandakan pemakaian Contents API GitHub
+ * dan berpotensi memicu secondary rate limit yang membuat konsol pemilik
+ * tampak "kosong" padahal pesan tersimpan). Commit tetap terpisah dari pesan
+ * pengunjung agar preview notifikasi pemilik (Telegram) menampilkan pesan
+ * PENGGUNA, bukan jawaban bot. */
+async function appendBotMessage(
+  conversationId: string,
+  text: string,
+  agentInput: {
+    addToCart: Extract<AgentAction, { type: "add_to_cart" }> | null;
+    fillData: Extract<AgentAction, { type: "fill_data" }> | null;
+    options: AgentOption[];
+  }
+): Promise<ChatMessage | null> {
+  const { addToCart, fillData, options } = agentInput;
   let appended: ChatMessage | null = null;
   await updateFeature("chat", "chat: nexa bot reply", (currentRaw) => {
     const file = parseChat(currentRaw);
@@ -107,107 +123,57 @@ async function appendBotMessage(conversationId: string, text: string): Promise<C
       text: text.slice(0, 800),
       at: new Date().toISOString(),
     };
+    const now = message.at;
+    const prevAgent = prev.agent;
+    let agent = prevAgent;
+    if (addToCart) {
+      // v1.21.0: add_to_cart MENGHAPUS opsi pilihan — pilihan sudah dieksekusi.
+      agent = {
+        productId: addToCart.productId,
+        gameId: addToCart.gameId,
+        at: now,
+        ...(prevAgent?.filled ? { filled: prevAgent.filled } : {}),
+        ...(prevAgent?.customerName ? { customerName: prevAgent.customerName } : {}),
+      };
+    } else if (fillData) {
+      agent = prevAgent
+        ? {
+            ...prevAgent,
+            filled: { ...(prevAgent.filled ?? {}), ...fillData.fields },
+            ...(fillData.customerName ? { customerName: fillData.customerName } : {}),
+            at: now,
+          }
+        : {
+            productId: fillData.productId,
+            gameId: fillData.gameId,
+            at: now,
+            filled: fillData.fields,
+            ...(fillData.customerName ? { customerName: fillData.customerName } : {}),
+          };
+    } else if (options.length > 0) {
+      // v1.21.0: daftar yang barusan bot tampilkan → opsi pilihan aktif
+      // ("1" / "yang termurah" / "1200" dieksekusi lapisan pick di engine).
+      agent = {
+        ...(prevAgent ?? {}),
+        productId: prevAgent?.productId ?? null,
+        gameId: prevAgent?.gameId ?? null,
+        at: now,
+        ...(prevAgent?.filled ? { filled: prevAgent.filled } : {}),
+        ...(prevAgent?.customerName ? { customerName: prevAgent.customerName } : {}),
+        options: options.slice(0, 8),
+        optionsAt: now,
+      };
+    }
     conversations[index] = {
       ...prev,
       messages: [...prev.messages, message],
       lastMessageAt: message.at,
+      ...(agent !== prevAgent ? { agent } : {}),
     };
     appended = message;
     return { conversations: prune(conversations) };
   });
   return appended;
-}
-
-/** v1.18.0: simpan meta agent (produk tertunda + data akun terkumpul) di
- * percakapan — memori bot antar-pesan untuk alur pesan → kirim data → checkout.
- * v1.21.0: add_to_cart kini MENGHAPUS opsi pilihan (pilihan sudah dieksekusi —
- * mencegah angka selanjutnya salah ditafsir sebagai pick). */
-async function persistAgentMeta(
-  conversationId: string,
-  addToCart: Extract<AgentAction, { type: "add_to_cart" }> | null,
-  fillData: Extract<AgentAction, { type: "fill_data" }> | null
-): Promise<void> {
-  try {
-    await updateFeature("chat", "chat: agent order context", (currentRaw) => {
-      const file = parseChat(currentRaw);
-      const conversations = [...file.conversations];
-      const index = conversations.findIndex((c) => c.id === conversationId);
-      if (index === -1) return { conversations: prune(conversations) };
-      const prev = conversations[index];
-      const prevAgent = prev.agent;
-      if (addToCart) {
-        conversations[index] = {
-          ...prev,
-          agent: {
-            productId: addToCart.productId,
-            gameId: addToCart.gameId,
-            at: new Date().toISOString(),
-            ...(prevAgent?.filled ? { filled: prevAgent.filled } : {}),
-            ...(prevAgent?.customerName ? { customerName: prevAgent.customerName } : {}),
-            // opsi DIHAPUS — pilihan sudah dieksekusi.
-          },
-        };
-      } else if (fillData) {
-        conversations[index] = {
-          ...prev,
-          agent: prevAgent
-            ? {
-                ...prevAgent,
-                filled: { ...(prevAgent.filled ?? {}), ...fillData.fields },
-                ...(fillData.customerName ? { customerName: fillData.customerName } : {}),
-                at: new Date().toISOString(),
-              }
-            : {
-                productId: fillData.productId,
-                gameId: fillData.gameId,
-                at: new Date().toISOString(),
-                filled: fillData.fields,
-                ...(fillData.customerName ? { customerName: fillData.customerName } : {}),
-              },
-        };
-      }
-      return { conversations: prune(conversations) };
-    });
-  } catch {
-    // meta agent gagal tersimpan — aksi tetap dieksekusi klien, hanya
-    // ingatan antar-pesan yang hilang (tidak boleh menggagalkan balasan).
-  }
-}
-
-/** v1.21.0: simpan OPsi pilihan aktif (daftar yang barusan bot tampilkan —
- * budget / harga game / rekomendasi). Pesan berikutnya berupa "1", "yang
- * kedua", "1200", "yang termurah", atau "masukin yang point blank itu"
- * langsung dieksekusi add_to_cart oleh lapisan pick di engine. */
-async function persistAgentOptions(conversationId: string, options: AgentOption[]): Promise<void> {
-  if (!options.length) return;
-  try {
-    await updateFeature("chat", "chat: agent options", (currentRaw) => {
-      const file = parseChat(currentRaw);
-      const conversations = [...file.conversations];
-      const index = conversations.findIndex((c) => c.id === conversationId);
-      if (index === -1) return { conversations: prune(conversations) };
-      const prev = conversations[index];
-      const prevAgent = prev.agent;
-      const now = new Date().toISOString();
-      conversations[index] = {
-        ...prev,
-        agent: {
-          ...(prevAgent ?? {}),
-          productId: prevAgent?.productId ?? null,
-          gameId: prevAgent?.gameId ?? null,
-          at: now,
-          ...(prevAgent?.filled ? { filled: prevAgent.filled } : {}),
-          ...(prevAgent?.customerName ? { customerName: prevAgent.customerName } : {}),
-          options: options.slice(0, 8),
-          optionsAt: now,
-        },
-      };
-      return { conversations: prune(conversations) };
-    });
-  } catch {
-    // gagal menyimpan opsi — pick tidak akan aktif pada pesan berikutnya
-    // (jawaban saat ini tetap utuh; tidak boleh menggagalkan balasan).
-  }
 }
 
 export async function GET(req: NextRequest) {
@@ -343,21 +309,21 @@ export async function POST(req: NextRequest) {
           history,
         });
         if (reply?.answer) {
-          botMessage = await appendBotMessage(conversationId, reply.answer);
+          // v1.23.1: balasan + meta agent + opsi pilihan dalam SATU commit
+          // (mengurangi beban Contents API GitHub per pesan pengunjung).
+          const addToCart = reply.actions?.find((a) => a.type === "add_to_cart") ?? null;
+          const fillData = reply.actions?.find((a) => a.type === "fill_data") ?? null;
+          // Opsi hanya relevan bila tidak ada aksi yang barusan dieksekusi
+          // (pilihan sudah diambil — opsi lama tidak boleh memicu pick nyasar).
+          const agentOptions = !addToCart && !fillData ? (reply.agentOptions ?? []) : [];
+          botMessage = await appendBotMessage(conversationId, reply.answer, {
+            addToCart,
+            fillData,
+            options: agentOptions,
+          });
           if (reply.intent === "llm.answer") botEngineKind = "llm";
           if (reply.llmDebug) llmDebug = reply.llmDebug;
 
-          const addToCart = reply.actions?.find((a) => a.type === "add_to_cart");
-          const fillData = reply.actions?.find((a) => a.type === "fill_data");
-          if (addToCart || fillData) {
-            await persistAgentMeta(conversationId, addToCart ?? null, fillData ?? null);
-          }
-          // v1.21.0: daftar yang barusan bot tampilkan menjadi opsi pilihan
-          // aktif — kecuali aksi add_to_cart barusan menggantinya (pilihan
-          // sudah dieksekusi, opsi lama tidak boleh memicu pick nyasar).
-          if (!addToCart && !fillData && reply.agentOptions?.length) {
-            await persistAgentOptions(conversationId, reply.agentOptions);
-          }
           for (const action of reply.actions ?? []) {
             const parsed = agentActionSchema.safeParse(action);
             if (parsed.success) botActions.push(parsed.data);

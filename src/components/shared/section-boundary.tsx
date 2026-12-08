@@ -12,6 +12,13 @@ import { Button } from "@/components/ui/button";
  * rapi + tombol coba lagi, sementara bagian halaman lain tetap hidup —
  * error tidak merambat menjatuhkan seluruh website (no white screen).
  *
+ * v1.23.1 — PEMULIHAN OTOMATIS: sebelum menampilkan kartu error (yang butuh
+ * aksi manual pengunjung), boundary mencoba mount ulang bagiannya sendiri
+ * (maks 2× per jendela 60 dtk, jeda 1,2 dtk). Crash DOM transien — mis.
+ * ekstensi browser yang menulis-ulang node teks di tengah animasi
+ * (insertBefore NotFoundError di widget chat) — pulih sendiri tanpa
+ * pengunjung menyadari apa pun. Crash berulang → kartu fallback manual.
+ *
  * Bonus observabilitas: error pertama per bagian (dengan throttle 5 menit)
  * dilaporkan ke /api/section-error → diteruskan ke Telegram pemilik,
  * sehingga bug yang menyinggung pengunjung ketahuan tanpa menunggu laporan
@@ -61,6 +68,11 @@ function digest(message: string): string {
 export class SectionBoundary extends Component<SectionBoundaryProps, SectionBoundaryState> {
   state: SectionBoundaryState = { error: null, nonce: 0 };
 
+  /** v1.23.1: anggaran pemulihan otomatis — 2× per jendela 60 dtk. */
+  private autoRetryBudget = 2;
+  private autoRetryWindowStart = 0;
+  private autoRetryTimer: ReturnType<typeof setTimeout> | null = null;
+
   static getDerivedStateFromError(error: Error): Partial<SectionBoundaryState> {
     return { error };
   }
@@ -68,6 +80,7 @@ export class SectionBoundary extends Component<SectionBoundaryProps, SectionBoun
   componentDidCatch(error: Error, info: ErrorInfo): void {
     // Log penuh ke konsol browser untuk debugging developer.
     console.error(`[section-boundary] ${this.props.name}:`, error, info.componentStack);
+    this.maybeAutoRetry();
     if (this.props.silent) return;
     const key = `${this.props.name}:${digest(error.message)}`;
     if (!shouldReport(key)) return;
@@ -88,12 +101,45 @@ export class SectionBoundary extends Component<SectionBoundaryProps, SectionBoun
     }
   }
 
+  componentWillUnmount(): void {
+    if (this.autoRetryTimer) clearTimeout(this.autoRetryTimer);
+    this.autoRetryTimer = null;
+  }
+
+  /** v1.23.1: jadwalkan mount ulang otomatis bila anggaran masih ada. */
+  private maybeAutoRetry(): void {
+    const now = Date.now();
+    if (now - this.autoRetryWindowStart > 60_000) {
+      this.autoRetryWindowStart = now;
+      this.autoRetryBudget = 2;
+    }
+    if (this.autoRetryBudget <= 0) return;
+    this.autoRetryBudget -= 1;
+    if (this.autoRetryTimer) clearTimeout(this.autoRetryTimer);
+    this.autoRetryTimer = setTimeout(() => {
+      this.autoRetryTimer = null;
+      this.reset();
+    }, 1200);
+  }
+
   reset = () => {
     this.setState((s) => ({ error: null, nonce: s.nonce + 1 }));
   };
 
   render(): ReactNode {
     if (this.state.error) {
+      // v1.23.1: pemulihan otomatis terjadwal — tampil sebagai placeholder
+      // senyap (bukan kartu alarm) selama 1,2 dtk hingga mount ulang.
+      if (this.autoRetryTimer) {
+        return (
+          <div
+            aria-busy="true"
+            aria-live="polite"
+            className={this.props.className}
+            data-section-recovering={this.props.name}
+          />
+        );
+      }
       return (
         <div
           role="alert"
@@ -107,8 +153,9 @@ export class SectionBoundary extends Component<SectionBoundaryProps, SectionBoun
             <div>
               <p className="text-sm font-medium">Bagian ini gagal dimuat</p>
               <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                Bagian &quot;{this.props.name}&quot; mengalami gangguan — sisa halaman
-                tetap berfungsi normal. Sudah dilaporkan otomatis ke developer.
+                Bagian &quot;{this.props.name}&quot; mengalami gangguan berulang — sisa
+                halaman tetap berfungsi normal. Sudah dilaporkan otomatis ke
+                developer.
               </p>
             </div>
             <Button size="sm" variant="outline" className="gap-1.5" onClick={this.reset}>
