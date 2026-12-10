@@ -1,26 +1,3 @@
 {
-  "conversations": [
-    {
-      "id": "c_b98f959c57df5c25eeb9a3ce",
-      "name": "QA Prod",
-      "createdAt": "2026-12-10T19:30:50.438Z",
-      "messages": [
-        {
-          "id": "m_mxhyco92xpx5",
-          "from": "user",
-          "text": "tes produksi v1.25.0",
-          "at": "2026-12-10T19:30:50.438Z"
-        },
-        {
-          "id": "m_mxhycqf0c8ad",
-          "from": "bot",
-          "text": "### Halo, QA! 👋\n\nAku **Nexa Bot** — asisten AI NEXA STORE ⚡\n\nYang bisa kubantu:\n- 💰 Daftar harga — ketik nama game (mis. `free fire`)\n- 🛒 Langsung pesan — `pesan 2000 diamonds free fire`\n- 📦 Lacak pesanan — tempel ID Order-mu\n- 💸 Rekomendasi — `rekomendasi termurah`",
-          "at": "2026-12-10T19:30:53.244Z"
-        }
-      ],
-      "lastMessageAt": "2026-12-10T19:30:53.244Z",
-      "unreadByOwner": 1,
-      "ownerLastReadAt": null
-    }
-  ]
+  "conversations": []
 }

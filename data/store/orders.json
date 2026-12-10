@@ -1,33 +1,6 @@
 {
   "orders": [
     {
-      "id": "NEXA-261210-H54E",
-      "source": "instant",
-      "summary": "86 DM ML — tes v1.25.0 (akan dihapus)",
-      "customerName": "QA Prod",
-      "customerPhone": "6281234567890",
-      "items": [
-        {
-          "gameName": "Mobile Legends",
-          "productName": "86 DM",
-          "price": 22000
-        }
-      ],
-      "total": 22000,
-      "status": "pending",
-      "statusReason": null,
-      "statusUpdatedAt": null,
-      "createdAt": "2026-12-10T19:30:58.951Z",
-      "history": [
-        {
-          "status": "pending",
-          "at": "2026-12-10T19:30:58.951Z",
-          "reason": null
-        }
-      ],
-      "conversationId": null
-    },
-    {
       "id": "NEXA-261208-Q3Y8",
       "source": "instant",
       "summary": "Free Fire — Member Mingguan",
