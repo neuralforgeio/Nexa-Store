@@ -1,3 +1,20 @@
 {
-  "conversations": []
+  "conversations": [
+    {
+      "id": "c_b98f959c57df5c25eeb9a3ce",
+      "name": "QA Prod",
+      "createdAt": "2026-12-10T19:30:50.438Z",
+      "messages": [
+        {
+          "id": "m_mxhyco92xpx5",
+          "from": "user",
+          "text": "tes produksi v1.25.0",
+          "at": "2026-12-10T19:30:50.438Z"
+        }
+      ],
+      "lastMessageAt": "2026-12-10T19:30:50.438Z",
+      "unreadByOwner": 1,
+      "ownerLastReadAt": null
+    }
+  ]
 }
