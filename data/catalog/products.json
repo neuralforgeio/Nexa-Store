@@ -2665,6 +2665,16 @@
       "currency": "IDR",
       "enabled": true,
       "sortOrder": 48000
+    },
+    {
+      "id": "magic-chees-240",
+      "gameId": "magic-chees",
+      "name": "Diamonds",
+      "denomination": "240",
+      "priceIdr": 67000,
+      "currency": "IDR",
+      "enabled": true,
+      "sortOrder": 67000
     }
   ]
 }
