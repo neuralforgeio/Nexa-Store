@@ -1,3 +1,15 @@
 {
-  "banners": []
+  "banners": [
+    {
+      "id": "bnn_705aa9ab48",
+      "severity": "peringatan",
+      "title": "Waspada Clone",
+      "message": "Waspada clone mengatasnamakan Nexa Store",
+      "startsAt": null,
+      "endsAt": null,
+      "enabled": true,
+      "createdAt": "2026-12-10T14:06:54.333Z",
+      "createdBy": "admin@adminnexa.id"
+    }
+  ]
 }
