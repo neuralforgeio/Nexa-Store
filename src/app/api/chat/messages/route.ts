@@ -285,7 +285,10 @@ export async function POST(req: NextRequest) {
       // v1.25.0: obrolan baru dari pengunjung → push ke perangkat
       // admin/developer yang menyalakan event `chat` (panel Notifikasi).
       // Best-effort; skipWhenVisible di sisi service worker.
-      const adminPushName = updated.name ?? null;
+      // Cast: 'updated' di-assign di dalam callback updateFeature — CFA
+      // menyalahkan assignment-closure sebagai 'never' di sini; runtime
+      // selalu punya objek percakapan nyata (after() di bawah kondisi ini).
+      const adminPushName = (updated as ChatConversation | null)?.name ?? null;
       after(() => sendAdminChatPush(adminPushName, text));
     }
 
