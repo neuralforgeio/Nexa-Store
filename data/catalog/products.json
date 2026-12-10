@@ -2635,6 +2635,16 @@
       "currency": "IDR",
       "enabled": true,
       "sortOrder": 17000
+    },
+    {
+      "id": "magic-chees-85",
+      "gameId": "magic-chees",
+      "name": "Diamonds",
+      "denomination": "85",
+      "priceIdr": 24000,
+      "currency": "IDR",
+      "enabled": true,
+      "sortOrder": 24000
     }
   ]
 }
