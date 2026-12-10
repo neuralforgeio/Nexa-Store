@@ -1,32 +1,3 @@
 {
-  "conversations": [
-    {
-      "id": "c_b313a6bfdc7b8ad921196f21",
-      "name": "Dearly",
-      "createdAt": "2026-12-10T05:16:26.027Z",
-      "messages": [
-        {
-          "id": "m_mxh3twdngoyv",
-          "from": "user",
-          "text": "laku lakon, sinandhang",
-          "at": "2026-12-10T05:16:26.027Z"
-        },
-        {
-          "id": "m_mxh3tydjgau0",
-          "from": "bot",
-          "text": "Maaf, di luar wewenangku 😅 Aku **Nexa Bot** — asisten khusus NEXA STORE (top up game). Aku nggak bisa bantu soal itu.\n\nTanya aku soal **harga game**, **cara top up**, atau **lacak pesanan** ya!",
-          "at": "2026-12-10T05:16:28.615Z"
-        },
-        {
-          "id": "m_mxh3ualu24la",
-          "from": "owner",
-          "text": "josjis",
-          "at": "2026-12-10T05:16:44.466Z"
-        }
-      ],
-      "lastMessageAt": "2026-12-10T05:16:44.466Z",
-      "unreadByOwner": 0,
-      "ownerLastReadAt": "2026-12-10T05:16:41.798Z"
-    }
-  ]
+  "conversations": []
 }
