@@ -12,6 +12,8 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { OrderBarcode } from "@/components/store/barcode/order-barcode";
 import { downloadOrderBarcodePng } from "@/lib/barcode";
@@ -29,7 +31,13 @@ import {
 } from "@/lib/cart/message";
 import { productTitle } from "@/lib/whatsapp/template";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
-import { displayPhone } from "@/lib/format/phone";
+import {
+  displayPhone,
+  normalizeBuyerWhatsApp,
+  prettyWa,
+  readStoredWa,
+  storeWa,
+} from "@/lib/format/phone";
 import { formatJakartaDateTime } from "@/lib/format/date";
 import { formatIdr } from "@/lib/format/idr";
 import { track } from "@/lib/analytics/tracker";
@@ -126,6 +134,12 @@ function CartDrawerInner({
   const [showErrors, setShowErrors] = useState(false);
   const [snapshot, setSnapshot] = useState<CheckoutSnapshot | null>(null);
   const [sentRef, setSentRef] = useState<string | null>(null);
+  // v1.24.0: nomor WA pembeli — kunci riwayat pesanan (opsional, prefill).
+  const [waInput, setWaInput] = useState(() => {
+    const stored = readStoredWa();
+    return stored ? prettyWa(stored) : "";
+  });
+  const [waError, setWaError] = useState<string | null>(null);
   const [notifBusy, setNotifBusy] = useState(false);
   const [notifOn, setNotifOn] = useState(
     () =>
@@ -208,6 +222,14 @@ function CartDrawerInner({
   /** Validate everything; move to confirm with an immutable snapshot. */
   function goToConfirm() {
     if (resolved.length === 0) return;
+    // v1.24.0: nomor WA opsional — tapi kalau diisi harus sah.
+    const wa = waInput.trim() ? normalizeBuyerWhatsApp(waInput) : null;
+    if (waInput.trim() && !wa) {
+      setWaError("Nomor WhatsApp tidak valid — contoh: 0812-3456-7890");
+      return;
+    }
+    setWaError(null);
+    if (wa) storeWa(wa);
     const incomplete = resolved.find(
       (r) => !isRecipientComplete(r.game.orderFields, r.item.recipient)
     );
@@ -250,8 +272,18 @@ function CartDrawerInner({
   function sendToWhatsApp() {
     if (!snapshot) return;
     track("wa_handoff");
-    const message = buildMessage(snapshot);
-    if (!message || !data) return;
+    // v1.24.0: normalkan + simpan nomor WA pembeli sekali lagi (bisa berubah
+    // setelah kembali dari konfirmasi) — ikut ke rekaman server & pesan WA.
+    const wa = waInput.trim() ? normalizeBuyerWhatsApp(waInput) : null;
+    if (waInput.trim() && !wa) {
+      setStep("review");
+      setWaError("Nomor WhatsApp tidak valid — contoh: 0812-3456-7890");
+      return;
+    }
+    if (wa) storeWa(wa);
+    const baseMessage = buildMessage(snapshot);
+    if (!baseMessage || !data) return;
+    const message = wa ? `${baseMessage}\nNo. WA Pembeli: ${prettyWa(wa)}` : baseMessage;
 
     addOrderRecord({
       reference: snapshot.reference,
@@ -282,6 +314,7 @@ function CartDrawerInner({
             source: "cart",
             chatToken: readOrCreateChatToken() ?? undefined,
             summary: `${snapshot.items.length} item — keranjang`,
+            customerPhone: wa ?? undefined,
             items: snapshot.items.map((it) => ({
               gameName: it.gameName,
               productName: it.productName,
@@ -379,16 +412,57 @@ function CartDrawerInner({
               toast.success("Riwayat pesanan lokal dihapus");
             }} onClose={() => onOpenChange(false)} />
           ) : (
-            <CartReviewList
-              resolved={resolved}
-              completeCount={completeCount}
-              expanded={expanded}
-              onToggle={toggleExpanded}
-              showErrors={showErrors}
-            />
+            <div className="space-y-4">
+              <CartReviewList
+                resolved={resolved}
+                completeCount={completeCount}
+                expanded={expanded}
+                onToggle={toggleExpanded}
+                showErrors={showErrors}
+              />
+              {/* v1.24.0: nomor WA pembeli — kunci riwayat pesanan di Lacak. */}
+              <div className="rounded-xl border bg-muted/30 p-4">
+                <Label htmlFor="cart-buyer-wa" className="text-sm font-medium">
+                  Nomor WhatsApp kamu
+                  <span className="ml-1.5 font-normal text-muted-foreground">(opsional)</span>
+                </Label>
+                <Input
+                  id="cart-buyer-wa"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="08xx-xxxx-xxxx"
+                  className="mt-2"
+                  value={waInput}
+                  aria-invalid={waError ? true : undefined}
+                  aria-describedby={waError ? "cart-buyer-wa-error" : "cart-buyer-wa-hint"}
+                  onChange={(e) => {
+                    setWaInput(e.target.value);
+                    if (waError) setWaError(null);
+                  }}
+                />
+                {waError ? (
+                  <p role="alert" id="cart-buyer-wa-error" className="mt-1.5 text-xs text-destructive">
+                    {waError}
+                  </p>
+                ) : (
+                  <p id="cart-buyer-wa-hint" className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    Isi sekali — riwayat semua pesananmu tersusun otomatis di halaman Lacak.
+                  </p>
+                )}
+              </div>
+            </div>
           )
         ) : step === "confirm" ? (
-          <CartConfirmView snapshot={snapshot} storePhone={data?.store.whatsappNumber ?? ""} storeName={storeName} />
+          <CartConfirmView
+            snapshot={snapshot}
+            storePhone={data?.store.whatsappNumber ?? ""}
+            storeName={storeName}
+            buyerWa={(() => {
+              const w = waInput.trim() ? normalizeBuyerWhatsApp(waInput) : null;
+              return w ? prettyWa(w) : null;
+            })()}
+          />
         ) : (
           <CartSuccessView
             snapshotRef={sentRef}
@@ -566,7 +640,17 @@ function CartItemRow({
   );
 }
 
-function CartConfirmView({ snapshot, storePhone, storeName }: { snapshot: CheckoutSnapshot | null; storePhone: string; storeName: string }) {
+function CartConfirmView({
+  snapshot,
+  storePhone,
+  storeName,
+  buyerWa,
+}: {
+  snapshot: CheckoutSnapshot | null;
+  storePhone: string;
+  storeName: string;
+  buyerWa: string | null;
+}) {
   if (!snapshot) return null;
   return (
     <div className="space-y-4">
@@ -627,6 +711,12 @@ function CartConfirmView({ snapshot, storePhone, storeName }: { snapshot: Checko
         <span className="text-sm text-muted-foreground">Total pembayaran</span>
         <PriceTag value={snapshot.total} size="lg" />
       </div>
+
+      {buyerWa ? (
+        <dl className="rounded-xl border bg-muted/30 p-3 text-xs">
+          <ConfirmRow label="No. WA kamu" value={buyerWa} />
+        </dl>
+      ) : null}
 
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
         <MessageCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-wa" />

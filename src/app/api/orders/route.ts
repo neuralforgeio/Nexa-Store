@@ -4,6 +4,7 @@ import { clientIp, jsonError, jsonOk } from "@/lib/api/http";
 import { updateFeature } from "@/lib/site-features/store";
 import { conversationIdForToken } from "@/lib/site-features/store";
 import { generateOrderReference } from "@/lib/cart/message";
+import { normalizeBuyerWhatsApp } from "@/lib/format/phone";
 import { sendOwnerOrderNotification } from "@/lib/telegram-notify";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,10 @@ const createSchema = z.object({
   source: z.enum(["instant", "cart"]),
   summary: z.string().trim().min(1).max(200),
   customerName: z.string().trim().max(80).optional(),
+  // v1.24.0: nomor WhatsApp pembeli (opsional) — kunci riwayat pesanan di
+  // halaman Lacak. Server menormalkan; tidak valid → disimpan null (pesanan
+  // tetap jalan, best-effort).
+  customerPhone: z.string().trim().max(24).optional(),
   // v1.21.0: token percakapan perangkat — jadi pesanan tahu ke device mana
   // notifikasi status dikirim (hash SHA-256 disimpan, token mentah tidak).
   chatToken: z.string().regex(/^[a-f0-9]{32}$/).optional(),
@@ -41,6 +46,9 @@ export type OrderRecord = {
   source: "instant" | "cart";
   summary: string;
   customerName: string | null;
+  /** v1.24.0: nomor WA pembeli bentuk normal 628xxxxxxxxxx — kunci lookup
+   *  riwayat pesanan di /track. Null bila tidak diisi / tidak valid. */
+  customerPhone?: string | null;
   items: Array<{ gameName: string; productName: string; price: number }>;
   total: number;
   status: "pending" | "processing" | "success" | "cancel";
@@ -96,6 +104,7 @@ export async function POST(req: NextRequest) {
     source: input.source,
     summary: input.summary,
     customerName: input.customerName?.trim() || null,
+    customerPhone: input.customerPhone ? normalizeBuyerWhatsApp(input.customerPhone) : null,
     items: input.items,
     total: input.total,
     status: "pending",
@@ -116,7 +125,8 @@ export async function POST(req: NextRequest) {
       if (orders.some((o) => o.id === id)) return { orders };
       return { orders: [record, ...orders].slice(0, 300) };
     });
-  } catch {
+  } catch (e) {
+    console.error("[orders] save error:", e instanceof Error ? e.message : e);
     return jsonError(502, "order.save-failed", "Pesanan gagal tersimpan. Coba lagi.");
   }
 
@@ -129,6 +139,7 @@ export async function POST(req: NextRequest) {
         source: record.source,
         summary: record.summary,
         customerName: record.customerName,
+        customerPhone: record.customerPhone ?? null,
         items: record.items,
         total: record.total,
         createdAt: record.createdAt,

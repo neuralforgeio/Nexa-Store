@@ -38,7 +38,13 @@ import {
   UnknownPlaceholderError,
 } from "@/lib/whatsapp/template";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
-import { displayPhone } from "@/lib/format/phone";
+import {
+  displayPhone,
+  normalizeBuyerWhatsApp,
+  prettyWa,
+  readStoredWa,
+  storeWa,
+} from "@/lib/format/phone";
 import { formatIdr } from "@/lib/format/idr";
 import { useSiteFeatures } from "@/lib/queries";
 import { effectivePriceForGame } from "@/lib/promo/pricing";
@@ -70,10 +76,22 @@ function buildSchema(game: OrderGame) {
     shape[f.key] = s;
   }
   shape["note"] = z.string().trim().max(300, "Catatan maksimal 300 karakter");
+  // v1.24.0: nomor WA pembeli — opsional, tapi kalau diisi harus sah.
+  shape["customerWa"] = z
+    .string()
+    .trim()
+    .max(24, "Nomor terlalu panjang")
+    .refine((v) => !v || normalizeBuyerWhatsApp(v) !== null, {
+      message: "Nomor WhatsApp tidak valid — contoh: 0812-3456-7890",
+    });
   return z.object(shape);
 }
 
-type FormValues = Record<string, string> & { customerName: string; note: string };
+type FormValues = Record<string, string> & {
+  customerName: string;
+  note: string;
+  customerWa?: string;
+};
 
 /** Public game shape → domain Game (template context needs orderFieldSchema). */
 function asDomainGame(game: OrderGame): Game {
@@ -194,6 +212,11 @@ function OrderSheetBody({
     resolver: zodResolver(schema) as never,
     defaultValues: {
       customerName: "",
+      // v1.24.0: cukup sekali isi — kunjungan berikutnya terisi otomatis.
+      customerWa: (() => {
+        const stored = readStoredWa();
+        return stored ? prettyWa(stored) : "";
+      })(),
       note: "",
       ...Object.fromEntries(game.orderFields.map((f) => [f.key, ""])),
     },
@@ -226,11 +249,14 @@ function OrderSheetBody({
         }
       );
       const rendered = renderTemplate(template, ctx);
+      let out = rendered;
       if (promo.percentOff > 0) {
-        const promoLine = `Promo aktif: ${promo.promoTitle ?? "diskon"} -${promo.percentOff}% (normal ${formatIdr(promo.base)})`;
-        return `${rendered}\n${promoLine}`;
+        out += `\nPromo aktif: ${promo.promoTitle ?? "diskon"} -${promo.percentOff}% (normal ${formatIdr(promo.base)})`;
       }
-      return rendered;
+      // v1.24.0: nomor WA pembeli ikut tercantum — admin tinggal klik balas.
+      const wa = values.customerWa ? normalizeBuyerWhatsApp(values.customerWa) : null;
+      if (wa) out += `\nNo. WA Pembeli: ${prettyWa(wa)}`;
+      return out;
     } catch (e) {
       if (e instanceof UnknownPlaceholderError) return `Template tidak valid: ${e.message}`;
       return "";
@@ -282,6 +308,10 @@ function OrderSheetBody({
 
   const submitToWhatsApp = handleSubmit(async (data) => {
     track("wa_handoff");
+    // v1.24.0: simpan nomor WA (bentuk normal) — cukup sekali, kunjungan
+    // berikutnya terisi otomatis + riwayat pesanan di halaman Lacak.
+    const wa = data.customerWa ? normalizeBuyerWhatsApp(data.customerWa) : null;
+    if (wa) storeWa(wa);
     // Pesanan terlacak (v1.6.0): buat rekaman server dulu → ID Order ikut
     // tercantum di pesan WhatsApp + notifikasi Telegram untuk admin.
     // Gagal membuat → pesanan WA tetap jalan (degrade mulus).
@@ -295,6 +325,7 @@ function OrderSheetBody({
           chatToken: readOrCreateChatToken() ?? undefined,
           summary: `${domainGame.name} — ${productTitle(product)}`,
           customerName: (data.customerName ?? "").trim() || undefined,
+          customerPhone: wa ?? undefined,
           items: [
             {
               gameName: domainGame.name,
@@ -447,6 +478,36 @@ function OrderSheetBody({
                   ) : null}
                 </div>
 
+                {/* v1.24.0: nomor WA pembeli — kunci riwayat pesanan (opsional). */}
+                <div className="space-y-1.5">
+                  <Label htmlFor="customerWa">
+                    Nomor WhatsApp
+                    <span className="ml-1.5 font-normal text-muted-foreground">
+                      (opsional)
+                    </span>
+                  </Label>
+                  <Input
+                    id="customerWa"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="08xx-xxxx-xxxx"
+                    aria-invalid={errors.customerWa ? true : undefined}
+                    aria-describedby={errors.customerWa ? "customerWa-error" : "customerWa-hint"}
+                    {...register("customerWa")}
+                  />
+                  {errors.customerWa ? (
+                    <p role="alert" id="customerWa-error" className="text-xs text-destructive">
+                      {errors.customerWa.message as string}
+                    </p>
+                  ) : (
+                    <p id="customerWa-hint" className="text-xs text-muted-foreground">
+                      Isi sekali — riwayat semua pesananmu bisa dibuka di halaman Lacak
+                      tanpa perlu ingat ID Order.
+                    </p>
+                  )}
+                </div>
+
                 {game.orderFields.map((field) => (
                   <div key={field.key} className="space-y-1.5">
                     <Label htmlFor={field.key}>
@@ -496,6 +557,12 @@ function OrderSheetBody({
                   <SummaryRow label="Game" value={game.name} />
                   <SummaryRow label="Produk" value={productTitle(product)} />
                   <SummaryRow label="Nama" value={values.customerName || "-"} />
+                  {values.customerWa && normalizeBuyerWhatsApp(values.customerWa) ? (
+                    <SummaryRow
+                      label="No. WA"
+                      value={prettyWa(normalizeBuyerWhatsApp(values.customerWa) as string)}
+                    />
+                  ) : null}
                   {game.orderFields.map((f) => (
                     <SummaryRow key={f.key} label={f.label} value={values[f.key] || "-"} />
                   ))}

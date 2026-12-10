@@ -20,6 +20,7 @@ export type TrackType =
   | "wa_handoff"
   | "report_submit"
   | "order_track"
+  | "order_track_wa"
   | "chat_agent_add_to_cart"
   | "chat_agent_fill_data"
   | "chat_agent_open_cart";

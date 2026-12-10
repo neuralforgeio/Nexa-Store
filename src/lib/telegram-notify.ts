@@ -310,6 +310,8 @@ export type OrderNotifyPayload = {
   source: "instant" | "cart";
   summary: string;
   customerName: string | null;
+  /** v1.24.0: nomor WA pembeli (bentuk normal 628…) — tautan wa.me di notif. */
+  customerPhone?: string | null;
   items: Array<{ gameName: string; productName: string; price: number }>;
   total: number;
   createdAt: string;
@@ -325,12 +327,17 @@ export function orderNotifyText(o: OrderNotifyPayload, timeWib: string): string 
     `ID Order: <code>${esc(o.id)}</code>`,
     `Waktu: <b>${esc(timeWib)}</b> (WIB)`,
     `Pembeli: <b>${esc(o.customerName ?? "—")}</b>`,
+    o.customerPhone
+      ? `WA Pembeli: <a href="https://wa.me/${o.customerPhone}">+${o.customerPhone}</a>`
+      : null,
     `Sumber: ${o.source === "cart" ? "Keranjang" : "Pesan instan"}`,
     "",
     ...lines,
     "",
     `Total: <b>Rp${o.total.toLocaleString("id-ID")}</b>`,
-  ].join("\n");
+  ]
+    .filter((l): l is string => l !== null)
+    .join("\n");
 }
 
 const ORDER_STATUS_BUTTONS: Array<{ label: string; status: string }> = [

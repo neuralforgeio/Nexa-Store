@@ -14,7 +14,10 @@ import type { CartRecipient } from "./types";
  * glance — the effective price is what the customer was charged.
  */
 
-const REF_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
+// v1.24.0 fix: "U" dihapus — regex skema data (A-HJKMNP-TV-Z) mengecualikan
+// U, sehingga ±12% pesanan (suffix acak mengandung U) gagal tersimpan dengan
+// "Pesanan gagal tersimpan" tanpa jejak. Alphabet & regex kini selaras.
+const REF_ALPHABET = "ABCDEFGHJKMNPQRSTVWXYZ23456789"; // no 0/O/1/I/L/U
 
 /** NEXA-YYMMDD-XXXX — short, readable, collision-resistant enough client-side. */
 export function generateOrderReference(date: Date = new Date()): string {

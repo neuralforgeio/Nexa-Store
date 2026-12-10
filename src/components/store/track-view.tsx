@@ -20,6 +20,11 @@ import {
   normalizeOrderId,
 } from "@/lib/barcode";
 import { formatIdr } from "@/lib/format/idr";
+import {
+  normalizeBuyerWhatsApp,
+  prettyWa,
+  readStoredWa,
+} from "@/lib/format/phone";
 import { track } from "@/lib/analytics/tracker";
 import { useCatalog } from "@/lib/queries";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
@@ -28,9 +33,11 @@ import {
   BellRing,
   Check,
   CheckCheck,
+  ChevronRight,
   Copy,
   Download,
   Expand,
+  History,
   Link2,
   Loader2,
   MessageCircle,
@@ -640,11 +647,25 @@ const ERROR_TITLES: Record<ErrorKind, string> = {
   network: "Koneksi bermasalah",
 };
 
+/** Baris ringkasan pesanan dari lookup nomor WA (v1.24.0). */
+type WaOrderRow = {
+  id: string;
+  summary: string;
+  source: "instant" | "cart";
+  total: number;
+  status: OrderStatus;
+  statusUpdatedAt: string | null;
+  createdAt: string;
+};
+
+type TrackMode = "id" | "wa";
+
 export function TrackView() {
   const reducedMotion = useReducedMotion();
   const { data: catalog } = useCatalog();
   const storeWhatsapp = catalog?.store.whatsappNumber ?? null;
 
+  const [mode, setMode] = useState<TrackMode>("id");
   const [query, setQuery] = useState("");
   const [lastQuery, setLastQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -652,6 +673,16 @@ export function TrackView() {
   const [error, setError] = useState<string | null>(null);
   const [errorKind, setErrorKind] = useState<ErrorKind | null>(null);
   const [now, setNow] = useState(() => Date.now());
+
+  // v1.24.0 — riwayat per nomor WA.
+  const [waQuery, setWaQuery] = useState(() => {
+    const stored = readStoredWa();
+    return stored ? prettyWa(stored) : "";
+  });
+  const [waLoading, setWaLoading] = useState(false);
+  const [waError, setWaError] = useState<string | null>(null);
+  const [waRows, setWaRows] = useState<WaOrderRow[] | null>(null);
+  const [waSearched, setWaSearched] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const orderRef = useRef<TrackedOrder | null>(null);
@@ -709,9 +740,64 @@ export function TrackView() {
     [query]
   );
 
+  /** v1.24.0: riwayat pesanan per nomor WA — daftar ringkasan, klik untuk resi. */
+  const searchWa = useCallback(
+    async (target?: string) => {
+      const raw = (target ?? waQuery).trim();
+      if (!raw) return;
+      const wa = normalizeBuyerWhatsApp(raw);
+      if (!wa) {
+        setWaRows(null);
+        setWaError("Nomor WhatsApp tidak dikenali — contoh: 0812-3456-7890.");
+        return;
+      }
+      setWaLoading(true);
+      setWaError(null);
+      setWaRows(null);
+      setWaSearched(prettyWa(wa));
+      setNow(Date.now());
+      try {
+        track("order_track_wa");
+        const res = await fetch(`/api/orders/track?wa=${encodeURIComponent(wa)}`);
+        const json = (await res.json()) as {
+          ok: boolean;
+          data?: { orders: WaOrderRow[] };
+          error?: { message: string };
+        };
+        if (!res.ok || !json.ok || !json.data) {
+          throw new Error(json.error?.message ?? "Gagal memuat riwayat pesanan.");
+        }
+        setWaRows(json.data.orders);
+        window.history.replaceState(null, "", `/track?wa=${encodeURIComponent(wa)}`);
+      } catch (e) {
+        const err = e as Error;
+        setWaError(
+          err.name === "TypeError"
+            ? "Koneksi ke server terputus. Periksa internetmu, lalu coba lagi."
+            : err.message
+        );
+      } finally {
+        setWaLoading(false);
+      }
+    },
+    [waQuery]
+  );
+
   // Deep link ?id=… — resi bisa dibagikan langsung lewat tautan.
+  // v1.24.0: ?wa=… — riwayat nomor WA juga bisa dibagikan.
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("id");
+    const params = new URLSearchParams(window.location.search);
+    const wa = params.get("wa");
+    if (wa) {
+      const norm = normalizeBuyerWhatsApp(wa);
+      if (norm) {
+        setMode("wa");
+        setWaQuery(prettyWa(norm));
+        void searchWa(prettyWa(norm));
+        return;
+      }
+    }
+    const id = params.get("id");
     if (!id) return;
     const normalized = normalizeOrderId(id);
     setQuery(normalized);
@@ -781,14 +867,51 @@ export function TrackView() {
           Mana pesananku<span className="text-primary">?</span>
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-          Tempel ID Order dari chat WhatsApp pesananmu — status, keterangan
-          admin, sampai riwayat lengkapnya tercetak dalam satu resi. Tanpa
-          login, tanpa ribet.
+          Tempel ID Order dari chat WhatsApp pesananmu — atau masukkan nomor
+          WhatsApp yang kamu isi saat checkout untuk melihat seluruh riwayat
+          pesananmu. Tanpa login, tanpa ribet.
         </p>
       </motion.div>
 
-      {/* bar perintah terminal */}
+      {/* sakelar mode lacak (v1.24.0) — ID Order atau Nomor WA */}
+      <Reveal delay={0.05} className="relative">
+        <div
+          role="tablist"
+          aria-label="Cara melacak pesanan"
+          className="mt-8 inline-flex items-center gap-1 rounded-xl border bg-card p-1"
+        >
+          {(
+            [
+              { key: "id", label: "ID Order", icon: Radar },
+              { key: "wa", label: "Nomor WA", icon: History },
+            ] as const
+          ).map(({ key, label, icon: Icon }) => {
+            const active = mode === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMode(key)}
+                className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                }`}
+              >
+                <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </Reveal>
+
+      {/* bar perintah terminal — ID Order */}
       <Reveal delay={0.08} className="relative">
+        {mode === "id" ? (
+          <>
         <form
           role="search"
           aria-label="Lacak pesanan dengan ID Order"
@@ -868,10 +991,85 @@ export function TrackView() {
             Strip dan huruf besar diisi otomatis saat kamu menempel ID.
           </p>
         </div>
+          </>
+        ) : (
+          <>
+            {/* bar perintah terminal — Nomor WA (v1.24.0) */}
+            <form
+              role="search"
+              aria-label="Riwayat pesanan dengan nomor WhatsApp"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void searchWa();
+              }}
+              className="relative mt-8 overflow-hidden rounded-xl border bg-card shadow-card transition-colors focus-within:border-primary/50"
+            >
+              <div className="flex items-stretch">
+                <span
+                  aria-hidden="true"
+                  className="flex select-none items-center pl-4 font-mono text-base font-semibold text-primary"
+                >
+                  ›
+                </span>
+                <input
+                  value={waQuery}
+                  onChange={(e) => {
+                    setWaQuery(e.target.value);
+                    if (waError) setWaError(null);
+                  }}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="08xx-xxxx-xxxx"
+                  aria-label="Nomor WhatsApp"
+                  className="h-14 min-w-0 flex-1 bg-transparent px-3 font-mono text-sm font-medium tracking-[0.06em] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70"
+                />
+                <Button
+                  type="submit"
+                  disabled={waLoading || !waQuery.trim()}
+                  className="h-auto gap-2 self-stretch rounded-none px-4 font-semibold sm:px-5"
+                >
+                  {waLoading ? (
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <History aria-hidden="true" className="h-4 w-4" />
+                  )}
+                  {waLoading ? "Memuat" : "Riwayat"}
+                  {!waLoading ? (
+                    <kbd
+                      aria-hidden="true"
+                      className="hidden rounded border border-primary-foreground/30 bg-primary-foreground/10 px-1 font-mono text-[10px] sm:inline"
+                    >
+                      ↵
+                    </kbd>
+                  ) : null}
+                </Button>
+              </div>
+              {waLoading ? (
+                <span
+                  aria-hidden="true"
+                  className="scanline absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-primary/60 to-transparent"
+                />
+              ) : null}
+            </form>
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                Nomor yang kamu isi saat checkout
+              </p>
+              <p className="ml-auto hidden text-[11px] text-muted-foreground lg:block">
+                Semua pesanan nomor itu tampil di sini — pesanan lama (sebelum
+                nomor diisi) tetap dilacak lewat ID.
+              </p>
+            </div>
+          </>
+        )}
       </Reveal>
 
       {/* hasil / keadaan */}
       <div aria-live="polite" className="relative">
+        {mode === "id" ? (
+          <>
         {error && errorKind ? (
           <div
             role="alert"
@@ -948,6 +1146,160 @@ export function TrackView() {
             </div>
           </Reveal>
         ) : null}
+          </>
+        ) : (
+          <>
+            {/* ── hasil mode Nomor WA (v1.24.0) ── */}
+            {waError ? (
+              <div
+                role="alert"
+                className="mt-8 overflow-hidden rounded-xl border border-red-500/30 bg-red-500/[0.03]"
+              >
+                <div className="flex items-center gap-2 border-b border-red-500/20 bg-red-500/[0.06] px-5 py-3">
+                  <XCircle aria-hidden="true" className="h-4 w-4 text-red-500" />
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-red-600 dark:text-red-400">
+                    Nomor belum bisa dibaca
+                  </p>
+                </div>
+                <div className="px-5 py-4">
+                  <p className="text-sm leading-relaxed">{waError}</p>
+                </div>
+              </div>
+            ) : null}
+
+            {waLoading ? (
+              <div
+                aria-hidden="true"
+                className="mt-8 space-y-3 overflow-hidden rounded-xl border bg-card/60 p-5"
+              >
+                <div className="h-4 w-40 animate-pulse rounded bg-muted" />
+                <div className="h-12 w-full animate-pulse rounded bg-muted" />
+                <div className="h-12 w-full animate-pulse rounded bg-muted" />
+                <div className="h-12 w-2/3 animate-pulse rounded bg-muted" />
+              </div>
+            ) : null}
+
+            {!waLoading && waRows && waRows.length === 0 ? (
+              <div className="mt-8 overflow-hidden rounded-xl border bg-card shadow-card">
+                <div className="flex items-center gap-2 border-b border-border/70 bg-muted/30 px-5 py-3">
+                  <History aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Belum ada pesanan
+                  </p>
+                </div>
+                <div className="px-5 py-5">
+                  <p className="text-sm leading-relaxed">
+                    Belum ada pesanan tercatat untuk{" "}
+                    <span className="font-mono text-foreground">{waSearched}</span> di sini.
+                  </p>
+                  <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+                    <li className="flex gap-2">
+                      <span aria-hidden="true" className="text-primary">→</span>
+                      Nomor ini tercatat mulai pesanan yang mengisinya saat checkout
+                      — pesanan lama tetap bisa dilacak lewat ID Order.
+                    </li>
+                    <li className="flex gap-2">
+                      <span aria-hidden="true" className="text-primary">→</span>
+                      Pastikan nomor yang dimasukkan sama dengan yang diisi saat memesan.
+                    </li>
+                  </ul>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="gap-2"
+                      onClick={() => setMode("id")}
+                    >
+                      <Radar aria-hidden="true" className="h-4 w-4" />
+                      Lacak dengan ID Order
+                    </Button>
+                    {storeWhatsapp ? (
+                      <Button variant="outline" size="sm" className="gap-2" asChild>
+                        <a
+                          href={buildWhatsAppUrl(
+                            storeWhatsapp,
+                            `Halo, saya kesulitan menemukan riwayat pesanan saya dengan nomor ${waSearched ?? ""}.`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <MessageCircle aria-hidden="true" className="h-4 w-4" />
+                          Tanya admin
+                        </a>
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {!waLoading && waRows && waRows.length > 0 ? (
+              <Reveal className="mt-8 overflow-hidden rounded-xl border bg-card shadow-card">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-muted/30 px-5 py-3">
+                  <p className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    <History aria-hidden="true" className="h-4 w-4" />
+                    {waRows.length} pesanan ditemukan
+                  </p>
+                  <p className="font-mono text-[11px] tabular text-muted-foreground">
+                    {waSearched} · terbaru dulu
+                  </p>
+                </div>
+                <div>
+                  {waRows.map((r) => {
+                    const m = STATUS_META[r.status];
+                    return (
+                      <button
+                        key={r.id}
+                        type="button"
+                        onClick={() => {
+                          setMode("id");
+                          setQuery(r.id);
+                          void search(r.id);
+                        }}
+                        className="group flex w-full items-center gap-3 border-b border-dashed border-border px-4 py-3.5 text-left transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-5"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`h-2 w-2 shrink-0 rounded-full ${m.lamp} ${
+                            m.live ? "motion-safe:animate-pulse" : ""
+                          }`}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium">
+                            {r.summary}
+                          </span>
+                          <span className="mt-0.5 block font-mono text-[11px] tabular text-muted-foreground">
+                            {r.id} · {timeAgo(r.createdAt, now)}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className="block font-mono text-xs font-semibold tabular">
+                            {formatIdr(r.total)}
+                          </span>
+                          <span
+                            className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${m.text}`}
+                          >
+                            {m.label}
+                          </span>
+                        </span>
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="border-t border-border/70 bg-muted/20 px-5 py-3">
+                  <p className="text-xs text-muted-foreground">
+                    Tekan salah satu pesanan untuk membuka resi lengkapnya.
+                  </p>
+                </div>
+              </Reveal>
+            ) : null}
+          </>
+        )}
       </div>
     </main>
   );

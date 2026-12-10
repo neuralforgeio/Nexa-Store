@@ -43,6 +43,8 @@ type AdminOrder = {
   source: "instant" | "cart";
   summary: string;
   customerName: string | null;
+  /** v1.24.0: nomor WA pembeli (bentuk normal 628…) — untuk kontak cepat. */
+  customerPhone?: string | null;
   items: Array<{ gameName: string; productName: string; price: number }>;
   total: number;
   status: OrderStatus;
@@ -336,7 +338,20 @@ export function AdminOrders() {
                     >
                       {ORDER_TIME.format(new Date(o.createdAt))}
                     </TableCell>
-                    <TableCell className="max-w-[9rem] truncate">{o.customerName ?? "—"}</TableCell>
+                    <TableCell className="max-w-[9rem]">
+                      <p className="truncate">{o.customerName ?? "—"}</p>
+                      {o.customerPhone ? (
+                        <a
+                          href={`https://wa.me/${o.customerPhone}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-[10.5px] tabular text-primary/80 underline-offset-2 hover:text-primary hover:underline"
+                          title={`Chat WhatsApp +${o.customerPhone}`}
+                        >
+                          +{o.customerPhone}
+                        </a>
+                      ) : null}
+                    </TableCell>
                     <TableCell className="max-w-[12rem]">
                       <p className="truncate" title={o.summary}>
                         {o.summary}
