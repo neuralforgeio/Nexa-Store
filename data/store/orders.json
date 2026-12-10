@@ -1,33 +1,6 @@
 {
   "orders": [
     {
-      "id": "NEXA-261210-D2DH",
-      "source": "instant",
-      "summary": "[TEST-PROD-v1.24.0] Verifikasi riwayat WA — Mobile Legends 86 Diamonds",
-      "customerName": "QA Nexa",
-      "customerPhone": "6281234567890",
-      "items": [
-        {
-          "gameName": "Mobile Legends",
-          "productName": "86 Diamonds",
-          "price": 25000
-        }
-      ],
-      "total": 25000,
-      "status": "pending",
-      "statusReason": null,
-      "statusUpdatedAt": null,
-      "createdAt": "2026-12-10T17:39:57.076Z",
-      "history": [
-        {
-          "status": "pending",
-          "at": "2026-12-10T17:39:57.076Z",
-          "reason": null
-        }
-      ],
-      "conversationId": null
-    },
-    {
       "id": "NEXA-261208-Q3Y8",
       "source": "instant",
       "summary": "Free Fire — Member Mingguan",
