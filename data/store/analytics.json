@@ -568,22 +568,24 @@
       }
     },
     "2026-12-10": {
-      "views": 17,
+      "views": 18,
       "uniques": 1,
       "byPath": {
         "/login": 4,
         "/admin/games": 1,
         "/": 6,
-        "/games/magic-chees": 4,
+        "/games/magic-chees": 5,
         "/games": 2
       },
       "byReferrer": {
-        "langsung": 17
+        "langsung": 18
       },
       "byDevice": {
-        "mobile": 17
+        "mobile": 18
       },
-      "events": {}
+      "events": {
+        "order_click": 1
+      }
     }
   },
   "visitors": {
@@ -671,7 +673,6 @@
     "8e6337670c036ef99ff69aee": "2026-12-10"
   },
   "recent": [
-    1792395624268,
     1792395718891,
     1792395891540,
     1792395891540,
@@ -1070,6 +1071,7 @@
     1796912164448,
     1796912164448,
     1796912326803,
-    1796912326803
+    1796912326803,
+    1796912348905
   ]
 }
