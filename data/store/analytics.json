@@ -1,52 +1,5 @@
 {
   "days": {
-    "2026-10-24": {
-      "views": 6,
-      "uniques": 2,
-      "byPath": {
-        "/": 3,
-        "/track": 1,
-        "/games": 1,
-        "/games/mobile-legends": 1
-      },
-      "byReferrer": {
-        "github.com": 6
-      },
-      "byDevice": {
-        "mobile": 2,
-        "desktop": 4
-      },
-      "events": {}
-    },
-    "2026-10-25": {
-      "views": 18,
-      "uniques": 3,
-      "byPath": {
-        "/": 8,
-        "/track": 1,
-        "/reports": 1,
-        "/help": 1,
-        "/games": 2,
-        "/games/mobile-legends": 1,
-        "/games/free-fire": 1,
-        "/games/modern-warships": 1,
-        "/games/azur-lane": 1,
-        "/games/blockman-go": 1
-      },
-      "byReferrer": {
-        "github.com": 12,
-        "langsung": 6
-      },
-      "byDevice": {
-        "desktop": 7,
-        "mobile": 11
-      },
-      "events": {
-        "order_click": 1,
-        "wa_handoff": 2,
-        "chat_open": 1
-      }
-    },
     "2026-10-30": {
       "views": 15,
       "uniques": 5,
@@ -613,6 +566,21 @@
         "order_click": 3,
         "wa_handoff": 3
       }
+    },
+    "2026-12-10": {
+      "views": 2,
+      "uniques": 1,
+      "byPath": {
+        "/login": 1,
+        "/admin/games": 1
+      },
+      "byReferrer": {
+        "langsung": 2
+      },
+      "byDevice": {
+        "mobile": 2
+      },
+      "events": {}
     }
   },
   "visitors": {
@@ -696,11 +664,10 @@
     "7181e666cc791b31a5356ea7": "2026-12-02",
     "c831cdc97f90302f0b7e2643": "2026-12-06",
     "eac34f9e34c4f04111eab1c6": "2026-12-07",
-    "2e9b55e52f52504e493ce9aa": "2026-12-08"
+    "2e9b55e52f52504e493ce9aa": "2026-12-08",
+    "8e6337670c036ef99ff69aee": "2026-12-10"
   },
   "recent": [
-    1792395310282,
-    1792395328112,
     1792395328112,
     1792395476079,
     1792395476079,
@@ -1098,6 +1065,8 @@
     1796746704876,
     1796746704876,
     1796746753082,
-    1796746766148
+    1796746766148,
+    1796911210574,
+    1796911210574
   ]
 }
