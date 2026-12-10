@@ -5,7 +5,7 @@ import { conversationIdForToken, readFeature, updateFeature } from "@/lib/site-f
 import { parseChat } from "@/lib/site-features/schema";
 import { chatBridgeEnabled, notifyBotOfUserMessage } from "@/lib/site-features/chat-notify";
 import { sendOwnerChatNotification } from "@/lib/telegram-notify";
-import { sendBotReplyPush } from "@/lib/push-notify";
+import { sendBotReplyPush, sendAdminChatPush } from "@/lib/push-notify";
 import { nexaBotAnswer, readAiModeFromStore, type AgentAction, type AgentOption } from "@/lib/nexa-bot/engine";
 import type { ChatConversation, ChatMessage } from "@/lib/site-features/types";
 
@@ -281,6 +281,12 @@ export async function POST(req: NextRequest) {
           )
         );
       }
+
+      // v1.25.0: obrolan baru dari pengunjung → push ke perangkat
+      // admin/developer yang menyalakan event `chat` (panel Notifikasi).
+      // Best-effort; skipWhenVisible di sisi service worker.
+      const adminPushName = updated.name ?? null;
+      after(() => sendAdminChatPush(adminPushName, text));
     }
 
     // v1.14.0: Nexa Bot menjawab otomatis (mode AI aktif). Kegagalan bot

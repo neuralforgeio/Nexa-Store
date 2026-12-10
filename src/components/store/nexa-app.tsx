@@ -31,6 +31,8 @@ import { AdminProducts } from "@/components/admin/admin-products";
 import { AdminOrders } from "@/components/admin/admin-orders";
 import { AdminSettings } from "@/components/admin/admin-settings";
 import { AdminCheckout } from "@/components/admin/admin-checkout";
+// v1.25.0: panel Notifikasi — perangkat push admin/developer + blast promo.
+import { AdminPush } from "@/components/admin/admin-push";
 import { DevDashboard } from "@/components/developer/dev-dashboard";
 import { DevAccess } from "@/components/developer/dev-access";
 import { DevControl } from "@/components/developer/dev-control";
@@ -349,6 +351,14 @@ function AdminSectionView({
       return (
         <SectionBoundary name="admin:orders">
           <AdminOrders />
+        </SectionBoundary>
+      );
+    // Notifikasi (v1.25.0) — perangkat pemilik menerima Web Push saat ada
+    // pesanan/obrolan baru; plus blast promo ke langganan pengunjung.
+    case "push":
+      return (
+        <SectionBoundary name="admin:push">
+          <AdminPush />
         </SectionBoundary>
       );
     case "settings":

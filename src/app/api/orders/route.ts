@@ -6,6 +6,7 @@ import { conversationIdForToken } from "@/lib/site-features/store";
 import { generateOrderReference } from "@/lib/cart/message";
 import { normalizeBuyerWhatsApp } from "@/lib/format/phone";
 import { sendOwnerOrderNotification } from "@/lib/telegram-notify";
+import { sendAdminOrderPush } from "@/lib/push-notify";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -143,6 +144,24 @@ export async function POST(req: NextRequest) {
         items: record.items,
         total: record.total,
         createdAt: record.createdAt,
+      },
+      formatWib(record.createdAt)
+    )
+  );
+
+  // v1.25.0: push ke perangkat admin/developer (panel Notifikasi) — HP
+  // pemilik berdenyut seketika saat pengunjung mencoba membeli, berdampingan
+  // dengan notifikasi Telegram. Best-effort: tanpa perangkat terdaftar,
+  // diam-diam dilewati.
+  after(() =>
+    sendAdminOrderPush(
+      {
+        id: record.id,
+        summary: record.summary,
+        customerName: record.customerName,
+        customerPhone: record.customerPhone ?? null,
+        total: record.total,
+        source: record.source,
       },
       formatWib(record.createdAt)
     )

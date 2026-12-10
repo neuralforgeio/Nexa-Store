@@ -60,8 +60,12 @@ export async function POST(req: NextRequest) {
   try {
     if (parsed.data.action === "subscribe") {
       const { subscription, name } = parsed.data;
+      // v1.25.0: tulis dengan menyebarkan `admins` — file push-subs kini
+      // punya DUA peta; tanpa ini, subscribe pengunjung akan menghapus
+      // semua perangkat admin yang terdaftar di panel Notifikasi.
       await updateFeature("push-subs", "push: subscribe", (currentRaw) => {
-        const subs = (currentRaw as { subs?: Record<string, unknown> })?.subs ?? {};
+        const cur = (currentRaw ?? {}) as { subs?: Record<string, unknown>; admins?: Record<string, unknown> };
+        const subs = cur.subs ?? {};
         return {
           subs: {
             ...subs,
@@ -73,15 +77,17 @@ export async function POST(req: NextRequest) {
               at: new Date().toISOString(),
             },
           },
+          admins: cur.admins ?? {},
         };
       });
       return jsonOk({ subscribed: true });
     }
 
     await updateFeature("push-subs", "push: unsubscribe", (currentRaw) => {
-      const subs = { ...((currentRaw as { subs?: Record<string, unknown> })?.subs ?? {}) };
+      const cur = (currentRaw ?? {}) as { subs?: Record<string, unknown>; admins?: Record<string, unknown> };
+      const subs = { ...(cur.subs ?? {}) };
       delete subs[conversationId];
-      return { subs };
+      return { subs, admins: cur.admins ?? {} };
     });
     return jsonOk({ subscribed: false });
   } catch {

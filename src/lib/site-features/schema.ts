@@ -271,7 +271,11 @@ export const orderRecordSchema = z.object({
   history: z.array(orderHistorySchema).max(30),
 });
 
-/** Langganan push notification per percakapan chat (v1.6.0). */
+/**
+ * Langganan push notification per percakapan chat (v1.6.0).
+ * `subs` = langganan pengunjung (tombol bel storefront) — notifikasi balasan
+ * admin/bot + status pesanan untuk pembeli.
+ */
 export const pushSubSchema = z.object({
   endpoint: z.string().url().max(500),
   p256dh: z.string().min(1).max(200),
@@ -280,9 +284,43 @@ export const pushSubSchema = z.object({
   at: z.string().datetime(),
 });
 
+/**
+ * Langganan push perangkat admin/developer (v1.25.0).
+ * `admins` = perangkat pemilik toko yang menyalakan notifikasi dari panel
+ * Notifikasi — menerima push saat ada pesanan baru / obrolan baru masuk.
+ * Key = conversationIdForToken(token perangkat itu) — mekanisme identitas
+ * sama dengan `subs`, peta terpisah supaya alur pengunjung lama tak tersentuh.
+ */
+export const adminPushEventsSchema = z.object({
+  /** Push saat pengunjung membuat pesanan baru (default: true). */
+  orders: z.boolean(),
+  /** Push saat obrolan baru masuk dari pengunjung (default: true). */
+  chat: z.boolean(),
+});
+
+export const adminPushSubSchema = z.object({
+  endpoint: z.string().url().max(500),
+  p256dh: z.string().min(1).max(200),
+  auth: z.string().min(1).max(200),
+  name: z.string().max(40).nullable(),
+  at: z.string().datetime(),
+  events: adminPushEventsSchema,
+});
+
+export type AdminPushEvents = z.infer<typeof adminPushEventsSchema>;
+export type AdminPushSub = z.infer<typeof adminPushSubSchema>;
+
+export const MAX_ADMIN_PUSH_DEVICES = 10;
+
 export const reportsFileSchema = z.object({ reports: z.array(reportRecordSchema).max(200) });
 export const ordersFileSchema = z.object({ orders: z.array(orderRecordSchema).max(300) });
-export const pushSubsFileSchema = z.object({ subs: z.record(z.string(), pushSubSchema) });
+// v1.25.0: `admins` opsional — file lama tanpa peta ini tetap lolos parse
+// (backwards compatible); penulis lama yang tidak menyebut `admins` TIDAK
+// lagi boleh dipakai tanpa menyebar peta ini (lihat push-notify + subscribe).
+export const pushSubsFileSchema = z.object({
+  subs: z.record(z.string(), pushSubSchema),
+  admins: z.record(z.string(), adminPushSubSchema).optional(),
+});
 
 // ---------------------------------------------------------------------------
 // Defaults + safe parsers (bad data degrades to empty, never 500s the store)

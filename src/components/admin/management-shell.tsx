@@ -12,6 +12,7 @@ import {
   Activity,
   AlarmClock,
   BarChart3,
+  Bell,
   BrainCircuit,
   Database,
   Gamepad2,
@@ -54,6 +55,9 @@ const ADMIN_NAV: Array<NavEntry<AdminSection>> = [
   { key: "categories", label: "Kategori", icon: Layers },
   { key: "products", label: "Produk", icon: Package },
   { key: "orders", label: "Pesanan", icon: PackageSearch },
+  // v1.25.0: perangkat admin menerima push saat ada pesanan/obrolan baru +
+  // blast promo — developer juga melihat ADMIN_NAV (atur sendiri dari HP).
+  { key: "push", label: "Notifikasi", icon: Bell },
   { key: "promo", label: "Event Promo", icon: Percent },
   { key: "banner", label: "Banner", icon: Megaphone },
   { key: "testimoni", label: "Testimoni", icon: MessageSquareHeart },
