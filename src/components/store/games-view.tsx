@@ -81,7 +81,7 @@ export function GamesView() {
 
   if (isPending) {
     return (
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6">
         <LoadingState label="Memuat game…" className="min-h-[60vh]" />
       </main>
     );
@@ -89,7 +89,7 @@ export function GamesView() {
 
   if (isError || !data) {
     return (
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6">
         <ErrorState
           title="Katalog tidak dapat dimuat"
           description="Periksa koneksi kamu, lalu coba lagi."
@@ -107,37 +107,27 @@ export function GamesView() {
   const activeCategory = data.categories.find((c) => c.id === category);
   const dropdownLabel = category === "all" ? "Semua Game" : activeCategory?.name ?? "Semua Game";
 
-  return (
-    <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
-      {/* Heading — pill badge kuning + judul + subjudul ala mockup. */}
-      <motion.header
-        initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: "easeOut" }}
-      >
-        <span className="pill-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
-          <Gamepad2 aria-hidden="true" className="h-3 w-3" />
-          Game
-        </span>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Pilih Game Favoritmu
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Top up berbagai game populer dengan harga terbaik!
-        </p>
-      </motion.header>
+  // Sorotan kuning ala mockup: dua game dengan nominal terbanyak (terpopuler).
+  const highlightIds = new Set(
+    [...data.games]
+      .sort((a, b) => b.productCount - a.productCount || a.sortOrder - b.sortOrder)
+      .slice(0, 2)
+      .map((g) => g.id)
+  );
 
-      {/* Pencarian + filter kategori. */}
+  return (
+    <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      {/* Pencarian + filter kategori — satu baris lebar penuh ala mockup. */}
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, delay: 0.06, ease: "easeOut" }}
-        className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
+        transition={{ duration: 0.28, ease: "easeOut" }}
+        className="flex flex-col gap-3 sm:flex-row sm:items-center"
       >
-        <div className="relative w-full sm:max-w-sm">
+        <div className="relative w-full flex-1">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             type="search"
@@ -146,7 +136,7 @@ export function GamesView() {
             placeholder="Cari game…"
             aria-label="Cari game"
             aria-description={`${filtered.length} dari ${data.games.length} game`}
-            className="h-11 rounded-full border border-border bg-card pl-10 pr-4 shadow-card transition-shadow duration-200 focus-visible:shadow-card-hover"
+            className="h-12 rounded-xl border border-border bg-card pl-11 pr-10 shadow-card transition-shadow duration-200 focus-visible:shadow-card-hover"
           />
           {query ? (
             <button
@@ -165,13 +155,13 @@ export function GamesView() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="h-11 rounded-full border-border bg-card px-4 font-semibold shadow-card"
+                className="h-12 rounded-xl border-border bg-card px-5 font-semibold shadow-card"
               >
                 {dropdownLabel}
                 <ChevronsUpDown aria-hidden="true" className="ml-2 h-3.5 w-3.5 text-muted-foreground" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="rounded-xl border-border bg-popover">
+            <DropdownMenuContent align="end" className="rounded-xl border-border bg-popover">
               <DropdownMenuRadioGroup value={category} onValueChange={setCategoryReset}>
                 <DropdownMenuRadioItem value="all" className="rounded-lg">
                   Semua Game
@@ -186,6 +176,25 @@ export function GamesView() {
           </DropdownMenu>
         ) : null}
       </motion.div>
+
+      {/* Heading — pill badge kuning + judul + subjudul ala mockup. */}
+      <motion.header
+        initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, delay: 0.05, ease: "easeOut" }}
+        className="mt-8"
+      >
+        <span className="pill-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
+          <Gamepad2 aria-hidden="true" className="h-3 w-3" />
+          Game
+        </span>
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-[32px]">
+          Pilih Game Favoritmu
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Top up berbagai game populer dengan harga terbaik!
+        </p>
+      </motion.header>
 
       {/* Grid kartu game. */}
       {filtered.length === 0 ? (
@@ -212,7 +221,7 @@ export function GamesView() {
           <div role="list" className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
             {pageGames.map((game, i) => (
               <div role="listitem" key={game.id} className="h-full">
-                <GameCard game={game} index={i} />
+                <GameCard game={game} index={i} highlight={highlightIds.has(game.id)} />
               </div>
             ))}
           </div>
@@ -266,10 +275,10 @@ export function GamesView() {
         </>
       )}
 
-      {/* Trust badges — tiga panel berdampingan ala mockup. */}
+      {/* Trust badges — tiga item baris tanpa kartu ala mockup. */}
       <section
         aria-label="Jaminan toko"
-        className="mt-14 grid gap-3 sm:grid-cols-3 sm:gap-4"
+        className="mt-14 grid gap-6 border-t border-border/60 pt-8 sm:grid-cols-3"
       >
         {TRUST_BADGES.map(({ Icon, title, sub }, i) => (
           <motion.div
@@ -278,9 +287,9 @@ export function GamesView() {
             whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-30px" }}
             transition={{ duration: 0.3, delay: i * 0.07, ease: "easeOut" }}
-            className="surface-card flex items-center gap-4 rounded-2xl border border-border px-5 py-4"
+            className="flex items-center justify-center gap-4 text-center sm:justify-start sm:text-left"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-primary">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-primary">
               {title === "Pembayaran Aman" ? (
                 <ShieldCheck aria-hidden="true" className="h-5 w-5" />
               ) : (

@@ -23,20 +23,19 @@ export function SiteFooter() {
   const topGames = (data?.games ?? []).filter((g) => g.productCount > 0).slice(0, 5);
 
   return (
-    <footer className="relative mt-auto border-t border-border/70 bg-[#0d1119] pb-20 md:pb-0">
+    <footer className="relative mt-auto border-t border-border/60 bg-[#080d18] pb-20 md:pb-0">
       {/* Permata dekoratif ala mockup. */}
       <span aria-hidden="true" className="sparkle sparkle-anim-slow absolute right-10 top-10 hidden opacity-60 lg:block" />
-      <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mx-auto w-full max-w-[1400px] px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           {/* Brand + tagline + sosial. */}
           <div>
             <div className="flex items-center gap-2.5">
-              <BrandMark size={30} />
-              <span className="text-[15px] font-bold tracking-tight">{storeName}</span>
+              <BrandMark size={32} />
+              <span className="text-lg font-bold tracking-tight">{storeName}</span>
             </div>
-            <p className="mt-3.5 max-w-xs text-[13px] leading-relaxed text-muted-foreground">
-              Top Up Game &amp; Digital Produk Terpercaya di Indonesia. Proses
-              cepat, harga tampil adalah harga akhir.
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-muted-foreground">
+              Top Up Game &amp; Digital Product Terpercaya di Indonesia.
             </p>
             {whatsappNumber ? (
               <a
@@ -64,7 +63,7 @@ export function SiteFooter() {
                   target={href.startsWith("#") ? undefined : "_blank"}
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all duration-200 hover:border-primary/40 hover:text-primary"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-all duration-200 hover:border-primary/40 hover:text-primary"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="currentColor">
                     <path d={glyph} />

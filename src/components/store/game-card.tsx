@@ -9,19 +9,22 @@ import { cn } from "@/lib/utils";
 type PublicGame = PublicCatalog["games"][number];
 
 /**
- * demo-v2 game card — mockup: kartu vertikal dengan art thumbnail di atas
- * (fallback: ikon game di panel gradien), judul tengah, dan jumlah nominal.
- * Dipakai di grid katalog, strip homepage, dan scroller.
+ * demo-v2 game card — mockup: kartu vertikal dengan art square di tengah
+ * (fallback: ikon game pada panel gradien), judul tengah, dan jumlah nominal.
+ * `highlight` memberi border kuning ala game unggulan di mockup.
+ * Dipakai di grid katalog dan strip homepage.
  */
 export function GameCard({
   game,
   variant = "row",
   index = 0,
+  highlight = false,
   className,
 }: {
   game: PublicGame;
   variant?: "tile" | "row";
   index?: number;
+  highlight?: boolean;
   className?: string;
 }) {
   const count = `${game.productCount} nominal`;
@@ -38,18 +41,19 @@ export function GameCard({
       <RouteLink
         href={`/games/${game.slug}`}
         className={cn(
-          "surface-card group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border shadow-card",
-          "transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary/45 hover:shadow-card-hover",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          "surface-card group flex h-full w-full flex-col overflow-hidden rounded-2xl border p-3 shadow-card",
+          "transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:shadow-card-hover",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          highlight ? "border-primary/70" : "border-border hover:border-primary/45"
         )}
         aria-label={`Lihat nominal ${game.name}, ${count}`}
       >
-        {/* Art thumbnail — landscape; fallback ikon pada panel gradien. */}
-        <span className="relative block aspect-[16/10] w-full overflow-hidden">
+        {/* Art square — thumbnail landscape dipotong square; fallback ikon. */}
+        <span className="relative block aspect-square w-full overflow-hidden rounded-xl">
           {game.thumbnail ? (
             <img
               src={game.thumbnail}
-              alt={`Thumbnail ${game.name}`}
+              alt={`Art ${game.name}`}
               loading="lazy"
               draggable={false}
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
@@ -60,22 +64,18 @@ export function GameCard({
                 name={game.name}
                 image={game.image}
                 size="xl"
-                className="h-16 w-16 rounded-2xl shadow-[0_0_24px_-6px_rgba(245,179,1,0.25)] transition-transform duration-300 group-hover:scale-105 sm:h-[4.5rem] sm:w-[4.5rem]"
+                className="h-[4.5rem] w-[4.5rem] rounded-2xl shadow-[0_0_24px_-6px_rgba(245,179,1,0.25)] transition-transform duration-300 group-hover:scale-105"
               />
             </span>
           )}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12161f] via-transparent to-transparent"
-          />
         </span>
 
         {/* Judul + jumlah nominal — tengah ala mockup. */}
-        <span className="flex flex-1 flex-col items-center px-3 pb-4 pt-3 text-center">
-          <span className="line-clamp-2 w-full text-[13px] font-semibold leading-tight sm:text-sm">
+        <span className="flex flex-1 flex-col items-center px-1 pb-2 pt-3.5 text-center">
+          <span className="line-clamp-2 w-full text-sm font-semibold leading-tight">
             {game.name}
           </span>
-          <span className="mt-1 w-full truncate text-[11px] text-muted-foreground">{count}</span>
+          <span className="mt-1 w-full truncate text-xs text-muted-foreground">{count}</span>
         </span>
       </RouteLink>
     </motion.div>

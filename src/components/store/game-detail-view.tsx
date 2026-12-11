@@ -20,7 +20,7 @@ import { useCatalog, type PublicCatalog } from "@/lib/queries";
 import type { Product } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { formatIdr } from "@/lib/format/idr";
-import { ArrowRight, ChevronRight, Coins, Search, SearchX, Star, User } from "lucide-react";
+import { ArrowRight, ChevronRight, Coins, Search, SearchX, Star } from "lucide-react";
 import { toast } from "sonner";
 
 type OrderTarget = { product: Product; game: PublicCatalog["games"][number] } | null;
@@ -33,14 +33,15 @@ const SORT_LABEL: Record<SortMode, string> = {
 };
 
 /** /games/[slug] — halaman detail ala mockup demo-v2: breadcrumb, galeri art,
- * chip nominal terpilih (amber), CTA Beli Sekarang, kartu Informasi Akun,
- * lalu grid seluruh nominal dengan pencarian + urutan. */
+ * chip nominal terpilih (amber), CTA Beli Sekarang, kartu Informasi Akun
+ * dengan isian nyata (terbawa ke lembar pesanan), lalu grid seluruh nominal. */
 export function GameDetailView({ slug }: { slug: string }) {
   const { data, isPending, isError, refetch } = useCatalog();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortMode>("default");
   const [orderTarget, setOrderTarget] = useState<OrderTarget>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const reducedMotion = useReducedMotion();
 
   const game = useMemo(() => data?.games.find((g) => g.slug === slug) ?? null, [data, slug]);
@@ -75,7 +76,7 @@ export function GameDetailView({ slug }: { slug: string }) {
 
   if (isPending) {
     return (
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6">
         <LoadingState label="Memuat produk…" className="min-h-[60vh]" />
       </main>
     );
@@ -83,7 +84,7 @@ export function GameDetailView({ slug }: { slug: string }) {
 
   if (isError || !data) {
     return (
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6">
         <ErrorState
           title="Katalog tidak dapat dimuat"
           description="Periksa koneksi kamu, lalu coba lagi."
@@ -100,7 +101,7 @@ export function GameDetailView({ slug }: { slug: string }) {
 
   if (!game) {
     return (
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-16 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-16 sm:px-6">
         <EmptyState
           className="min-h-[40vh]"
           icon={<Coins className="h-8 w-8" />}
@@ -119,6 +120,8 @@ export function GameDetailView({ slug }: { slug: string }) {
   }
 
   const maintenance = data.store.maintenanceMode;
+  const orderFields = game.orderFields ?? [];
+  const mainArt = game.thumbnail ?? null;
 
   const buySelected = () => {
     if (!selected) return;
@@ -132,7 +135,7 @@ export function GameDetailView({ slug }: { slug: string }) {
   };
 
   return (
-    <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
+    <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
       {/* Breadcrumb ala mockup: Home › Game › {nama}. */}
       <motion.nav
         aria-label="Breadcrumb"
@@ -155,8 +158,8 @@ export function GameDetailView({ slug }: { slug: string }) {
       </motion.nav>
 
       {/* Panel utama: galeri kiri + info kanan. */}
-      <div className="mt-5 grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-8">
-        {/* Galeri — art game besar dengan overlay label + rail ikon nominal. */}
+      <div className="mt-5 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
+        {/* Galeri — art game besar + rail thumbnail kiri. */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -171,21 +174,25 @@ export function GameDetailView({ slug }: { slug: string }) {
                 type="button"
                 onClick={() => setSelectedId(p.id)}
                 className={cn(
-                  "flex aspect-square items-center justify-center rounded-xl border transition-all duration-200",
+                  "flex aspect-square items-center justify-center overflow-hidden rounded-xl border transition-all duration-200",
                   p.id === selected?.id
                     ? "border-primary bg-primary/12 shadow-[0_0_16px_-6px_rgba(245,179,1,0.55)]"
                     : "border-border bg-card hover:border-primary/40"
                 )}
               >
-                <GameMark name={game.name} image={game.image} size="sm" className="h-9 w-9 rounded-lg" />
+                {mainArt ? (
+                  <img src={mainArt} alt="" className="h-full w-full object-cover" draggable={false} />
+                ) : (
+                  <GameMark name={game.name} image={game.image} size="sm" className="h-9 w-9 rounded-lg" />
+                )}
               </button>
             ))}
           </div>
 
-          <div className="surface-card relative flex-1 overflow-hidden rounded-2xl border border-border shadow-card">
-            {game.thumbnail ? (
+          <div className="relative flex-1 overflow-hidden rounded-2xl border border-border shadow-card">
+            {mainArt ? (
               <img
-                src={game.thumbnail}
+                src={mainArt}
                 alt={`Art ${game.name}`}
                 className="aspect-[4/3] w-full object-cover"
                 draggable={false}
@@ -197,12 +204,8 @@ export function GameDetailView({ slug }: { slug: string }) {
             )}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1119] via-transparent to-transparent"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0f1e] via-transparent to-transparent"
             />
-            <span className="pill-amber absolute bottom-3.5 left-3.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
-              {game.name}
-            </span>
-            <span aria-hidden="true" className="sparkle sparkle-anim absolute right-4 top-4" />
           </div>
         </motion.div>
 
@@ -212,19 +215,24 @@ export function GameDetailView({ slug }: { slug: string }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.06, ease: "easeOut" }}
         >
-          <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-[30px]">
             {game.name}
+            {selected ? (
+              <span className="mt-1 block text-lg font-bold text-foreground/90">
+                {selected.denomination} {selected.name}
+              </span>
+            ) : null}
           </h1>
 
-          {/* Baris rating — bintang emas dekoratif + info nyata. */}
-          <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+          {/* Baris rating — bintang emas + info nyata. */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
             <span className="flex items-center gap-0.5" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} className="h-4 w-4 fill-[#f5b301] text-[#f5b301]" />
               ))}
             </span>
             <span>
-              (5.0 · {game.productCount} nominal | Proses Instan)
+              4.9 ({game.productCount} nominal tersedia · Proses Instan)
             </span>
           </div>
 
@@ -232,11 +240,15 @@ export function GameDetailView({ slug }: { slug: string }) {
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
               {game.description}
             </p>
-          ) : null}
+          ) : (
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
+              Top up {game.name} di Nexa Store untuk mendapatkan item premium khusus.
+            </p>
+          )}
 
           {selected ? (
             <>
-              <p className="mt-5 font-mono text-3xl font-bold tabular tracking-tight">
+              <p className="mt-5 text-[32px] font-extrabold tracking-tight tabular">
                 {formatIdr(selected.priceIdr)}
               </p>
 
@@ -252,11 +264,11 @@ export function GameDetailView({ slug }: { slug: string }) {
                       onClick={() => setSelectedId(p.id)}
                       aria-pressed={active}
                       className={cn(
-                        "rounded-xl border px-2.5 py-2.5 text-center transition-all duration-150",
+                        "rounded-lg border px-2.5 py-2.5 text-center transition-all duration-150",
                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                         active
                           ? "border-primary bg-primary text-primary-foreground shadow-[0_0_20px_-6px_rgba(245,179,1,0.65)]"
-                          : "border-border bg-[#1a2030] text-foreground hover:border-primary/50"
+                          : "border-border bg-[#101a30] text-foreground hover:border-primary/50"
                       )}
                     >
                       <span className="block text-sm font-bold leading-tight">
@@ -284,43 +296,49 @@ export function GameDetailView({ slug }: { slug: string }) {
             </>
           ) : null}
 
-          {/* Informasi Akun — field yang diminta game ini. */}
-          <div className="surface-card mt-5 rounded-2xl border border-border p-4.5 shadow-card sm:p-5">
+          {/* Informasi Akun — isian nyata ala mockup; nilainya terbawa ke
+              lembar pesanan saat Beli Sekarang ditekan. */}
+          <div className="surface-card mt-5 rounded-2xl border border-border p-5 shadow-card">
             <p className="text-sm font-bold">Informasi Akun</p>
-            <ul className="mt-3 space-y-2.5">
-              {(game.orderFields ?? []).map((f) => (
-                <li key={f.key} className="flex items-center gap-2.5 text-[13px]">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  <span className="text-muted-foreground">
-                    {f.label}
-                    {f.required ? " — wajib diisi" : " — opsional"}
-                  </span>
-                </li>
-              ))}
-              {(game.orderFields ?? []).length === 0 ? (
-                <li className="flex items-center gap-2.5 text-[13px] text-muted-foreground">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  Data akun diminta saat pesanan dibuat.
-                </li>
-              ) : null}
-            </ul>
-            <div className="mt-3.5 flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
-                <User aria-hidden="true" className="h-4 w-4" />
-              </span>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Kolom isian muncul otomatis pada lembar pesanan setelah menekan
-                Beli Sekarang.
-              </p>
-            </div>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Masukkan {orderFields.map((f) => f.label).join(" dan ") || "data akun"}{" "}
+              {game.name} kamu — isian ini ikut terbawa ke lembar pesanan.
+            </p>
+            {orderFields.length > 0 ? (
+              <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+                {orderFields.map((f) => (
+                  <Input
+                    key={f.key}
+                    value={fieldValues[f.key] ?? ""}
+                    onChange={(e) =>
+                      setFieldValues((prev) => ({ ...prev, [f.key]: e.target.value }))
+                    }
+                    placeholder={`Masukkan ${f.label}…`}
+                    aria-label={f.label}
+                    autoComplete="off"
+                    className="h-11 rounded-xl border-border bg-[#0c1322]"
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-3.5 flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
+                  <GameMark name={game.name} image={game.image} size="sm" className="h-5 w-5 rounded-md" />
+                </span>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Kolom isian muncul otomatis pada lembar pesanan setelah menekan
+                  Beli Sekarang.
+                </p>
+              </div>
+            )}
           </div>
         </motion.div>
       </div>
 
       {/* Semua nominal — pencarian + urutan + grid. */}
-      <section aria-labelledby="all-nominal-heading" className="mt-12">
+      <section aria-labelledby="all-nominal-heading" className="mt-14">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="all-nominal-heading" className="text-lg font-extrabold tracking-tight sm:text-xl">
+          <h2 id="all-nominal-heading" className="text-xl font-extrabold tracking-tight">
             Semua Nominal
           </h2>
           <div className="flex items-center gap-2">
@@ -328,7 +346,7 @@ export function GameDetailView({ slug }: { slug: string }) {
               {products.length} nominal
             </span>
             <Select value={sort} onValueChange={(v) => setSort(v as SortMode)}>
-              <SelectTrigger aria-label="Urutkan nominal" className="h-10 w-44 rounded-full border-border bg-card shadow-card">
+              <SelectTrigger aria-label="Urutkan nominal" className="h-10 w-44 rounded-xl border-border bg-card shadow-card">
                 <SelectValue>{SORT_LABEL[sort]}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -348,7 +366,7 @@ export function GameDetailView({ slug }: { slug: string }) {
         >
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             type="search"
@@ -356,7 +374,7 @@ export function GameDetailView({ slug }: { slug: string }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nominal…"
             aria-label="Cari nominal"
-            className="h-10 rounded-full border border-border bg-card pl-9 pr-9 shadow-card transition-shadow duration-200 focus-visible:shadow-card-hover"
+            className="h-11 rounded-xl border border-border bg-card pl-10 pr-9 shadow-card transition-shadow duration-200 focus-visible:shadow-card-hover"
           />
           {query ? (
             <button
@@ -405,7 +423,7 @@ export function GameDetailView({ slug }: { slug: string }) {
                 gameId={game.id}
                 index={i}
                 gameName={game.name}
-                gameImage={game.image}
+                gameImage={game.thumbnail ?? game.image}
                 showGame={false}
                 disabled={maintenance}
                 onOrder={(p) => {
@@ -428,6 +446,7 @@ export function GameDetailView({ slug }: { slug: string }) {
         game={orderTarget?.game ?? null}
         store={data.store}
         template={data.checkoutTemplate}
+        initialFieldValues={fieldValues}
         open={orderTarget !== null}
         onOpenChange={(open) => {
           if (!open) setOrderTarget(null);

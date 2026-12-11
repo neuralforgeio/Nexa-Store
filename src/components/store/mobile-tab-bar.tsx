@@ -3,19 +3,18 @@
 import { RouteLink } from "@/components/shared/route-link";
 import { useAppRoute, type Route } from "@/lib/router";
 import { cn } from "@/lib/utils";
-import { Gamepad2, Home, LifeBuoy, PackageSearch } from "lucide-react";
+import { CircleUserRound, Gamepad2, Home, PackageSearch } from "lucide-react";
 
 /**
- * demo-v2 bottom tab bar (mobile only) — mockup: 4 tab dengan indikator amber
- * pada tab aktif. Hanya tampil di tampilan publik; dashboard punya nav sendiri.
- * Pesanan → lacak pesanan; Akun → bantuan (toko WhatsApp-centric: akun admin
- * via /login, pelanggan via chat).
+ * demo-v2 bottom tab bar (mobile only) — mockup: 4 tab (Home · Shop ·
+ * Pesanan · Akun) dengan indikator amber pada tab aktif. Akun → halaman
+ * masuk dashboard; toko WhatsApp-centric tanpa akun pelanggan.
  */
 const TABS = [
   { href: "/", label: "Home", Icon: Home, match: (v: Route["view"]) => v === "home" },
   { href: "/games", label: "Shop", Icon: Gamepad2, match: (v: Route["view"]) => v === "games" || v === "game" },
   { href: "/track", label: "Pesanan", Icon: PackageSearch, match: (v: Route["view"]) => v === "track" },
-  { href: "/help", label: "Bantuan", Icon: LifeBuoy, match: (v: Route["view"]) => v === "help" },
+  { href: "/login", label: "Akun", Icon: CircleUserRound, match: (v: Route["view"]) => v === "login" },
 ] as const;
 
 export function MobileTabBar() {
@@ -24,7 +23,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Navigasi bawah"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-[#0d1119]/95 backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-[#0a101f]/95 backdrop-blur-md md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="grid grid-cols-4">

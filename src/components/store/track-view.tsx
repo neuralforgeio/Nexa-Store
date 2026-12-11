@@ -41,7 +41,7 @@ import {
   Loader2,
   MessageCircle,
   Radar,
-  Scissors,
+
   XCircle,
 } from "lucide-react";
 
@@ -173,30 +173,6 @@ async function copyText(text: string, message: string) {
       toast.error("Gagal menyalin — salin manual ya.");
     }
   }
-}
-
-/* ── jahitan perforasi (garis sobek khas tiket) ────────────────────── */
-
-function Seam({ compact = false }: { compact?: boolean }) {
-  return (
-    <div aria-hidden="true" className="relative">
-      <div className="border-t border-dashed border-border" />
-      {!compact ? (
-        <>
-          <span className="absolute left-4 top-0 flex -translate-y-1/2 items-center bg-card px-1.5 text-muted-foreground/50">
-            <Scissors className="h-3 w-3" />
-          </span>
-          <span className="absolute left-0 top-0 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background [box-shadow:inset_0_0_0_1px_var(--border)]" />
-          <span className="absolute right-0 top-0 h-3.5 w-3.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-background [box-shadow:inset_0_0_0_1px_var(--border)]" />
-        </>
-      ) : (
-        <>
-          <span className="absolute left-0 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background [box-shadow:inset_0_0_0_1px_var(--border)]" />
-          <span className="absolute right-0 top-0 h-2.5 w-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-background [box-shadow:inset_0_0_0_1px_var(--border)]" />
-        </>
-      )}
-    </div>
-  );
 }
 
 /* ── label mono kecil (bahasa desain situs) ────────────────────────── */
@@ -471,9 +447,8 @@ function WaybillTicket({
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button
-              variant="outline"
               size="sm"
-              className="gap-1.5 rounded-full px-4 font-semibold"
+              className="gap-1.5 rounded-lg px-4 font-bold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(245,179,1,0.6)]"
               onClick={() =>
                 detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
@@ -484,7 +459,7 @@ function WaybillTicket({
             <Button
               variant="outline"
               size="sm"
-              className="gap-2 rounded-full px-4 font-semibold"
+              className="gap-2 rounded-lg px-4 font-semibold"
               onClick={() => void copyText(order.id, "ID Order tersalin.")}
             >
               <Copy aria-hidden="true" className="h-3.5 w-3.5" />
@@ -647,108 +622,6 @@ function WaybillTicket({
         </DialogContent>
       </Dialog>
     </motion.article>
-  );
-}
-
-/* ── spesimen keadaan kosong (sebelum melacak) ─────────────────────── */
-
-function SpecimenCaption({ figure, caption }: { figure: string; caption: string }) {
-  return (
-    <div aria-hidden="true" className="flex items-center gap-2.5">
-      <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-        Fig. {figure} · {caption}
-      </span>
-      <span className="h-px flex-1 bg-border/80" />
-    </div>
-  );
-}
-
-function SpecimenTicket() {
-  return (
-    <div className="rounded-2xl border border-dashed border-border bg-card/40 p-4 sm:p-5">
-      <SpecimenCaption figure="01" caption="Resi pesanan" />
-      <div
-        aria-hidden="true"
-        className="relative mt-3.5 overflow-hidden rounded-xl border border-border bg-card"
-      >
-        <div className="flex items-center justify-between border-b border-border/70 px-3.5 py-2">
-          <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            Resi
-          </span>
-          <span className="flex items-center gap-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-primary">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Menunggu
-          </span>
-        </div>
-        <div className="px-3.5 py-3">
-          <div className="flex h-5 items-stretch gap-[2px]">
-            {barcodeBars("NEXA-260914-A7KP")
-              .slice(0, 26)
-              .map((v, i) => (
-                <span
-                  key={i}
-                  className={`bg-foreground/70 ${i === 0 || i === 25 ? "" : "my-[15%]"}`}
-                  style={{ width: v * 1.5 }}
-                />
-              ))}
-          </div>
-          <p className="mt-2 font-mono text-[12.5px] font-semibold tracking-[0.12em]">
-            NEXA-260914-A7KP
-          </p>
-        </div>
-        <Seam compact />
-        <div className="px-3.5 py-3">
-          <p className="flex items-baseline gap-2 text-xs">
-            <span className="font-medium">86 Diamonds</span>
-            <span className="mb-0.5 flex-1 border-b border-dotted border-border" />
-            <span className="font-mono text-[11px] tabular">{formatIdr(19000)}</span>
-          </p>
-          <p className="mt-2.5 flex items-baseline gap-2 text-xs font-semibold">
-            Total
-            <span className="mb-0.5 flex-1 border-b border-dotted border-border" />
-            <span className="font-mono text-[11px] tabular">{formatIdr(19000)}</span>
-          </p>
-        </div>
-        <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 text-4xl font-extrabold uppercase tracking-[0.32em] text-foreground/[0.05]">
-          Contoh
-        </span>
-      </div>
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        Begitu ID-nya ketemu, resinya tercetak seperti ini — status, rincian,
-        dan riwayat dalam satu dokumen.
-      </p>
-    </div>
-  );
-}
-
-function SpecimenChat() {
-  return (
-    <div className="flex flex-col rounded-2xl border border-dashed border-border bg-card/40 p-4 sm:p-5">
-      <SpecimenCaption figure="02" caption="ID di chat WhatsApp" />
-      <div aria-hidden="true" className="mt-3.5 flex justify-end">
-        <div className="max-w-full rounded-2xl rounded-tr-md border border-wa/25 bg-wa/10 px-3.5 py-2.5">
-          <p className="font-mono text-[11.5px] leading-relaxed text-foreground">
-            1× 86 Diamonds · Mobile Legends
-            <br />
-            User ID 12345678 (Server 2142)
-          </p>
-          <p className="mt-1.5 flex flex-wrap items-center gap-1.5 font-mono text-[11.5px]">
-            <span className="text-muted-foreground">ID</span>
-            <span className="rounded border border-primary/50 bg-primary/10 px-1.5 py-0.5 font-semibold tracking-[0.08em] text-primary">
-              NEXA-260914-A7KP
-            </span>
-          </p>
-          <p className="mt-1 flex items-center justify-end gap-1.5">
-            <span className="font-mono text-[10px] text-muted-foreground">14.02</span>
-            <CheckCheck aria-hidden="true" className="h-3.5 w-3.5 text-wa" />
-          </p>
-        </div>
-      </div>
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        ID Order dikirim otomatis ke chat WhatsApp saat kamu membuat pesanan —
-        salin, lalu tempel di bar pencarian atas.
-      </p>
-    </div>
   );
 }
 
@@ -952,23 +825,15 @@ export function TrackView() {
   const inputValid = ID_PATTERN.test(query);
 
   return (
-    <main id="main" className="relative mx-auto w-full max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
-      {/* Heading — pill badge kuning + judul + subjudul ala mockup. */}
+    <main id="main" className="relative mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      {/* Heading — judul + subjudul ala mockup. */}
       <motion.header
         className="relative"
         initial={reducedMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: "easeOut" }}
       >
-        <span
-          aria-hidden="true"
-          className="sparkle sparkle-anim absolute -top-2 right-1 hidden sm:block"
-        />
-        <span className="pill-amber inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wide">
-          <span aria-hidden="true" className="sparkle sparkle-sm" />
-          Lacak
-        </span>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-[32px]">
           Lacak Pesanan
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
@@ -981,7 +846,7 @@ export function TrackView() {
         <div
           role="tablist"
           aria-label="Cara melacak pesanan"
-          className="mt-8 inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-card"
+          className="mt-7 inline-flex items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-card"
         >
           {(
             [
@@ -997,7 +862,7 @@ export function TrackView() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMode(key)}
-                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-[12px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
                   active
                     ? "bg-primary text-primary-foreground shadow-[0_0_18px_-6px_rgba(245,179,1,0.6)]"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -1009,6 +874,15 @@ export function TrackView() {
             );
           })}
         </div>
+
+        {/* Maskot angel — ilustrasi kanan ala mockup. */}
+        <img
+          src="/mascot-track.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 right-0 hidden w-56 select-none lg:block"
+          draggable={false}
+        />
       </Reveal>
 
       {/* bar pencarian — ID Order */}
@@ -1022,7 +896,7 @@ export function TrackView() {
                 e.preventDefault();
                 void search();
               }}
-              className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
+              className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center"
             >
               <div className="relative w-full flex-1">
                 <Radar
@@ -1043,7 +917,7 @@ export function TrackView() {
                   aria-label="ID Order"
                   autoComplete="off"
                   spellCheck={false}
-                  className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-10 font-mono text-sm font-medium tracking-[0.06em] shadow-card outline-none transition-[border-color,box-shadow] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70 focus-visible:border-primary/50 focus-visible:shadow-card-hover"
+                  className="h-12 w-full rounded-xl border border-border bg-card pl-11 pr-10 font-mono text-sm font-medium tracking-[0.06em] shadow-card outline-none transition-[border-color,box-shadow] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70 focus-visible:border-primary/50 focus-visible:shadow-card-hover"
                 />
                 {inputValid && !loading ? (
                   <Check
@@ -1061,14 +935,14 @@ export function TrackView() {
               <Button
                 type="submit"
                 disabled={loading || !query.trim()}
-                className="h-12 gap-2 rounded-full px-6 font-bold text-primary-foreground shadow-[0_8px_28px_-8px_rgba(245,179,1,0.55)] hover:shadow-[0_10px_36px_-8px_rgba(245,179,1,0.7)]"
+                className="h-12 gap-2 rounded-xl px-6 font-bold text-primary-foreground shadow-[0_8px_28px_-8px_rgba(245,179,1,0.55)] hover:shadow-[0_10px_36px_-8px_rgba(245,179,1,0.7)]"
               >
                 {loading ? (
                   <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
                 ) : (
                   <Radar aria-hidden="true" className="h-4 w-4" />
                 )}
-                {loading ? "Memeriksa…" : "Cek Pesanan"}
+                {loading ? "Memeriksa…" : "Cari Pesanan"}
                 {!loading ? (
                   <kbd
                     aria-hidden="true"
@@ -1088,7 +962,7 @@ export function TrackView() {
               <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 Contoh <span className="font-mono text-foreground/70">NEXA-260914-A7KP</span>
               </p>
-              <p className="ml-auto hidden text-[11px] text-muted-foreground lg:block">
+              <p className="ml-auto hidden text-[11px] text-muted-foreground xl:block">
                 Strip dan huruf besar diisi otomatis saat kamu menempel ID.
               </p>
             </div>
@@ -1103,7 +977,7 @@ export function TrackView() {
                 e.preventDefault();
                 void searchWa();
               }}
-              className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
+              className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center"
             >
               <div className="relative w-full flex-1">
                 <History
@@ -1121,7 +995,7 @@ export function TrackView() {
                   autoComplete="tel"
                   placeholder="Masukkan nomor WhatsApp…"
                   aria-label="Nomor WhatsApp"
-                  className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-4 font-mono text-sm font-medium tracking-[0.06em] shadow-card outline-none transition-[border-color,box-shadow] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70 focus-visible:border-primary/50 focus-visible:shadow-card-hover"
+                  className="h-12 w-full rounded-xl border border-border bg-card pl-11 pr-4 font-mono text-sm font-medium tracking-[0.06em] shadow-card outline-none transition-[border-color,box-shadow] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70 focus-visible:border-primary/50 focus-visible:shadow-card-hover"
                 />
                 {waLoading ? (
                   <span
@@ -1133,7 +1007,7 @@ export function TrackView() {
               <Button
                 type="submit"
                 disabled={waLoading || !waQuery.trim()}
-                className="h-12 gap-2 rounded-full px-6 font-bold text-primary-foreground shadow-[0_8px_28px_-8px_rgba(245,179,1,0.55)] hover:shadow-[0_10px_36px_-8px_rgba(245,179,1,0.7)]"
+                className="h-12 gap-2 rounded-xl px-6 font-bold text-primary-foreground shadow-[0_8px_28px_-8px_rgba(245,179,1,0.55)] hover:shadow-[0_10px_36px_-8px_rgba(245,179,1,0.7)]"
               >
                 {waLoading ? (
                   <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
@@ -1247,9 +1121,21 @@ export function TrackView() {
               </div>
             ) : !error ? (
               <Reveal delay={0.1} className="mt-10">
-                <div className="grid gap-4 md:grid-cols-[1.18fr_0.82fr]">
-                  <SpecimenTicket />
-                  <SpecimenChat />
+                <div className="surface-card rounded-2xl border border-border p-6 text-center shadow-card sm:p-8">
+                  <img
+                    src="/mascot-track.webp"
+                    alt=""
+                    aria-hidden="true"
+                    className="mx-auto mb-4 w-36 select-none lg:hidden"
+                    draggable={false}
+                  />
+                  <p className="text-sm font-bold">Siap melacak pesananmu</p>
+                  <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-muted-foreground">
+                    ID Order terkirim otomatis ke chat WhatsApp saat kamu membuat
+                    pesanan. Tempel ID-nya di bar pencarian atas — formatnya{" "}
+                    <span className="font-mono text-foreground/80">NEXA-TANGGAL-KODE</span>,
+                    contoh <span className="font-mono text-foreground/80">NEXA-260914-A7KP</span>.
+                  </p>
                 </div>
               </Reveal>
             ) : null}

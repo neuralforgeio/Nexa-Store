@@ -73,7 +73,7 @@ export function HomeView() {
 
   if (isPending) {
     return (
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-12 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-12 sm:px-6">
         <LoadingState label="Memuat katalog…" className="min-h-[60vh]" />
       </main>
     );
@@ -81,7 +81,7 @@ export function HomeView() {
 
   if (isError || !data || !derived) {
     return (
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-12 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-12 sm:px-6">
         <ErrorState
           title="Katalog tidak dapat dimuat"
           description="Periksa koneksi kamu, lalu coba lagi."
@@ -134,17 +134,17 @@ export function HomeView() {
       {/* ── Hero — kartu rounded besar: teks kiri, maskot tengah (posisi dari
           dashboard), kartu produk mengambang kanan. Facet + glow ala mockup. */}
       <section aria-labelledby="hero-heading" className="px-4 pt-6 sm:px-6 sm:pt-8">
-        <div className="bg-hero-facets relative mx-auto w-full max-w-6xl overflow-hidden rounded-[1.75rem] border border-border/80">
+        <div className="bg-hero-facets relative mx-auto w-full max-w-[1400px] overflow-hidden rounded-3xl border border-border/80">
           {/* Halo emas di belakang maskot. */}
           {mascot.enabled ? (
             <div
               aria-hidden="true"
-              className="mascot-halo pointer-events-none absolute h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+              className="mascot-halo pointer-events-none absolute h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full"
               style={{ left: `${mascot.heroX}%`, top: "46%" }}
             />
           ) : null}
 
-          <div className="relative grid w-full gap-8 px-6 pb-10 pt-10 sm:px-10 sm:pb-12 sm:pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-20 lg:pt-16">
+          <div className="relative grid w-full gap-8 px-6 pb-10 pt-12 sm:px-12 sm:pb-14 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-24 lg:pt-20">
             {/* Kolom teks. */}
             <div className="relative z-10 text-center lg:text-left">
               <motion.p
@@ -162,7 +162,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.05, ease: "easeOut" }}
-                className="mt-4 text-balance text-[34px] font-extrabold leading-[1.08] tracking-tight sm:text-5xl"
+                className="mt-5 text-balance text-[36px] font-extrabold leading-[1.06] tracking-tight sm:text-[52px] lg:text-[56px]"
               >
                 {store.name}: Power Up Instantly
               </motion.h1>
@@ -171,7 +171,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.1, ease: "easeOut" }}
-                className="mx-auto mt-4 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base lg:mx-0"
+                className="mx-auto mt-5 max-w-md text-pretty text-[15px] leading-relaxed text-muted-foreground lg:mx-0"
               >
                 Pilih game kamu, pilih nominal, dan langsung kembali bermain.
                 Proses cepat lewat WhatsApp.
@@ -181,7 +181,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.15, ease: "easeOut" }}
-                className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+                className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
               >
                 <Button
                   size="lg"
@@ -203,7 +203,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4, delay: 0.15, ease: "easeOut" }}
-                className="relative mx-auto w-[min(72vw,280px)] sm:w-[300px] lg:absolute lg:top-1/2 lg:w-[300px] lg:-translate-y-[54%]"
+                className="relative mx-auto w-[min(72vw,300px)] sm:w-[340px] lg:absolute lg:top-1/2 lg:w-[380px] lg:-translate-y-[52%]"
                 style={mascotStyle}
               >
                 <span aria-hidden="true" className="sparkle sparkle-anim absolute -top-3 right-2 z-10" />
@@ -223,14 +223,14 @@ export function HomeView() {
                   initial={reducedMotion ? false : { opacity: 0, x: 24 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.35, delay: 0.3 + i * 0.12, ease: "easeOut" }}
-                  className="flex w-56 items-center gap-3 rounded-2xl border border-border bg-card/95 p-3.5 shadow-card backdrop-blur"
+                  className="flex w-64 items-center gap-3.5 rounded-2xl border border-border/80 bg-card/95 p-3.5 shadow-card backdrop-blur"
                 >
                   <GameMark name={game.name} image={game.image} size="sm" className="h-12 w-12 rounded-xl" />
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold leading-tight">
+                    <p className="truncate text-sm font-semibold leading-tight">
                       {i === 0 ? "Top Pick" : game.name}
                     </p>
-                    <p className="mt-0.5 font-mono text-xs tabular text-muted-foreground">
+                    <p className="mt-1 font-mono text-[13px] tabular text-muted-foreground">
                       {formatIdr(product.priceIdr)}
                     </p>
                   </div>
@@ -243,7 +243,7 @@ export function HomeView() {
 
       {/* ── Stat chips — tiga keunggulan ala mockup. */}
       <section aria-label="Keunggulan toko" className="px-4 pt-8 sm:px-6">
-        <div className="mx-auto grid w-full max-w-6xl gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="mx-auto grid w-full max-w-[1400px] gap-3 sm:grid-cols-3 sm:gap-5">
           {HERO_STATS.map(({ Icon, value, label }, i) => (
             <motion.div
               key={label}
@@ -251,33 +251,34 @@ export function HomeView() {
               whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.3, delay: i * 0.07, ease: "easeOut" }}
-              className="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card/60 px-5 py-4"
+              className="surface-card flex items-center gap-4 rounded-2xl border border-border/80 px-6 py-5"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-primary">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-primary">
                 <Icon aria-hidden="true" className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-lg font-extrabold leading-tight tabular">{value}</p>
-                <p className="text-xs text-muted-foreground">{label}</p>
+                <p className="text-xl font-extrabold leading-tight tabular">{value}</p>
+                <p className="mt-0.5 text-[13px] text-muted-foreground">{label}</p>
               </div>
             </motion.div>
           ))}
         </div>
       </section>
 
-      {/* ── Featured Offers — carousel kartu produk dengan thumbnail game. */}
-      <section aria-labelledby="offers-heading" className="px-4 pt-12 sm:px-6">
-        <div className="mx-auto w-full max-w-6xl">
+      {/* ── Featured Offers — carousel kartu produk ala mockup: thumbnail
+          landscape, judul, harga tampil besar + tombol Beli kuning. */}
+      <section aria-labelledby="offers-heading" className="px-4 pt-14 sm:px-6">
+        <div className="mx-auto w-full max-w-[1400px]">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h2 id="offers-heading" className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              <h2 id="offers-heading" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">
                 Featured Offers
               </h2>
               <p className="mt-1 text-[13px] text-muted-foreground">
                 Nominal pilihan admin — harga tampil adalah harga akhir.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
                 size="sm"
@@ -289,13 +290,13 @@ export function HomeView() {
                   <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </RouteLink>
               </Button>
-              <div className="hidden items-center gap-1.5 sm:flex">
+              <div className="hidden items-center gap-2 sm:flex">
                 <Button
                   variant="outline"
                   size="icon"
                   aria-label="Geser penawaran ke kiri"
                   onClick={() => scrollOffers(-1)}
-                  className="h-9 w-9 rounded-full"
+                  className="h-10 w-10 rounded-full border-border bg-card"
                 >
                   <ChevronLeft aria-hidden="true" className="h-4 w-4" />
                 </Button>
@@ -304,7 +305,7 @@ export function HomeView() {
                   size="icon"
                   aria-label="Geser penawaran ke kanan"
                   onClick={() => scrollOffers(1)}
-                  className="h-9 w-9 rounded-full"
+                  className="h-10 w-10 rounded-full border-border bg-card"
                 >
                   <ChevronRight aria-hidden="true" className="h-4 w-4" />
                 </Button>
@@ -330,7 +331,7 @@ export function HomeView() {
                   whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-30px" }}
                   transition={{ duration: 0.3, delay: Math.min(i, 3) * 0.06, ease: "easeOut" }}
-                  className="surface-card group flex w-[230px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border shadow-card transition-all duration-200 hover:-translate-y-1 hover:shadow-card-hover sm:w-[250px]"
+                  className="surface-card group flex w-[260px] shrink-0 snap-start flex-col rounded-2xl border border-border p-3 shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover sm:w-[280px]"
                 >
                   <button
                     type="button"
@@ -338,7 +339,7 @@ export function HomeView() {
                     className="focus-visible:outline-none"
                     aria-label={`Pesan ${game.name} ${product.denomination} ${product.name}`}
                   >
-                    <div className="relative aspect-[16/10] overflow-hidden">
+                    <div className="relative aspect-[16/9] overflow-hidden rounded-xl">
                       {game.thumbnail ? (
                         <img
                           src={game.thumbnail}
@@ -352,32 +353,24 @@ export function HomeView() {
                           <GameMark name={game.name} image={game.image} size="xl" className="h-16 w-16 rounded-2xl" />
                         </span>
                       )}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent"
-                      />
-                      <span className="pill-amber absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide">
-                        {game.name}
-                      </span>
-                    </div>
-                    <div className="flex flex-1 flex-col p-4">
-                      <h3 className="line-clamp-2 min-h-[2.5rem] text-left text-[13px] font-semibold leading-snug">
-                        {game.name}: {product.denomination} {product.name}
-                      </h3>
-                      <p className="mt-1 text-left font-mono text-sm font-bold tabular text-primary">
-                        {formatIdr(product.priceIdr)}
-                      </p>
                     </div>
                   </button>
-                  <div className="flex items-center justify-between gap-3 px-4 pb-4">
-                    <span className="text-[11px] text-muted-foreground">Stok tersedia</span>
-                    <Button
-                      size="sm"
-                      className="h-8 rounded-lg bg-[#1c2230] px-3.5 text-[11px] font-bold text-primary hover:bg-[#232b3d] hover:text-primary"
-                      onClick={() => openOrder(product, game)}
-                    >
-                      Buy Now
-                    </Button>
+                  <div className="flex flex-1 flex-col px-1 pb-1 pt-3.5">
+                    <h3 className="line-clamp-2 min-h-[2.5rem] text-left text-[15px] font-semibold leading-snug">
+                      {game.name}: {product.denomination} {product.name}
+                    </h3>
+                    <div className="mt-2 flex items-center justify-between gap-3">
+                      <p className="text-left text-lg font-extrabold tabular">
+                        {formatIdr(product.priceIdr)}
+                      </p>
+                      <Button
+                        size="sm"
+                        className="h-9 rounded-lg px-4 text-[13px] font-bold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(245,179,1,0.6)] hover:bg-primary/90"
+                        onClick={() => openOrder(product, game)}
+                      >
+                        Buy Now
+                      </Button>
+                    </div>
                   </div>
                 </motion.article>
               ))}
@@ -387,15 +380,19 @@ export function HomeView() {
       </section>
 
       {/* ── Strip game — jembatan ke katalog penuh. */}
-      <section aria-labelledby="games-strip-heading" className="px-4 pb-14 pt-12 sm:px-6">
-        <div className="mx-auto w-full max-w-6xl">
+      <section aria-labelledby="games-strip-heading" className="px-4 pb-16 pt-14 sm:px-6">
+        <div className="mx-auto w-full max-w-[1400px]">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h2 id="games-strip-heading" className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              <span className="pill-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
+                <Gamepad2 aria-hidden="true" className="h-3 w-3" />
+                Game
+              </span>
+              <h2 id="games-strip-heading" className="mt-3 text-2xl font-extrabold tracking-tight sm:text-[28px]">
                 Pilih Game Favoritmu
               </h2>
               <p className="mt-1 text-[13px] text-muted-foreground">
-                {derived.games.length} game · {derived.totalNominal} nominal tersedia.
+                Top up berbagai game populer dengan harga terbaik!
               </p>
             </div>
             <Button variant="ghost" size="sm" className="gap-1.5 text-primary" asChild>
@@ -408,7 +405,7 @@ export function HomeView() {
           {derived.games.length === 0 ? (
             <EmptyState className="mt-6" title="Belum ada game" description="Game yang tersedia akan muncul di sini." />
           ) : (
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+            <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
               {derived.games.slice(0, 10).map((game, i) => (
                 <GameCard key={game.id} game={game} variant="tile" index={i} />
               ))}

@@ -14,7 +14,7 @@ import { useAppRoute, type Route } from "@/lib/router";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { cn } from "@/lib/utils";
-import { ChevronRight, Gamepad2, Heart, LifeBuoy, Menu, PackageSearch, Quote, ScanBarcode, ShoppingCart, X } from "lucide-react";
+import { ChevronRight, CircleUserRound, Gamepad2, Heart, LifeBuoy, Menu, PackageSearch, Quote, ScanBarcode, ShoppingCart, X } from "lucide-react";
 
 /**
  * demo-v2 navbar — mockup: hexagon logo + wordmark kiri, tautan teks di tengah
@@ -99,25 +99,25 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-      <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+      <div className="relative mx-auto flex h-16 w-full max-w-[1400px] items-center gap-3 px-4 sm:px-6 lg:h-20">
         <RouteLink
           href="/"
           className="group flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
           aria-label={`${storeName}, kembali ke beranda`}
         >
           <BrandMark
-            size={30}
+            size={32}
             className="transition-transform duration-200 group-hover:-translate-y-0.5"
           />
-          <span className="truncate text-[15px] font-bold tracking-tight">
+          <span className="truncate text-lg font-bold tracking-tight">
             {storeName}
           </span>
         </RouteLink>
 
         {/* Tautan tengah — tautan teks polos ala mockup, aktif = amber. */}
         <nav aria-label="Navigasi utama" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
-          <ul className="flex items-center gap-6 lg:gap-7">
+          <ul className="flex items-center gap-8">
             {NAV_LINKS.map(({ href, label }) => {
               const active = activeHref === href;
               return (
@@ -126,10 +126,10 @@ export function SiteHeader() {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative rounded-md py-1.5 text-[13px] font-semibold transition-colors duration-200",
+                      "relative rounded-md py-1.5 text-[14px] font-medium transition-colors duration-200",
                       "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                       active
-                        ? "text-primary"
+                        ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -149,16 +149,16 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <nav aria-label="Utilitas" className="ml-auto flex items-center gap-0.5">
+        <nav aria-label="Utilitas" className="ml-auto flex items-center gap-1">
           {/* Pindai barcode pesanan — selalu tampil, termasuk ponsel. */}
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setScanOpen(true)}
             aria-label="Pindai barcode pesanan"
-            className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground"
+            className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground"
           >
-            <ScanBarcode aria-hidden="true" className="h-[18px] w-[18px]" />
+            <ScanBarcode aria-hidden="true" className="h-[19px] w-[19px]" />
           </Button>
 
           {/* Wishlist — favorit per perangkat, selalu terlihat. */}
@@ -171,9 +171,9 @@ export function SiteHeader() {
                 ? `Buka wishlist, ${wishlistCount} item`
                 : "Buka wishlist"
             }
-            className="relative h-9 w-9 rounded-full text-muted-foreground hover:text-foreground"
+            className="relative h-10 w-10 rounded-full text-muted-foreground hover:text-foreground"
           >
-            <Heart aria-hidden="true" className="h-[18px] w-[18px]" />
+            <Heart aria-hidden="true" className="h-[19px] w-[19px]" />
             <AnimatePresence>
               {mounted && wishlistCount > 0 ? (
                 <motion.span
@@ -198,9 +198,9 @@ export function SiteHeader() {
             data-cart-button
             onClick={() => setCartOpen(true)}
             aria-label={mounted && cartCount > 0 ? `Buka keranjang, ${cartCount} item` : "Buka keranjang"}
-            className="relative h-9 w-9 rounded-full text-muted-foreground hover:text-foreground"
+            className="relative h-10 w-10 rounded-full text-muted-foreground hover:text-foreground"
           >
-            <ShoppingCart aria-hidden="true" className="h-[18px] w-[18px]" />
+            <ShoppingCart aria-hidden="true" className="h-[19px] w-[19px]" />
             <AnimatePresence>
               {mounted && cartCount > 0 ? (
                 <motion.span
@@ -218,11 +218,24 @@ export function SiteHeader() {
             </AnimatePresence>
           </Button>
 
+          {/* Akun — masuk dashboard (admin/developer). */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hidden h-10 w-10 rounded-full text-muted-foreground hover:text-foreground md:inline-flex"
+            aria-label="Masuk akun"
+            asChild
+          >
+            <RouteLink href="/login">
+              <CircleUserRound aria-hidden="true" className="h-[21px] w-[21px]" />
+            </RouteLink>
+          </Button>
+
           <Button
             ref={menuButtonRef}
             variant="ghost"
             size="icon"
-            className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground md:hidden"
+            className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground md:hidden"
             aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={open}
             aria-controls="mobile-navigasi"

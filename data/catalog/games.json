@@ -17,7 +17,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 10
+      "sortOrder": 10,
+      "thumbnail": "/thumbs/free-fire.webp?v=2"
     },
     {
       "id": "ff-max",
@@ -36,7 +37,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 20
+      "sortOrder": 20,
+      "thumbnail": "/thumbs/ff-max.webp?v=2"
     },
     {
       "id": "valorant",
@@ -56,7 +58,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 30
+      "sortOrder": 30,
+      "thumbnail": "/thumbs/valorant.webp?v=2"
     },
     {
       "id": "genshin-impact",
@@ -77,7 +80,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 40
+      "sortOrder": 40,
+      "thumbnail": "/thumbs/genshin-impact.webp?v=2"
     },
     {
       "id": "honor-of-kings",
@@ -96,7 +100,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 50
+      "sortOrder": 50,
+      "thumbnail": "/thumbs/honor-of-kings.webp?v=2"
     },
     {
       "id": "honkai-star-rail",
@@ -117,7 +122,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 60
+      "sortOrder": 60,
+      "thumbnail": "/thumbs/honkai-star-rail.webp?v=2"
     },
     {
       "id": "pubg",
@@ -136,7 +142,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 70
+      "sortOrder": 70,
+      "thumbnail": "/thumbs/pubg.webp?v=2"
     },
     {
       "id": "mobile-legends",
@@ -162,7 +169,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 80
+      "sortOrder": 80,
+      "thumbnail": "/thumbs/mobile-legends.webp?v=2"
     },
     {
       "id": "roblox",
@@ -173,7 +181,8 @@
       "categoryIds": [],
       "orderFieldSchema": [],
       "enabled": true,
-      "sortOrder": 90
+      "sortOrder": 90,
+      "thumbnail": "/thumbs/roblox.webp?v=2"
     },
     {
       "id": "call-of-duty",
@@ -192,7 +201,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 100
+      "sortOrder": 100,
+      "thumbnail": "/thumbs/call-of-duty.webp?v=2"
     },
     {
       "id": "zenless-zone-zero",
@@ -211,7 +221,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 110
+      "sortOrder": 110,
+      "thumbnail": "/thumbs/zenless-zone-zero.webp?v=2"
     },
     {
       "id": "point-blank",
@@ -230,7 +241,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 120
+      "sortOrder": 120,
+      "thumbnail": "/thumbs/point-blank.webp?v=2"
     },
     {
       "id": "delta-force",
@@ -249,7 +261,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 130
+      "sortOrder": 130,
+      "thumbnail": "/thumbs/delta-force.webp?v=2"
     },
     {
       "id": "brawl-stars",
@@ -269,7 +282,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 140
+      "sortOrder": 140,
+      "thumbnail": "/thumbs/brawl-stars.webp?v=2"
     },
     {
       "id": "arena-breakout",
@@ -288,7 +302,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 150
+      "sortOrder": 150,
+      "thumbnail": "/thumbs/arena-breakout.webp?v=2"
     },
     {
       "id": "stumble-guys",
@@ -307,7 +322,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 160
+      "sortOrder": 160,
+      "thumbnail": "/thumbs/stumble-guys.webp?v=2"
     },
     {
       "id": "modern-warships",
@@ -326,7 +342,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 170
+      "sortOrder": 170,
+      "thumbnail": "/thumbs/modern-warships.webp?v=2"
     },
     {
       "id": "blood-strike",
@@ -345,7 +362,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 180
+      "sortOrder": 180,
+      "thumbnail": "/thumbs/blood-strike.webp?v=2"
     },
     {
       "id": "sausage-man",
@@ -364,7 +382,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 190
+      "sortOrder": 190,
+      "thumbnail": "/thumbs/sausage-man.webp?v=2"
     },
     {
       "id": "fc-mobile",
@@ -383,7 +402,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 200
+      "sortOrder": 200,
+      "thumbnail": "/thumbs/fc-mobile.webp?v=2"
     },
     {
       "id": "azur-lane",
@@ -409,7 +429,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 210
+      "sortOrder": 210,
+      "thumbnail": "/thumbs/azur-lane.webp?v=2"
     },
     {
       "id": "blockman-go",
@@ -428,7 +449,8 @@
         }
       ],
       "enabled": true,
-      "sortOrder": 220
+      "sortOrder": 220,
+      "thumbnail": "/thumbs/blockman-go.webp?v=2"
     },
     {
       "id": "magic-chees",
@@ -438,7 +460,8 @@
       "categoryIds": [],
       "orderFieldSchema": [],
       "enabled": true,
-      "sortOrder": 1
+      "sortOrder": 1,
+      "thumbnail": "/thumbs/magic-chees.webp?v=2"
     }
   ]
 }

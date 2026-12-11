@@ -113,7 +113,7 @@ export function SiteFeaturesBar() {
   return createPortal(
     <div
       aria-label="Informasi situs"
-      className="pointer-events-none fixed inset-x-0 top-[4.6rem] z-40 flex flex-col items-center gap-2 px-3"
+      className="pointer-events-none fixed inset-x-0 top-24 z-40 flex flex-col items-center gap-2 px-3"
     >
       <AnimatePresence initial={false}>
         {promoVisible && promo && promoKey ? (

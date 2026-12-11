@@ -81,26 +81,26 @@
 .dark {
   --radius: 0.875rem;
 
-  /* Canvas & surfaces — deep navy, never pure black. */
-  --background: #0a0e1a;
-  --foreground: #f5f7fa;
-  --card: #12161f;
-  --card-foreground: #f5f7fa;
-  --popover: #151a26;
-  --popover-foreground: #f5f7fa;
+  /* Canvas & surfaces — deep navy, never pure black (mockup #070B14). */
+  --background: #070b14;
+  --foreground: #f6f8fb;
+  --card: #0d1424;
+  --card-foreground: #f6f8fb;
+  --popover: #101828;
+  --popover-foreground: #f6f8fb;
 
   /* Golden amber — the single decisive accent (CTAs, prices, active). */
   --primary: #f5b301;
   --primary-foreground: #221a05;
-  --secondary: #1a2030;
+  --secondary: #16203a;
   --secondary-foreground: #e8ecf4;
-  --muted: #151b29;
-  --muted-foreground: #9aa3b8;
-  --accent: #1c2334;
-  --accent-foreground: #f5f7fa;
+  --muted: #101828;
+  --muted-foreground: #98a4bc;
+  --accent: #172036;
+  --accent-foreground: #f6f8fb;
   --destructive: #ef4444;
-  --border: #232a3a;
-  --input: #151b29;
+  --border: #1c2740;
+  --input: #101828;
   --ring: #f5b301;
 
   /* Functional colors from the mockup. */
@@ -325,16 +325,19 @@
 
   /* Card surface from the mockup: subtle vertical navy gradient. */
   .surface-card {
-    background: linear-gradient(180deg, #161b28 0%, #12161f 100%);
+    background: linear-gradient(180deg, #101a30 0%, #0c1322 100%);
   }
 
-  /* Hero canvas: diagonal crystal facets like the mockup backdrop. */
+  /* Hero canvas: two crossing diagonal light beams + faint indigo wash,
+     exactly like the approved mockup backdrop. */
   .bg-hero-facets {
+    background-color: #0a1120;
     background-image:
-      linear-gradient(115deg, transparent 42%, rgba(59, 130, 246, 0.05) 42.5%, rgba(59, 130, 246, 0.05) 44%, transparent 44.5%),
-      linear-gradient(245deg, transparent 60%, rgba(245, 179, 1, 0.04) 60.5%, rgba(245, 179, 1, 0.04) 62%, transparent 62.5%),
-      radial-gradient(120% 90% at 85% 10%, rgba(59, 130, 246, 0.08) 0%, transparent 55%),
-      radial-gradient(90% 80% at 10% 90%, rgba(99, 102, 241, 0.05) 0%, transparent 60%);
+      linear-gradient(112deg, transparent 46.7%, rgba(148, 163, 214, 0.10) 47.4%, transparent 48.1%),
+      linear-gradient(112deg, transparent 12.7%, rgba(148, 163, 214, 0.06) 13.4%, transparent 14.1%),
+      linear-gradient(292deg, transparent 55.7%, rgba(148, 163, 214, 0.09) 56.4%, transparent 57.1%),
+      radial-gradient(105% 120% at 50% 42%, rgba(245, 179, 1, 0.13) 0%, rgba(245, 179, 1, 0.05) 34%, transparent 62%),
+      radial-gradient(120% 90% at 88% 6%, rgba(83, 109, 254, 0.08) 0%, transparent 55%);
   }
 
   /* Ambient page atmosphere — faint gold aurora at the top. */
@@ -398,15 +401,15 @@
 
   /* Soft gold halo behind the hero mascot. */
   .mascot-halo {
-    background: radial-gradient(closest-side, rgba(245, 179, 1, 0.22) 0%, rgba(245, 179, 1, 0.08) 55%, transparent 75%);
-    filter: blur(2px);
+    background: radial-gradient(closest-side, rgba(245, 179, 1, 0.30) 0%, rgba(245, 179, 1, 0.10) 52%, transparent 74%);
+    filter: blur(6px);
   }
 
-  /* Amber badge pill — translucent gold chip (mockup "Top Up Game Terpercaya"). */
+  /* Amber badge pill — dark chip with gold hairline (mockup "Top Up Game Terpercaya"). */
   .pill-amber {
-    background: rgba(245, 179, 1, 0.14);
-    border: 1px solid rgba(245, 179, 1, 0.32);
-    color: #f5b301;
+    background: rgba(245, 179, 1, 0.10);
+    border: 1px solid rgba(245, 179, 1, 0.42);
+    color: #f7c331;
   }
 
   /* Film grain overlay — decorative noise at whisper volume. */

@@ -117,6 +117,7 @@ export function OrderSheet({
   template,
   open,
   onOpenChange,
+  initialFieldValues,
 }: {
   product: Product | null;
   game: OrderGame | null;
@@ -124,6 +125,8 @@ export function OrderSheet({
   template: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** demo-v2: nilai awal kolom data akun (diisi di halaman detail game). */
+  initialFieldValues?: Record<string, string>;
 }) {
   const isMobile = useIsMobile();
 
@@ -145,6 +148,7 @@ export function OrderSheet({
       game={game}
       store={store}
       template={template}
+      initialFieldValues={initialFieldValues}
       onDone={() => onOpenChange(false)}
     />
   );
@@ -176,12 +180,14 @@ function OrderSheetBody({
   game,
   store,
   template,
+  initialFieldValues,
   onDone,
 }: {
   product: Product;
   game: OrderGame;
   store: PublicCatalog["store"];
   template: string;
+  initialFieldValues?: Record<string, string>;
   onDone: () => void;
 }) {
   const [step, setStep] = useState<Step>("form");
@@ -269,7 +275,9 @@ function OrderSheetBody({
         return stored ? prettyWa(stored) : "";
       })(),
       note: "",
-      ...Object.fromEntries(game.orderFields.map((f) => [f.key, ""])),
+      ...Object.fromEntries(
+        game.orderFields.map((f) => [f.key, initialFieldValues?.[f.key] ?? ""])
+      ),
     },
   });
 

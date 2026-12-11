@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -15,51 +14,55 @@ import {
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { usePublicTestimonialDetail, usePublicTestimonials } from "@/lib/queries";
 import type { PublicTestimonialSummary } from "@/lib/site-features/types";
-import { formatWib } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
-import { ChevronRight, Images, MessageSquareHeart, Quote, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageSquareHeart, Quote, Star } from "lucide-react";
 
 /**
- * Halaman publik Testimoni (v1.23.0) — bukti ulasan customer berfoto.
- * Daftar kartu memakai ringkasan (thumbnail saja); galeri foto lengkap
- * diambil on-demand saat kartu diklik.
+ * Halaman publik Testimoni (v1.23.0, desain demo-v2) — "Apa Kata Mereka?" ala
+ * mockup: deretan kartu ulasan (avatar, nama, bintang emas, kutipan) dengan
+ * panah karousel + titik halaman. Kartu dibuka untuk galeri foto lengkap.
  */
+const PAGE_SIZE = 3;
 
 export function TestimonialsView() {
   const { data, isPending, isError } = usePublicTestimonials(true);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
 
   const testimonials = data?.testimonials ?? [];
+  const pageCount = Math.max(1, Math.ceil(testimonials.length / PAGE_SIZE));
+  const pageSafe = Math.min(page, pageCount - 1);
+  const visible = testimonials.slice(pageSafe * PAGE_SIZE, pageSafe * PAGE_SIZE + PAGE_SIZE);
 
   return (
-    <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+    <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
       {/* Heading — pill badge kuning + judul + subjudul ala mockup. */}
       <header className="relative">
-        <span aria-hidden="true" className="sparkle sparkle-anim absolute -top-2 right-1 hidden sm:block" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 right-2 select-none font-display text-[120px] font-extrabold leading-none text-primary/10"
+        >
+          &rdquo;
+        </span>
         <span className="pill-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
           <Quote aria-hidden="true" className="h-3 w-3" />
           Testimoni
         </span>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Apa Kata Mereka?</h1>
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-[32px]">Apa Kata Mereka?</h1>
         <p className="mt-2 text-sm text-muted-foreground">Kepuasan pelanggan adalah prioritas kami.</p>
       </header>
 
-      <section aria-label="Daftar testimoni" className="mt-8">
+      <section aria-label="Daftar testimoni" className="relative mt-10">
         {isPending ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="surface-card overflow-hidden rounded-2xl border border-border shadow-card">
-                <div className="space-y-3 p-5">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="h-12 w-12 rounded-full" />
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-3.5 w-24" />
-                      <Skeleton className="h-3 w-16" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-3.5 w-28" />
+              <div key={i} className="surface-card rounded-2xl border border-border p-6 shadow-card">
+                <div className="flex flex-col items-center gap-3">
+                  <Skeleton className="h-14 w-14 rounded-full" />
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-3.5 w-24" />
                   <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-3 w-2/3" />
+                  <Skeleton className="h-4 w-2/3" />
                 </div>
               </div>
             ))}
@@ -79,12 +82,62 @@ export function TestimonialsView() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((t, i) => (
-              <TestimonialCard key={t.id} t={t} index={i} onOpen={() => setOpenId(t.id)} />
-            ))}
+          <div className="flex items-center gap-3 lg:gap-4">
+            {/* Panah kiri. */}
+            {pageCount > 1 ? (
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Testimoni sebelumnya"
+                disabled={pageSafe <= 0}
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                className="hidden h-10 w-10 shrink-0 rounded-full border-border bg-card sm:flex"
+              >
+                <ChevronLeft aria-hidden="true" className="h-4 w-4" />
+              </Button>
+            ) : null}
+
+            <div className="grid min-w-0 flex-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((t, i) => (
+                <TestimonialCard key={t.id} t={t} index={i} onOpen={() => setOpenId(t.id)} />
+              ))}
+            </div>
+
+            {/* Panah kanan. */}
+            {pageCount > 1 ? (
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Testimoni berikutnya"
+                disabled={pageSafe >= pageCount - 1}
+                onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+                className="hidden h-10 w-10 shrink-0 rounded-full border-border bg-card sm:flex"
+              >
+                <ChevronRight aria-hidden="true" className="h-4 w-4" />
+              </Button>
+            ) : null}
           </div>
         )}
+
+        {/* Titik halaman. */}
+        {!isPending && !isError && pageCount > 1 ? (
+          <div className="mt-7 flex items-center justify-center gap-2" role="tablist" aria-label="Halaman testimoni">
+            {Array.from({ length: pageCount }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={i === pageSafe}
+                aria-label={`Halaman ${i + 1}`}
+                onClick={() => setPage(i)}
+                className={cn(
+                  "h-2 rounded-full transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  i === pageSafe ? "w-6 bg-primary" : "w-2 bg-border hover:bg-muted-foreground/40"
+                )}
+              />
+            ))}
+          </div>
+        ) : null}
       </section>
 
       <TestimonialGalleryDialog id={openId} onClose={() => setOpenId(null)} />
@@ -105,70 +158,50 @@ function TestimonialCard({
     <motion.article
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, delay: Math.min(index * 0.05, 0.3) }}
+      transition={{ duration: 0.25, delay: Math.min(index * 0.06, 0.3) }}
       className="h-full"
     >
       <button
         type="button"
         onClick={onOpen}
         aria-label={`Buka testimoni ${t.title}`}
-        className="surface-card group block h-full w-full rounded-2xl border border-border p-5 text-left shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="surface-card group flex h-full w-full flex-col items-center rounded-2xl border border-border p-7 text-center shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            {t.thumbnail ? (
-              <img
-                src={t.thumbnail}
-                alt={`Foto testimoni ${t.customerName ?? "Customer Nexa Store"}`}
-                loading="lazy"
-                className="h-12 w-12 shrink-0 rounded-full border border-border object-cover"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-primary"
-              >
-                <Quote className="h-5 w-5" />
-              </span>
-            )}
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-bold">
-                {t.customerName ?? "Customer Nexa Store"}
-              </span>
-              <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                {formatWib(new Date(t.createdAt))}
-              </span>
-            </span>
-          </div>
-          {t.imageCount > 1 ? (
-            <Badge className="gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground">
-              <Images aria-hidden="true" className="h-3 w-3 text-primary" />
-              {t.imageCount} foto
-            </Badge>
-          ) : null}
-        </div>
+        {/* Avatar bulat di tengah atas. */}
+        {t.thumbnail ? (
+          <img
+            src={t.thumbnail}
+            alt={`Foto testimoni ${t.customerName ?? "Customer Nexa Store"}`}
+            loading="lazy"
+            className="h-16 w-16 rounded-full border-2 border-primary/60 object-cover shadow-[0_0_20px_-6px_rgba(245,179,1,0.5)]"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-primary/60 bg-muted text-primary"
+          >
+            <Quote className="h-6 w-6" />
+          </span>
+        )}
 
-        <div className="mt-3.5 flex items-center gap-0.5" aria-label={`Rating ${t.rating} dari 5`}>
+        <p className="mt-4 text-[15px] font-bold">{t.customerName ?? "Customer Nexa Store"}</p>
+
+        {/* Bintang emas. */}
+        <div className="mt-2 flex items-center gap-0.5" aria-label={`Rating ${t.rating} dari 5`}>
           {Array.from({ length: 5 }, (_, i) => (
             <Star
               key={i}
               aria-hidden="true"
               className={cn(
-                "h-3.5 w-3.5",
+                "h-4 w-4",
                 i < t.rating ? "fill-[#f5b301] text-[#f5b301]" : "text-muted-foreground/30"
               )}
             />
           ))}
         </div>
 
-        <h2 className="mt-2.5 line-clamp-1 text-sm font-bold">{t.title}</h2>
-        <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
-          {t.description}
-        </p>
-
-        <p className="mt-3.5 flex items-center gap-1 text-xs font-bold text-primary">
-          {t.imageCount > 1 ? `Lihat ${t.imageCount} foto` : "Lihat foto"}
-          <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+        <p className="mt-3.5 line-clamp-4 text-[13px] leading-relaxed text-muted-foreground">
+          &ldquo;{t.description.replace(/^"|"$/g, "")}&rdquo;
         </p>
       </button>
     </motion.article>
@@ -228,8 +261,6 @@ function TestimonialGalleryDialog({ id, onClose }: { id: string | null; onClose:
                 <span className="font-medium text-foreground/80">
                   {detail.customerName ?? "Customer Nexa Store"}
                 </span>
-                <span aria-hidden="true">·</span>
-                <span>{formatWib(new Date(detail.createdAt))}</span>
               </DialogDescription>
             </DialogHeader>
 
@@ -267,21 +298,6 @@ function TestimonialGalleryDialog({ id, onClose }: { id: string | null; onClose:
               ) : null}
 
               <p className="text-sm leading-relaxed text-muted-foreground">{detail.description}</p>
-
-              <div className="flex items-center justify-between border-t border-border/60 pt-3">
-                <p className="text-[11px] text-muted-foreground/80">
-                  {images.length} foto bukti tersimpan permanen
-                </p>
-                <Button
-                  size="sm"
-                  className="rounded-lg bg-[#1c2230] font-bold text-primary hover:bg-[#232b3d] hover:text-primary"
-                  asChild
-                >
-                  <a href="/games" className="gap-1.5">
-                    Belanja sekarang
-                  </a>
-                </Button>
-              </div>
             </div>
           </>
         )}
