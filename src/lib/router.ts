@@ -30,6 +30,7 @@ export type AdminSection =
   | "settings"
   | "checkout"
   | "promo"
+  | "voucher"
   | "banner"
   | "testimoni"
   | "chat"
@@ -46,18 +47,20 @@ export type DeveloperSection =
   | "deployment"
   | "chat"
   | "promo"
+  | "voucher"
   | "banner"
   | "testimoni"
   | "analytics"
   | "schedule"
   | "ai";
 
-const ADMIN_SECTIONS: AdminSection[] = ["dashboard", "games", "categories", "products", "orders", "settings", "checkout", "promo", "banner", "testimoni", "chat", "reports", "push"];
+const ADMIN_SECTIONS: AdminSection[] = ["dashboard", "games", "categories", "products", "orders", "settings", "checkout", "promo", "voucher", "banner", "testimoni", "chat", "reports", "push"];
 const DEVELOPER_SECTIONS: DeveloperSection[] = [
   "dashboard",
   "access",
   "control",
   "promo",
+  "voucher",
   "banner",
   "testimoni",
   "chat",

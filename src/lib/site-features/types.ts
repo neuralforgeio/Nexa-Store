@@ -34,6 +34,34 @@ export type PublicPromo = {
 };
 
 // ---------------------------------------------------------------------------
+// Voucher diskon (v1.26.0) — kode yang diketik pembeli saat checkout.
+// Beda dengan promo event: promo memotong harga otomatis di semua storefront,
+// voucher adalah kode rahasia terbatas kuota yang dipakai eksplisit.
+// ---------------------------------------------------------------------------
+
+export type VoucherRecord = {
+  /** Kode unik huruf besar + angka 3–16 karakter — sekaligus kunci peta. */
+  code: string;
+  label: string;
+  /** percent = potongan %; fixed = potongan nominal IDR. */
+  type: "percent" | "fixed";
+  /** Hadir saat type=percent (1–90). */
+  percentOff?: number;
+  /** Hadir saat type=fixed (kelipatan Rp500). */
+  amountOff?: number;
+  /** Minimal belanja IDR — 0 = tanpa minimum. */
+  minSpend: number;
+  /** Kuota total pemakaian (>= 1). */
+  maxRedemptions: number;
+  usedCount: number;
+  startsAt: string | null;
+  endsAt: string | null;
+  active: boolean;
+  createdAt: string;
+  createdBy: string;
+};
+
+// ---------------------------------------------------------------------------
 // Announcement banners
 // ---------------------------------------------------------------------------
 

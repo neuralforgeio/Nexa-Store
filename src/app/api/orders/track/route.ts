@@ -106,6 +106,9 @@ export async function GET(req: NextRequest) {
     source: order.source,
     items: order.items,
     total: order.total,
+    // v1.26.0: rincian voucher — subtotal dicoret + kode yang dipakai.
+    subtotal: order.subtotal ?? null,
+    voucher: order.voucher ?? null,
     status: order.status,
     statusReason: order.statusReason,
     statusUpdatedAt: order.statusUpdatedAt,

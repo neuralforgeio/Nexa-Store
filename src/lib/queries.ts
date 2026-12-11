@@ -24,6 +24,7 @@ import type {
   ConversationSummary,
   PromoEvent,
   ScheduleTask,
+  VoucherRecord,
 } from "@/lib/site-features/types";
 
 /** Public storefront data (enabled records only). */
@@ -338,6 +339,33 @@ export function usePromos(enabled: boolean) {
     queryKey: ["dev-promos"],
     queryFn: () => api.get<{ promos: PromoEvent[] }>("/api/developer/promos"),
     enabled,
+  });
+}
+
+// v1.26.0: panel Voucher — daftar + mutasi kode diskon.
+export function useVouchers(enabled: boolean) {
+  return useQuery({
+    queryKey: ["dev-vouchers"],
+    queryFn: () => api.get<{ vouchers: VoucherRecord[]; limit: number }>("/api/developer/vouchers"),
+    enabled,
+  });
+}
+
+export function useVoucherMutation() {
+  const qc = useQueryClient();
+  return useMutation<unknown, Error, { action: "create"; body: Record<string, unknown> } | { action: "patch"; body: Record<string, unknown> } | { action: "delete"; code: string }>({
+    mutationFn: (input:
+      | { action: "create"; body: Record<string, unknown> }
+      | { action: "patch"; body: Record<string, unknown> }
+      | { action: "delete"; code: string }) =>
+      input.action === "create"
+        ? api.post<{ voucher: VoucherRecord }>("/api/developer/vouchers", input.body)
+        : input.action === "patch"
+          ? api.patch<{ ok: boolean }>("/api/developer/vouchers", input.body)
+          : api.delete<{ ok: boolean }>(`/api/developer/vouchers?code=${encodeURIComponent(input.code)}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["dev-vouchers"] });
+    },
   });
 }
 

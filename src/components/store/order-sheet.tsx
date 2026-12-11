@@ -48,13 +48,15 @@ import {
 import { formatIdr } from "@/lib/format/idr";
 import { useSiteFeatures } from "@/lib/queries";
 import { effectivePriceForGame } from "@/lib/promo/pricing";
+import { normalizeVoucherCode } from "@/lib/promo/voucher";
 import { track } from "@/lib/analytics/tracker";
 import { toast } from "sonner";
 import { enablePushNotifications, pushFlagOn, readOrCreateChatToken } from "@/lib/push/client";
-import { ArrowLeft, ArrowRight, BellRing, Check, CheckCheck, Copy, Download, MessageCircle, TimerReset } from "lucide-react";
+import { ArrowLeft, ArrowRight, BellRing, Check, CheckCheck, Copy, Download, MessageCircle, TicketPercent, TimerReset, X } from "lucide-react";
 
 type OrderGame = PublicCatalog["games"][number];
 type Step = "form" | "review" | "success";
+type AppliedVoucher = { code: string; label: string; discount: number };
 
 function buildSchema(game: OrderGame) {
   const shape: Record<string, z.ZodTypeAny> = {
@@ -201,6 +203,55 @@ function OrderSheetBody({
     () => effectivePriceForGame(product.priceIdr, features?.promos, game.id),
     [product.priceIdr, features?.promos, game.id]
   );
+  const priceNow = promo.percentOff > 0 ? promo.price : product.priceIdr;
+
+  // v1.26.0: voucher diskon — pratinjau via /api/vouchers/validate; penebusan
+  // sungguhan (kuota) terjadi di server saat pesanan dibuat.
+  const [voucherInput, setVoucherInput] = useState("");
+  const [voucherError, setVoucherError] = useState<string | null>(null);
+  const [voucherBusy, setVoucherBusy] = useState(false);
+  const [appliedVoucher, setAppliedVoucher] = useState<AppliedVoucher | null>(null);
+  const finalPrice = Math.max(0, priceNow - (appliedVoucher?.discount ?? 0));
+
+  const applyVoucher = async () => {
+    const code = normalizeVoucherCode(voucherInput);
+    if (code.length < 3) return;
+    setVoucherBusy(true);
+    setVoucherError(null);
+    try {
+      const res = await fetch("/api/vouchers/validate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code, amount: priceNow }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { valid: boolean; code?: string; label?: string; discount?: number; message?: string };
+      };
+      if (res.ok && json.ok && json.data?.valid && json.data.code) {
+        setAppliedVoucher({
+          code: json.data.code,
+          label: json.data.label ?? "",
+          discount: json.data.discount ?? 0,
+        });
+        toast.success("Voucher diterapkan", {
+          description: `Potongan ${formatIdr(json.data.discount ?? 0)} dari harga pesanan ini.`,
+        });
+      } else {
+        setVoucherError(json.data?.message ?? "Voucher tidak berlaku.");
+      }
+    } catch {
+      setVoucherError("Gagal memeriksa voucher. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setVoucherBusy(false);
+    }
+  };
+
+  function removeVoucher() {
+    setAppliedVoucher(null);
+    setVoucherInput("");
+    setVoucherError(null);
+  }
 
   const {
     register,
@@ -253,6 +304,11 @@ function OrderSheetBody({
       if (promo.percentOff > 0) {
         out += `\nPromo aktif: ${promo.promoTitle ?? "diskon"} -${promo.percentOff}% (normal ${formatIdr(promo.base)})`;
       }
+      // v1.26.0: rincian voucher di pesan WA — subtotal dicoret, total bayar.
+      if (appliedVoucher && appliedVoucher.discount > 0) {
+        out += `\nVoucher ${appliedVoucher.code}: -${formatIdr(appliedVoucher.discount)}`;
+        out += `\nTotal bayar: ${formatIdr(Math.max(0, priceNow - appliedVoucher.discount))}`;
+      }
       // v1.24.0: nomor WA pembeli ikut tercantum — admin tinggal klik balas.
       const wa = values.customerWa ? normalizeBuyerWhatsApp(values.customerWa) : null;
       if (wa) out += `\nNo. WA Pembeli: ${prettyWa(wa)}`;
@@ -261,7 +317,7 @@ function OrderSheetBody({
       if (e instanceof UnknownPlaceholderError) return `Template tidak valid: ${e.message}`;
       return "";
     }
-  }, [store, domainGame, product, template, values, promo]);
+  }, [store, domainGame, product, template, values, promo, appliedVoucher, priceNow]);
 
   const goToReview = async () => {
     const ok = await trigger();
@@ -326,17 +382,36 @@ function OrderSheetBody({
           summary: `${domainGame.name} — ${productTitle(product)}`,
           customerName: (data.customerName ?? "").trim() || undefined,
           customerPhone: wa ?? undefined,
+          // v1.26.0: voucher (bila dipakai) — total = subtotal; server
+          // menghitung ulang potongan dari data voucher tersimpan.
+          ...(appliedVoucher ? { voucherCode: appliedVoucher.code } : {}),
           items: [
             {
               gameName: domainGame.name,
               productName: productTitle(product),
-              price: promo.percentOff > 0 ? promo.price : product.priceIdr,
+              price: priceNow,
             },
           ],
-          total: promo.percentOff > 0 ? promo.price : product.priceIdr,
+          total: priceNow,
         }),
       });
-      const json = (await res.json()) as { ok: boolean; data?: { id: string } };
+      // v1.26.0: voucher ditolak server (kuota habis / nonaktif di detik
+      // terakhir) → jangan buka WA dengan harga salah; kembali ke review agar
+      // pembeli bisa memperbaiki / menghapus kuponnya.
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { id: string };
+        error?: { code?: string; message?: string };
+      };
+      if (!res.ok && res.status === 422 && json.error?.code === "voucher.invalid") {
+        setVoucherError(json.error.message ?? "Voucher tidak lagi berlaku.");
+        setAppliedVoucher(null);
+        setStep("review");
+        toast.error("Voucher tidak lagi berlaku", {
+          description: json.error.message ?? "Hapus atau ganti kuponnya, lalu kirim lagi.",
+        });
+        return;
+      }
       if (res.ok && json.ok && json.data?.id) orderId = json.data.id;
     } catch {
       // offline / server sibuk — WA tetap terkirim tanpa ID Order
@@ -569,6 +644,76 @@ function OrderSheetBody({
                   {values.note ? <SummaryRow label="Catatan" value={values.note} /> : null}
                 </dl>
 
+                {/* v1.26.0: voucher diskon — kode pembeli, dipratinjau server. */}
+                {appliedVoucher ? (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <TicketPercent aria-hidden="true" className="h-4.5 w-4.5 shrink-0 text-primary" />
+                      <div className="min-w-0">
+                        <p className="font-mono text-sm font-semibold tracking-wide text-primary">
+                          {appliedVoucher.code}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {appliedVoucher.label || "Voucher diterapkan"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className="text-sm font-semibold tabular text-primary">
+                        -{formatIdr(appliedVoucher.discount)}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7"
+                        aria-label="Hapus voucher"
+                        onClick={removeVoucher}
+                      >
+                        <X aria-hidden="true" className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <TicketPercent
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                        />
+                        <Input
+                          id="voucher-code"
+                          value={voucherInput}
+                          onChange={(e) => {
+                            setVoucherInput(normalizeVoucherCode(e.target.value));
+                            if (voucherError) setVoucherError(null);
+                          }}
+                          placeholder="Kode voucher (opsional)"
+                          className="pl-9 font-mono uppercase tracking-wide"
+                          autoComplete="off"
+                          inputMode="text"
+                          aria-invalid={voucherError ? true : undefined}
+                          aria-describedby={voucherError ? "voucher-code-error" : undefined}
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={voucherBusy || voucherInput.trim().length < 3}
+                        onClick={() => void applyVoucher()}
+                      >
+                        {voucherBusy ? "Memeriksa…" : "Pakai"}
+                      </Button>
+                    </div>
+                    {voucherError ? (
+                      <p role="alert" id="voucher-code-error" className="mt-1.5 text-xs text-destructive">
+                        {voucherError}
+                      </p>
+                    ) : null}
+                  </div>
+                )}
+
                 <Separator />
 
                 <div className="flex items-center justify-between">
@@ -579,10 +724,15 @@ function OrderSheetBody({
                         {formatIdr(promo.base)}
                       </span>
                     ) : null}
+                    {appliedVoucher ? (
+                      <span className="text-xs text-muted-foreground line-through tabular">
+                        {formatIdr(priceNow)}
+                      </span>
+                    ) : null}
                     <PriceTag
-                      value={promo.percentOff > 0 ? promo.price : product.priceIdr}
+                      value={finalPrice}
                       size="lg"
-                      className={promo.percentOff > 0 ? "text-primary" : undefined}
+                      className={promo.percentOff > 0 || appliedVoucher ? "text-primary" : undefined}
                     />
                   </span>
                 </div>

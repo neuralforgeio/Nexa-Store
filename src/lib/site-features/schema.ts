@@ -269,7 +269,49 @@ export const orderRecordSchema = z.object({
   statusUpdatedAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
   history: z.array(orderHistorySchema).max(30),
+  // v1.26.0: voucher yang dipakai (opsional — pesanan lama tetap valid).
+  // subtotal = total sebelum potongan voucher; total = yang dibayar.
+  subtotal: z.number().int().min(0).optional(),
+  voucher: z
+    .object({
+      code: z.string().regex(/^[A-Z0-9]{3,16}$/),
+      label: z.string().min(1).max(60),
+      discount: z.number().int().min(1),
+    })
+    .nullable()
+    .optional(),
 });
+
+/**
+ * Voucher diskon (v1.26.0) — data/store/vouchers.json. Peta kode → rekaman.
+ * `code` pada rekaman harus sama dengan kunci peta (dijaga lapisan API).
+ */
+export const voucherRecordSchema = z
+  .object({
+    code: z.string().regex(/^[A-Z0-9]{3,16}$/),
+    label: z.string().trim().min(3).max(60),
+    type: z.enum(["percent", "fixed"]),
+    percentOff: z.number().int().min(1).max(90).optional(),
+    amountOff: z.number().int().min(500).max(10_000_000).optional(),
+    minSpend: z.number().int().min(0).max(10_000_000),
+    maxRedemptions: z.number().int().min(1).max(100_000),
+    usedCount: z.number().int().min(0),
+    startsAt: z.string().datetime().nullable(),
+    endsAt: z.string().datetime().nullable(),
+    active: z.boolean(),
+    createdAt: z.string().datetime(),
+    createdBy: z.string().min(1),
+  })
+  .refine((v) => (v.type === "percent" ? typeof v.percentOff === "number" : typeof v.amountOff === "number"), {
+    message: "Nilai voucher tidak sesuai tipenya (percent → percentOff, fixed → amountOff).",
+  });
+
+export const vouchersFileSchema = z.object({
+  vouchers: z.record(z.string(), voucherRecordSchema),
+});
+
+export type VoucherRecord = z.infer<typeof voucherRecordSchema>;
+export type VouchersFile = z.infer<typeof vouchersFileSchema>;
 
 /**
  * Langganan push notification per percakapan chat (v1.6.0).
@@ -337,6 +379,7 @@ export const EMPTY_REPORTS: ReportsFile = { reports: [] };
 export const EMPTY_ORDERS: OrdersFile = { orders: [] };
 export const EMPTY_PUSH_SUBS: PushSubsFile = { subs: {} };
 export const EMPTY_BOT_BRAIN: BotBrainFile = { customIntents: [] };
+export const EMPTY_VOUCHERS: VouchersFile = { vouchers: {} };
 
 export function parsePromos(raw: unknown): PromosFile {
   const parsed = promosFileSchema.safeParse(raw);
@@ -373,6 +416,10 @@ export function parseOrders(raw: unknown): OrdersFile {
 export function parsePushSubs(raw: unknown): PushSubsFile {
   const parsed = pushSubsFileSchema.safeParse(raw);
   return parsed.success ? parsed.data : EMPTY_PUSH_SUBS;
+}
+export function parseVouchers(raw: unknown): VouchersFile {
+  const parsed = vouchersFileSchema.safeParse(raw);
+  return parsed.success ? parsed.data : EMPTY_VOUCHERS;
 }
 
 export function emptyDayStat(): AnalyticsDayStat {

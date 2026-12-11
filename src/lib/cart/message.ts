@@ -47,10 +47,12 @@ export function buildCartWhatsAppMessage(input: {
   storeName: string;
   reference: string;
   items: CartMessageItem[];
+  /** Subtotal sebelum potongan voucher (v1.26.0) — voucher dihitung di sini. */
   total: number;
   promoTotalSaved?: number;
+  voucher?: { code: string; label: string; discount: number } | null;
 }): string {
-  const { storeName, reference, items, total, promoTotalSaved } = input;
+  const { storeName, reference, items, total, promoTotalSaved, voucher } = input;
   const line = "────────────────";
 
   const blocks = items.map((item, i) => {
@@ -78,6 +80,15 @@ export function buildCartWhatsAppMessage(input: {
     promoLines.push(`Hemat promo: ${formatIdr(promoTotalSaved)}`);
   }
 
+  // v1.26.0: voucher — subtotal dicoret, potongan voucher, total bayar.
+  const totalLines = voucher && voucher.discount > 0
+    ? [
+        `Subtotal (${items.length} item): ${formatIdr(total)}`,
+        `Voucher ${voucher.code}: -${formatIdr(voucher.discount)}`,
+        `Total bayar: ${formatIdr(total - voucher.discount)}`,
+      ]
+    : [`Total (${items.length} item): ${formatIdr(total)}`];
+
   return [
     `Halo ${storeName}, saya ingin melakukan pemesanan.`,
     "",
@@ -85,7 +96,7 @@ export function buildCartWhatsAppMessage(input: {
     line,
     blocks.join("\n\n"),
     line,
-    `Total (${items.length} item): ${formatIdr(total)}`,
+    ...totalLines,
     ...promoLines,
     "",
     "Mohon dikonfirmasi kembali sebelum proses.",

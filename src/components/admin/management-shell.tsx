@@ -37,6 +37,7 @@ import {
   Settings2,
   ShieldCheck,
   Store,
+  TicketPercent,
 } from "lucide-react";
 
 type Section =
@@ -59,6 +60,8 @@ const ADMIN_NAV: Array<NavEntry<AdminSection>> = [
   // blast promo — developer juga melihat ADMIN_NAV (atur sendiri dari HP).
   { key: "push", label: "Notifikasi", icon: Bell },
   { key: "promo", label: "Event Promo", icon: Percent },
+  // v1.26.0: kode diskon yang diketik pembeli saat checkout (kuota + min. belanja).
+  { key: "voucher", label: "Voucher", icon: TicketPercent },
   { key: "banner", label: "Banner", icon: Megaphone },
   { key: "testimoni", label: "Testimoni", icon: MessageSquareHeart },
   { key: "chat", label: "Obrolan", icon: MessagesSquare },

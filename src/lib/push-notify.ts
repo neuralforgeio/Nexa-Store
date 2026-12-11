@@ -183,6 +183,9 @@ export async function sendAdminOrderPush(
     summary: string;
     customerName: string | null;
     customerPhone?: string | null;
+    /** v1.26.0: rincian voucher — subtotal sebelum potongan. */
+    subtotal?: number | null;
+    voucher?: { code: string; label: string; discount: number } | null;
     total: number;
     source: "instant" | "cart";
   },
@@ -195,7 +198,12 @@ export async function sendAdminOrderPush(
 
   const buyer = order.customerName?.trim() || "Pengunjung";
   const total = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(order.total);
-  const body = [order.summary.slice(0, 90), `${buyer} · ${total}`, `Sumber: ${order.source === "cart" ? "keranjang" : "instan"}`, timeWib]
+  // v1.26.0: baris voucher khusus bila dipakai — pemilik langsung tahu kupon
+  // mana yang harus diverifikasi saat mengonfirmasi pembayaran.
+  const voucherLine = order.voucher
+    ? `Voucher ${order.voucher.code} · -${order.voucher.discount.toLocaleString("id-ID")}`
+    : null;
+  const body = [order.summary.slice(0, 90), `${buyer} · ${total}`, voucherLine, `Sumber: ${order.source === "cart" ? "keranjang" : "instan"}`, timeWib]
   .filter(Boolean)
   .join("\n");
 

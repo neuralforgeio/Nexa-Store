@@ -47,6 +47,9 @@ type AdminOrder = {
   customerPhone?: string | null;
   items: Array<{ gameName: string; productName: string; price: number }>;
   total: number;
+  /** v1.26.0: subtotal sebelum potongan voucher + kode yang dipakai. */
+  subtotal?: number | null;
+  voucher?: { code: string; label: string; discount: number } | null;
   status: OrderStatus;
   statusReason: string | null;
   statusUpdatedAt: string | null;
@@ -358,6 +361,14 @@ export function AdminOrders() {
                       </p>
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-right font-mono tabular">
+                      {o.voucher ? (
+                        <span
+                          className="mr-1.5 rounded-full bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold normal-case text-primary"
+                          title={`Voucher ${o.voucher.code} — potongan ${formatIdr(o.voucher.discount)}`}
+                        >
+                          {o.voucher.code}
+                        </span>
+                      ) : null}
                       {formatIdr(o.total)}
                     </TableCell>
                     <TableCell>
@@ -398,7 +409,17 @@ export function AdminOrders() {
                 </div>
                 <p className="mt-3 line-clamp-2 text-sm leading-relaxed">{o.summary}</p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-                  <p className="font-mono text-sm font-semibold tabular">{formatIdr(o.total)}</p>
+                  <p className="font-mono text-sm font-semibold tabular">
+                    {o.voucher ? (
+                      <span
+                        className="mr-1.5 rounded-full bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold normal-case text-primary"
+                        title={`Voucher ${o.voucher.code} — potongan ${formatIdr(o.voucher.discount)}`}
+                      >
+                        {o.voucher.code}
+                      </span>
+                    ) : null}
+                    {formatIdr(o.total)}
+                  </p>
                   {renderActions(o)}
                 </div>
               </li>

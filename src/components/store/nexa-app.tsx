@@ -42,6 +42,8 @@ import { DevDiagnostics } from "@/components/developer/dev-diagnostics";
 import { DevDeployment } from "@/components/developer/dev-deployment";
 import { DevChat } from "@/components/developer/dev-chat";
 import { DevPromo } from "@/components/developer/dev-promo";
+// v1.26.0: panel Voucher — kode diskon pembeli (kuota + min. belanja).
+import { DevVoucher } from "@/components/developer/dev-voucher";
 import { DevBanner } from "@/components/developer/dev-banner";
 import { DevTestimonials } from "@/components/developer/dev-testimonials";
 import { DevReports } from "@/components/developer/dev-reports";
@@ -381,6 +383,14 @@ function AdminSectionView({
           <DevPromo />
         </SectionBoundary>
       );
+    // Voucher (v1.26.0) — kode diskon yang diketik pembeli saat checkout;
+    // izin dikontrol capability vouchers.manage (Admin + Developer).
+    case "voucher":
+      return (
+        <SectionBoundary name="admin:voucher">
+          <DevVoucher />
+        </SectionBoundary>
+      );
     case "banner":
       return (
         <SectionBoundary name="admin:banner">
@@ -437,6 +447,12 @@ function DeveloperSectionView({ section, onNavigate }: { section: DeveloperSecti
       return (
         <SectionBoundary name="dev:promo">
           <DevPromo />
+        </SectionBoundary>
+      );
+    case "voucher":
+      return (
+        <SectionBoundary name="dev:voucher">
+          <DevVoucher />
         </SectionBoundary>
       );
     case "banner":

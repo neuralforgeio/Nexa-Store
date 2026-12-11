@@ -95,6 +95,9 @@ export function AdminDashboard({ role, onNavigate }: { role: Role; onNavigate: (
           <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/promo")}>
             Event promo
           </Button>
+          <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/voucher")}>
+            Voucher
+          </Button>
           <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/banner")}>
             Banner pengumuman
           </Button>

@@ -313,6 +313,10 @@ export type OrderNotifyPayload = {
   /** v1.24.0: nomor WA pembeli (bentuk normal 628…) — tautan wa.me di notif. */
   customerPhone?: string | null;
   items: Array<{ gameName: string; productName: string; price: number }>;
+  /** v1.26.0: total sebelum potongan voucher (null bila tanpa voucher). */
+  subtotal?: number | null;
+  /** v1.26.0: voucher yang dipakai pembeli. */
+  voucher?: { code: string; label: string; discount: number } | null;
   total: number;
   createdAt: string;
 };
@@ -334,6 +338,10 @@ export function orderNotifyText(o: OrderNotifyPayload, timeWib: string): string 
     "",
     ...lines,
     "",
+    // v1.26.0: rincian voucher — subtotal dicoret, potongan + total bayar.
+    o.voucher && o.subtotal !== null
+      ? `Subtotal: <s>Rp${(o.subtotal ?? 0).toLocaleString("id-ID")}</s>\nVoucher <code>${esc(o.voucher.code)}</code> (${esc(o.voucher.label)}): <b>-Rp${o.voucher.discount.toLocaleString("id-ID")}</b>`
+      : null,
     `Total: <b>Rp${o.total.toLocaleString("id-ID")}</b>`,
   ]
     .filter((l): l is string => l !== null)

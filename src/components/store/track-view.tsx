@@ -64,6 +64,9 @@ type TrackedOrder = {
   source: "instant" | "cart";
   items: Array<{ gameName: string; productName: string; price: number }>;
   total: number;
+  /** v1.26.0: subtotal sebelum potongan voucher + kode yang dipakai. */
+  subtotal?: number | null;
+  voucher?: { code: string; label: string; discount: number } | null;
   status: OrderStatus;
   statusReason: string | null;
   statusUpdatedAt: string | null;
@@ -486,6 +489,23 @@ function WaybillTicket({
               </li>
             ))}
           </ul>
+          {/* v1.26.0: rincian voucher — subtotal dicoret, kode + potongan. */}
+          {order.voucher && order.subtotal ? (
+            <p className="mt-1.5 flex items-baseline gap-2 text-sm text-muted-foreground">
+              Subtotal
+              <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
+              <span className="font-mono text-xs tabular line-through">{formatIdr(order.subtotal)}</span>
+            </p>
+          ) : null}
+          {order.voucher ? (
+            <p className="mt-1.5 flex items-baseline gap-2 text-sm text-primary">
+              <span className="truncate">Voucher {order.voucher.code}</span>
+              <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
+              <span className="shrink-0 font-mono text-xs tabular font-semibold">
+                -{formatIdr(order.voucher.discount)}
+              </span>
+            </p>
+          ) : null}
           <p className="mt-3.5 flex items-baseline gap-2 border-t pt-3 text-sm font-semibold">
             Total
             <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />

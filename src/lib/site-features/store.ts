@@ -15,6 +15,7 @@ import {
   EMPTY_REPORTS,
   EMPTY_SCHEDULES,
   EMPTY_TESTIMONIALS,
+  EMPTY_VOUCHERS,
   parseAnalytics,
   parseBanners,
   parseChat,
@@ -32,6 +33,7 @@ import {
   reportsFileSchema,
   schedulesFileSchema,
   testimonialsFileSchema,
+  vouchersFileSchema,
 } from "./schema";
 import type { AnalyticsFile } from "./types";
 import type { BannersFile, ChatFile, PromosFile, SchedulesFile } from "./schema";
@@ -59,7 +61,8 @@ export type FeatureKey =
   | "orders"
   | "push-subs"
   | "bot-brain"
-  | "testimonials";
+  | "testimonials"
+  | "vouchers";
 
 const FILES: Record<FeatureKey, string> = {
   promos: "data/store/promos.json",
@@ -73,6 +76,7 @@ const FILES: Record<FeatureKey, string> = {
   "push-subs": "data/store/push-subs.json",
   "bot-brain": "data/store/bot-brain.json",
   testimonials: "data/store/testimonials.json",
+  vouchers: "data/store/vouchers.json",
 };
 
 /**
@@ -104,6 +108,7 @@ const READ_TTL_MS: Record<FeatureKey, number> = {
   banners: 15_000,
   schedules: 15_000,
   testimonials: 15_000,
+  vouchers: 15_000,
 };
 
 /**
@@ -306,7 +311,9 @@ function validate(key: FeatureKey, raw: string): void {
                       ? botBrainFileSchema.safeParse(data)
                       : key === "testimonials"
                         ? testimonialsFileSchema.safeParse(data)
-                        : analyticsFileSchema.safeParse(data);
+                        : key === "vouchers"
+                          ? vouchersFileSchema.safeParse(data)
+                          : analyticsFileSchema.safeParse(data);
   if (!check.success) {
     const issue = check.error?.issues?.[0];
     throw new FeatureStoreError(
@@ -374,6 +381,8 @@ function defaultFor(key: FeatureKey): unknown {
       return EMPTY_BOT_BRAIN;
     case "testimonials":
       return EMPTY_TESTIMONIALS;
+    case "vouchers":
+      return EMPTY_VOUCHERS;
   }
 }
 

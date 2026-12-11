@@ -37,7 +37,9 @@ export type Capability =
   | "analytics.read"
   | "botAi.manage"
   /** v1.25.0: kelola perangkat push admin + blast promo (panel Notifikasi). */
-  | "push.manage";
+  | "push.manage"
+  /** v1.26.0: kelola voucher kode diskon (panel Voucher). */
+  | "vouchers.manage";
 
 const ADMIN_CAPABILITIES = new Set<Capability>([
   "storefront.view",
@@ -60,6 +62,7 @@ const ADMIN_CAPABILITIES = new Set<Capability>([
   "reports.manage",
   "orders.manage",
   "push.manage",
+  "vouchers.manage",
 ]);
 
 const DEVELOPER_CAPABILITIES = new Set<Capability>([

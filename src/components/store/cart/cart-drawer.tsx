@@ -41,6 +41,7 @@ import {
 import { formatJakartaDateTime } from "@/lib/format/date";
 import { formatIdr } from "@/lib/format/idr";
 import { track } from "@/lib/analytics/tracker";
+import { normalizeVoucherCode } from "@/lib/promo/voucher";
 import { enablePushNotifications, pushFlagOn, readOrCreateChatToken } from "@/lib/push/client";
 import { MAX_CART_ITEMS, type LocalOrderRecord } from "@/lib/cart/types";
 import { CartItemCard } from "./cart-item-card";
@@ -55,19 +56,27 @@ import {
   History,
   MessageCircle,
   ShoppingBag,
+  TicketPercent,
   Trash2,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Step = "review" | "confirm" | "success";
+type AppliedVoucher = { code: string; label: string; discount: number };
 
 /** Immutable checkout snapshot — what the customer is about to send (§33). */
 type CheckoutSnapshot = {
   reference: string;
+  /** v1.26.0: subtotal sebelum potongan voucher. */
+  subtotal: number;
+  /** Total akhir yang dibayar (setelah voucher). */
   total: number;
   items: CartMessageItem[];
   createdAt: string;
   promoTotalSaved?: number;
+  /** v1.26.0: voucher yang diterapkan pembeli. */
+  voucher?: AppliedVoucher | null;
 };
 
 /**
@@ -140,6 +149,12 @@ function CartDrawerInner({
     return stored ? prettyWa(stored) : "";
   });
   const [waError, setWaError] = useState<string | null>(null);
+  // v1.26.0: voucher diskon — pratinjau server; penebusan kuota saat pesanan
+  // dibuat di server.
+  const [voucherInput, setVoucherInput] = useState("");
+  const [voucherError, setVoucherError] = useState<string | null>(null);
+  const [voucherBusy, setVoucherBusy] = useState(false);
+  const [appliedVoucher, setAppliedVoucher] = useState<AppliedVoucher | null>(null);
   const [notifBusy, setNotifBusy] = useState(false);
   const [notifOn, setNotifOn] = useState(
     () =>
@@ -164,6 +179,48 @@ function CartDrawerInner({
 
   const maintenance = data?.store.maintenanceMode ?? false;
   const storeName = data?.store.name ?? "Nexa Store";
+  const voucherDiscount = appliedVoucher?.discount ?? 0;
+  const finalTotal = Math.max(0, total - voucherDiscount);
+
+  const applyVoucher = async () => {
+    const code = normalizeVoucherCode(voucherInput);
+    if (code.length < 3) return;
+    setVoucherBusy(true);
+    setVoucherError(null);
+    try {
+      const res = await fetch("/api/vouchers/validate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code, amount: total }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { valid: boolean; code?: string; label?: string; discount?: number; message?: string };
+      };
+      if (res.ok && json.ok && json.data?.valid && json.data.code) {
+        setAppliedVoucher({
+          code: json.data.code,
+          label: json.data.label ?? "",
+          discount: json.data.discount ?? 0,
+        });
+        toast.success("Voucher diterapkan", {
+          description: `Potongan ${formatIdr(json.data.discount ?? 0)} dari total pesanan.`,
+        });
+      } else {
+        setVoucherError(json.data?.message ?? "Voucher tidak berlaku.");
+      }
+    } catch {
+      setVoucherError("Gagal memeriksa voucher. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setVoucherBusy(false);
+    }
+  };
+
+  function removeVoucher() {
+    setAppliedVoucher(null);
+    setVoucherInput("");
+    setVoucherError(null);
+  }
 
   function toggleExpanded(id: string, next: boolean) {
     setExpanded((prev) => {
@@ -214,8 +271,9 @@ function CartDrawerInner({
       storeName,
       reference: snap.reference,
       items: snap.items,
-      total: snap.total,
+      total: snap.subtotal,
       ...(snap.promoTotalSaved ? { promoTotalSaved: snap.promoTotalSaved } : {}),
+      ...(snap.voucher ? { voucher: snap.voucher } : {}),
     });
   }
 
@@ -258,10 +316,12 @@ function CartDrawerInner({
     }));
     setSnapshot({
       reference: generateOrderReference(),
-      total,
+      subtotal: total,
+      total: finalTotal,
       items: messageItems,
       createdAt: new Date().toISOString(),
       ...(promoSaved > 0 ? { promoTotalSaved: promoSaved } : {}),
+      ...(appliedVoucher ? { voucher: appliedVoucher } : {}),
     });
     setShowErrors(false);
     setStep("confirm");
@@ -301,6 +361,9 @@ function CartDrawerInner({
     setSnapshot(null);
     setStep("success");
     setExpanded(new Set());
+    // v1.26.0: voucher terpakai — kosongkan formulir voucher untuk pesanan berikutnya.
+    setAppliedVoucher(null);
+    setVoucherInput("");
 
     // Pesanan terlacak (v1.6.0): simpan di server + notifikasi Telegram
     // admin lengkap dengan tombol status. Best-effort — gagal ≠ batal WA.
@@ -315,12 +378,15 @@ function CartDrawerInner({
             chatToken: readOrCreateChatToken() ?? undefined,
             summary: `${snapshot.items.length} item — keranjang`,
             customerPhone: wa ?? undefined,
+            // v1.26.0: voucher — total = subtotal; server menghitung ulang
+            // potongan dari data voucher tersimpan (tidak percaya klien).
+            ...(snapshot.voucher ? { voucherCode: snapshot.voucher.code } : {}),
             items: snapshot.items.map((it) => ({
               gameName: it.gameName,
               productName: it.productName,
               price: it.priceIdr,
             })),
-            total: snapshot.total,
+            total: snapshot.subtotal,
           }),
         });
       } catch {
@@ -451,6 +517,75 @@ function CartDrawerInner({
                   </p>
                 )}
               </div>
+
+              {/* v1.26.0: voucher diskon — kode pembeli, dipratinjau server. */}
+              {appliedVoucher ? (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <TicketPercent aria-hidden="true" className="h-4.5 w-4.5 shrink-0 text-primary" />
+                    <div className="min-w-0">
+                      <p className="font-mono text-sm font-semibold tracking-wide text-primary">
+                        {appliedVoucher.code}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {appliedVoucher.label || "Voucher diterapkan"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="text-sm font-semibold tabular text-primary">
+                      -{formatIdr(appliedVoucher.discount)}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7"
+                      aria-label="Hapus voucher"
+                      onClick={removeVoucher}
+                    >
+                      <X aria-hidden="true" className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <TicketPercent
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                      />
+                      <Input
+                        id="cart-voucher-code"
+                        value={voucherInput}
+                        onChange={(e) => {
+                          setVoucherInput(normalizeVoucherCode(e.target.value));
+                          if (voucherError) setVoucherError(null);
+                        }}
+                        placeholder="Kode voucher (opsional)"
+                        className="pl-9 font-mono uppercase tracking-wide"
+                        autoComplete="off"
+                        aria-invalid={voucherError ? true : undefined}
+                        aria-describedby={voucherError ? "cart-voucher-code-error" : undefined}
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={voucherBusy || voucherInput.trim().length < 3}
+                      onClick={() => void applyVoucher()}
+                    >
+                      {voucherBusy ? "Memeriksa…" : "Pakai"}
+                    </Button>
+                  </div>
+                  {voucherError ? (
+                    <p role="alert" id="cart-voucher-code-error" className="mt-1.5 text-xs text-destructive">
+                      {voucherError}
+                    </p>
+                  ) : null}
+                </div>
+              )}
             </div>
           )
         ) : step === "confirm" ? (
@@ -485,8 +620,24 @@ function CartDrawerInner({
                   hemat {formatIdr(promoSaved)}
                 </span>
               ) : null}
+              {appliedVoucher ? (
+                <span className="ml-1.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                  voucher -{formatIdr(voucherDiscount)}
+                </span>
+              ) : null}
             </span>
-            <PriceTag value={total} size="lg" className={hasPromo ? "text-primary" : undefined} />
+            <span className="flex items-baseline gap-2">
+              {appliedVoucher ? (
+                <span className="text-xs text-muted-foreground line-through tabular">
+                  {formatIdr(total)}
+                </span>
+              ) : null}
+              <PriceTag
+                value={finalTotal}
+                size="lg"
+                className={hasPromo || appliedVoucher ? "text-primary" : undefined}
+              />
+            </span>
           </div>
           <Button
             type="button"
@@ -707,9 +858,39 @@ function CartConfirmView({
 
       <Separator />
 
+      {snapshot.voucher ? (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <TicketPercent aria-hidden="true" className="h-4.5 w-4.5 shrink-0 text-primary" />
+            <div className="min-w-0">
+              <p className="font-mono text-sm font-semibold tracking-wide text-primary">
+                {snapshot.voucher.code}
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
+                {snapshot.voucher.label || "Voucher diterapkan"}
+              </p>
+            </div>
+          </div>
+          <span className="shrink-0 text-sm font-semibold tabular text-primary">
+            -{formatIdr(snapshot.voucher.discount)}
+          </span>
+        </div>
+      ) : null}
+
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted-foreground">Total pembayaran</span>
-        <PriceTag value={snapshot.total} size="lg" />
+        <span className="flex items-baseline gap-2">
+          {snapshot.voucher ? (
+            <span className="text-xs text-muted-foreground line-through tabular">
+              {formatIdr(snapshot.subtotal)}
+            </span>
+          ) : null}
+          <PriceTag
+            value={snapshot.total}
+            size="lg"
+            className={snapshot.voucher ? "text-primary" : undefined}
+          />
+        </span>
       </div>
 
       {buyerWa ? (
@@ -733,7 +914,8 @@ function CartConfirmView({
               storeName,
               reference: snapshot.reference,
               items: snapshot.items,
-              total: snapshot.total,
+              total: snapshot.subtotal,
+              ...(snapshot.voucher ? { voucher: snapshot.voucher } : {}),
             })}
           </pre>
         </details>

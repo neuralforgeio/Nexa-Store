@@ -7,6 +7,8 @@ import { generateOrderReference } from "@/lib/cart/message";
 import { normalizeBuyerWhatsApp } from "@/lib/format/phone";
 import { sendOwnerOrderNotification } from "@/lib/telegram-notify";
 import { sendAdminOrderPush } from "@/lib/push-notify";
+import { redeemVoucher, refundVoucher } from "@/lib/promo/voucher-server";
+import { normalizeVoucherCode, VOUCHER_CODE_RE } from "@/lib/promo/voucher";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -29,6 +31,9 @@ const createSchema = z.object({
   // v1.21.0: token percakapan perangkat — jadi pesanan tahu ke device mana
   // notifikasi status dikirim (hash SHA-256 disimpan, token mentah tidak).
   chatToken: z.string().regex(/^[a-f0-9]{32}$/).optional(),
+  // v1.26.0: kode voucher diskon (opsional). Server yang menghitung potongan
+  // dari data voucher tersimpan — total kiriman klien dianggap SUBTOTAL.
+  voucherCode: z.string().trim().max(24).optional(),
   items: z
     .array(
       z.object({
@@ -52,6 +57,10 @@ export type OrderRecord = {
   customerPhone?: string | null;
   items: Array<{ gameName: string; productName: string; price: number }>;
   total: number;
+  /** v1.26.0: total sebelum potongan voucher (== total bila tanpa voucher). */
+  subtotal?: number | null;
+  /** v1.26.0: voucher yang dipakai pembeli (best-effort — opsional). */
+  voucher?: { code: string; label: string; discount: number } | null;
   status: "pending" | "processing" | "success" | "cancel";
   statusReason: string | null;
   statusUpdatedAt: string | null;
@@ -100,6 +109,25 @@ export async function POST(req: NextRequest) {
   const id = input.reference ?? generateOrderReference();
   const now = new Date().toISOString();
 
+  // v1.26.0: tebus voucher SEBELUM menyimpan pesanan (validasi + kenaikan
+  // kuota atomik di file voucher). Gagal → pesanan ditolak dengan pesan yang
+  // bisa ditindaklanjuti pembeli. Diskon dihitung ulang dari data server —
+  // kiriman klien tidak pernah dipercaya soal potongan.
+  const subtotal = input.total;
+  let voucher: { code: string; label: string; discount: number } | null = null;
+  if (input.voucherCode) {
+    const code = normalizeVoucherCode(input.voucherCode);
+    if (!VOUCHER_CODE_RE.test(code)) {
+      return jsonError(400, "validation", "Kode voucher tidak valid.");
+    }
+    const redemption = await redeemVoucher(code, subtotal);
+    if (!redemption.ok) {
+      return jsonError(422, "voucher.invalid", redemption.message);
+    }
+    voucher = { code, label: redemption.voucher.label, discount: redemption.discount };
+  }
+  const total = subtotal - (voucher?.discount ?? 0);
+
   const record: OrderRecord = {
     id,
     source: input.source,
@@ -107,7 +135,9 @@ export async function POST(req: NextRequest) {
     customerName: input.customerName?.trim() || null,
     customerPhone: input.customerPhone ? normalizeBuyerWhatsApp(input.customerPhone) : null,
     items: input.items,
-    total: input.total,
+    subtotal: voucher ? subtotal : null,
+    voucher,
+    total,
     status: "pending",
     statusReason: null,
     statusUpdatedAt: null,
@@ -128,6 +158,9 @@ export async function POST(req: NextRequest) {
     });
   } catch (e) {
     console.error("[orders] save error:", e instanceof Error ? e.message : e);
+    // Pesanan gagal tersimpan SETELAH voucher ditebus → kembalikan kuotanya
+    // (kompensasi best-effort) supaya tidak "terbakar" tanpa pesanan.
+    if (voucher) await refundVoucher(voucher.code);
     return jsonError(502, "order.save-failed", "Pesanan gagal tersimpan. Coba lagi.");
   }
 
@@ -142,6 +175,8 @@ export async function POST(req: NextRequest) {
         customerName: record.customerName,
         customerPhone: record.customerPhone ?? null,
         items: record.items,
+        subtotal: record.subtotal ?? null,
+        voucher: record.voucher,
         total: record.total,
         createdAt: record.createdAt,
       },
@@ -160,6 +195,8 @@ export async function POST(req: NextRequest) {
         summary: record.summary,
         customerName: record.customerName,
         customerPhone: record.customerPhone ?? null,
+        subtotal: record.subtotal ?? null,
+        voucher: record.voucher,
         total: record.total,
         source: record.source,
       },
