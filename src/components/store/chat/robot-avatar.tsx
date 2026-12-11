@@ -23,7 +23,7 @@
  * Self-contained: imports only react + framer-motion.
  */
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactElement } from "react";
 import {
   animate,
@@ -329,12 +329,11 @@ export function RobotAvatar({
     [isTyping, reduced],
   );
 
-  /* --- unique svg ids (two instances live on the same page) ---------- */
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const gid = useCallback(
-    (name: string) => `nexa-${name}-${uid}`,
-    [uid],
-  );
+  /* --- svg ids: deterministik dari size — stabil SSR↔klien (tanpa
+         useId, yang bergeser antar render dan memicu hydration warning).
+         Empat instance di halaman ini memakai size berbeda (28/40/46/72)
+         sehingga id tetap unik per instance. ----------------------------- */
+  const gid = useCallback((name: string) => `nexa-${name}-${size}`, [size]);
 
   return (
     <motion.span

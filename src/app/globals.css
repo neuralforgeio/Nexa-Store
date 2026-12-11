@@ -4,19 +4,19 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  NEXA STORE — design tokens v2.
-  Amber signal accent on layered graphite (dark) / warm paper (light).
-  Space Grotesk display · Geist UI · Geist Mono for numeric data.
-  Depth comes from surface elevation, hairlines and controlled glow,
-  not from decorative gradients.
+  NEXA STORE — design tokens v3 (demo-v2).
+  Owner-approved redesign: deep navy canvas, layered indigo-slate surfaces,
+  single golden-amber accent. Plus Jakarta Sans everywhere · Geist Mono for
+  numeric data. Depth comes from surface elevation, hairlines and a
+  controlled gold glow — exactly like the approved mockup.
 */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-space-grotesk);
+  --font-display: var(--font-jakarta);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -43,6 +43,8 @@
   --color-card: var(--card);
   --color-wa: var(--wa);
   --color-wa-foreground: var(--wa-foreground);
+  --color-success: var(--success);
+  --color-info: var(--info);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -71,176 +73,60 @@
   }
 }
 
-:root {
-  --radius: 0.75rem;
+/*
+  demo-v2 is a dark-only design (mockup: #0A0E1A canvas). Both :root and
+  .dark resolve to the same tokens so the theme toggle stays harmless.
+*/
+:root,
+.dark {
+  --radius: 0.875rem;
 
-  /* Light — warm paper storefront. */
-  --background: oklch(0.979 0.005 85);
-  --foreground: oklch(0.27 0.012 75);
-  --card: oklch(0.999 0 0);
-  --card-foreground: oklch(0.27 0.012 75);
-  --popover: oklch(0.999 0 0);
-  --popover-foreground: oklch(0.27 0.012 75);
+  /* Canvas & surfaces — deep navy, never pure black. */
+  --background: #0a0e1a;
+  --foreground: #f5f7fa;
+  --card: #12161f;
+  --card-foreground: #f5f7fa;
+  --popover: #151a26;
+  --popover-foreground: #f5f7fa;
 
-  /* Amber — currency/value accent, tuned for contrast on light. */
-  --primary: oklch(0.66 0.148 62);
-  --primary-foreground: oklch(0.99 0.01 85);
-  --secondary: oklch(0.952 0.008 85);
-  --secondary-foreground: oklch(0.32 0.012 75);
-  --muted: oklch(0.955 0.006 85);
-  --muted-foreground: oklch(0.51 0.012 75);
-  --accent: oklch(0.945 0.022 78);
-  --accent-foreground: oklch(0.34 0.03 70);
-  --destructive: oklch(0.55 0.2 25);
-  --border: oklch(0.905 0.008 80);
-  --input: oklch(0.925 0.008 80);
-  --ring: oklch(0.66 0.148 62);
+  /* Golden amber — the single decisive accent (CTAs, prices, active). */
+  --primary: #f5b301;
+  --primary-foreground: #221a05;
+  --secondary: #1a2030;
+  --secondary-foreground: #e8ecf4;
+  --muted: #151b29;
+  --muted-foreground: #9aa3b8;
+  --accent: #1c2334;
+  --accent-foreground: #f5f7fa;
+  --destructive: #ef4444;
+  --border: #232a3a;
+  --input: #151b29;
+  --ring: #f5b301;
 
-  /* WhatsApp green — functional color for the order CTA only. */
-  --wa: oklch(0.58 0.132 152);
-  --wa-foreground: oklch(0.99 0.01 152);
+  /* Functional colors from the mockup. */
+  --success: #22c55e;
+  --info: #3b82f6;
+  --wa: #25d366;
+  --wa-foreground: #06130b;
 
-  --sidebar: oklch(0.972 0.006 85);
-  --sidebar-foreground: oklch(0.27 0.012 75);
-  --sidebar-primary: oklch(0.66 0.148 62);
-  --sidebar-primary-foreground: oklch(0.99 0.01 85);
-  --sidebar-accent: oklch(0.94 0.012 82);
-  --sidebar-accent-foreground: oklch(0.3 0.012 75);
-  --sidebar-border: oklch(0.9 0.008 80);
-  --sidebar-ring: oklch(0.66 0.148 62);
+  --sidebar: #0d1220;
+  --sidebar-foreground: #f5f7fa;
+  --sidebar-primary: #f5b301;
+  --sidebar-primary-foreground: #221a05;
+  --sidebar-accent: #1c2334;
+  --sidebar-accent-foreground: #f5f7fa;
+  --sidebar-border: #1f2534;
+  --sidebar-ring: #f5b301;
 
   /* Layered surfaces. */
-  --surface-1: oklch(0.972 0.007 85);
-  --surface-2: oklch(0.947 0.01 84);
-  --grid-line: oklch(0.45 0.02 75 / 0.07);
-  --scrollbar: oklch(0.75 0.015 80 / 0.5);
-  --glow-primary: 0 0 0 1px oklch(0.66 0.148 62 / 0.22), 0 8px 32px -8px oklch(0.66 0.148 62 / 0.28);
-  --shadow-card: 0 1px 2px oklch(0.35 0.03 75 / 0.05), 0 8px 24px -12px oklch(0.35 0.03 75 / 0.12);
-  --shadow-card-hover: 0 2px 4px oklch(0.35 0.03 75 / 0.07), 0 16px 40px -12px oklch(0.35 0.03 75 / 0.18);
-  --shadow-pop: 0 24px 64px -16px oklch(0.3 0.03 75 / 0.28);
-}
-
-.dark {
-  /* Dark — layered graphite, never pure black. */
-  --background: oklch(0.168 0.005 260);
-  --foreground: oklch(0.93 0.004 260);
-  --card: oklch(0.213 0.007 260);
-  --card-foreground: oklch(0.93 0.004 260);
-  --popover: oklch(0.225 0.007 260);
-  --popover-foreground: oklch(0.93 0.004 260);
-
-  --primary: oklch(0.83 0.152 82);
-  --primary-foreground: oklch(0.21 0.045 82);
-  --secondary: oklch(0.262 0.008 260);
-  --secondary-foreground: oklch(0.93 0.004 260);
-  --muted: oklch(0.235 0.007 260);
-  --muted-foreground: oklch(0.68 0.008 260);
-  --accent: oklch(0.283 0.012 260);
-  --accent-foreground: oklch(0.93 0.004 260);
-  --destructive: oklch(0.64 0.19 25);
-  --border: oklch(0.295 0.008 260);
-  --input: oklch(0.252 0.008 260);
-  --ring: oklch(0.83 0.152 82);
-
-  --wa: oklch(0.73 0.158 152);
-  --wa-foreground: oklch(0.16 0.04 152);
-
-  --sidebar: oklch(0.192 0.006 260);
-  --sidebar-foreground: oklch(0.93 0.004 260);
-  --sidebar-primary: oklch(0.83 0.152 82);
-  --sidebar-primary-foreground: oklch(0.21 0.045 82);
-  --sidebar-accent: oklch(0.255 0.008 260);
-  --sidebar-accent-foreground: oklch(0.93 0.004 260);
-  --sidebar-border: oklch(0.275 0.008 260);
-  --sidebar-ring: oklch(0.83 0.152 82);
-
-  --surface-1: oklch(0.197 0.006 260);
-  --surface-2: oklch(0.238 0.008 260);
-  --grid-line: oklch(0.83 0.06 82 / 0.05);
-  --scrollbar: oklch(0.5 0.01 260 / 0.6);
-  --glow-primary: 0 0 0 1px oklch(0.83 0.152 82 / 0.28), 0 8px 32px -8px oklch(0.83 0.152 82 / 0.22);
-  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.4), 0 8px 24px -12px oklch(0 0 0 / 0.5);
-  --shadow-card-hover: 0 2px 4px oklch(0 0 0 / 0.5), 0 16px 40px -12px oklch(0 0 0 / 0.6);
-  --shadow-pop: 0 24px 64px -16px oklch(0 0 0 / 0.7);
-}
-
-/* ── v1.21.0 · Kustomisasi tema warna toko ──────────────────────────────
-   Atribut data-palette dipasang di <html> oleh PalettePicker + skrip
-   anti-flash di layout. Amber = bawaan → tanpa blok override. Setiap
-   palet HANYA menimpa token aksen (primary, ring, accent, glow, grid) —
-   permukaan, teks, dan bayangan tetap dari desekain dasar. Mode gelap
-   ditangani selector html.dark[data-palette] (spesifisitas lebih tinggi). */
-
-html[data-palette="emerald"] {
-  --primary: oklch(0.62 0.15 163);
-  --primary-foreground: oklch(0.99 0.01 163);
-  --ring: oklch(0.62 0.15 163);
-  --accent: oklch(0.945 0.028 163);
-  --accent-foreground: oklch(0.32 0.05 163);
-  --glow-primary: 0 0 0 1px oklch(0.62 0.15 163 / 0.22), 0 8px 32px -8px oklch(0.62 0.15 163 / 0.28);
-}
-html.dark[data-palette="emerald"] {
-  --primary: oklch(0.8 0.15 163);
-  --primary-foreground: oklch(0.2 0.05 163);
-  --ring: oklch(0.8 0.15 163);
-  --accent: oklch(0.283 0.016 163);
-  --accent-foreground: oklch(0.93 0.004 260);
-  --grid-line: oklch(0.8 0.06 163 / 0.05);
-  --glow-primary: 0 0 0 1px oklch(0.8 0.15 163 / 0.28), 0 8px 32px -8px oklch(0.8 0.15 163 / 0.22);
-}
-
-html[data-palette="violet"] {
-  --primary: oklch(0.58 0.18 300);
-  --primary-foreground: oklch(0.99 0.01 300);
-  --ring: oklch(0.58 0.18 300);
-  --accent: oklch(0.945 0.028 300);
-  --accent-foreground: oklch(0.32 0.06 300);
-  --glow-primary: 0 0 0 1px oklch(0.58 0.18 300 / 0.22), 0 8px 32px -8px oklch(0.58 0.18 300 / 0.28);
-}
-html.dark[data-palette="violet"] {
-  --primary: oklch(0.78 0.16 300);
-  --primary-foreground: oklch(0.19 0.06 300);
-  --ring: oklch(0.78 0.16 300);
-  --accent: oklch(0.283 0.016 300);
-  --accent-foreground: oklch(0.93 0.004 260);
-  --grid-line: oklch(0.78 0.06 300 / 0.05);
-  --glow-primary: 0 0 0 1px oklch(0.78 0.16 300 / 0.28), 0 8px 32px -8px oklch(0.78 0.16 300 / 0.22);
-}
-
-html[data-palette="rose"] {
-  --primary: oklch(0.62 0.19 15);
-  --primary-foreground: oklch(0.99 0.01 15);
-  --ring: oklch(0.62 0.19 15);
-  --accent: oklch(0.945 0.028 15);
-  --accent-foreground: oklch(0.34 0.05 15);
-  --glow-primary: 0 0 0 1px oklch(0.62 0.19 15 / 0.22), 0 8px 32px -8px oklch(0.62 0.19 15 / 0.28);
-}
-html.dark[data-palette="rose"] {
-  --primary: oklch(0.79 0.14 15);
-  --primary-foreground: oklch(0.22 0.05 15);
-  --ring: oklch(0.79 0.14 15);
-  --accent: oklch(0.283 0.016 15);
-  --accent-foreground: oklch(0.93 0.004 260);
-  --grid-line: oklch(0.79 0.06 15 / 0.05);
-  --glow-primary: 0 0 0 1px oklch(0.79 0.14 15 / 0.28), 0 8px 32px -8px oklch(0.79 0.14 15 / 0.22);
-}
-
-html[data-palette="sunset"] {
-  --primary: oklch(0.66 0.17 45);
-  --primary-foreground: oklch(0.99 0.01 45);
-  --ring: oklch(0.66 0.17 45);
-  --accent: oklch(0.945 0.028 45);
-  --accent-foreground: oklch(0.34 0.05 45);
-  --glow-primary: 0 0 0 1px oklch(0.66 0.17 45 / 0.22), 0 8px 32px -8px oklch(0.66 0.17 45 / 0.28);
-}
-html.dark[data-palette="sunset"] {
-  --primary: oklch(0.82 0.15 50);
-  --primary-foreground: oklch(0.22 0.05 50);
-  --ring: oklch(0.82 0.15 50);
-  --accent: oklch(0.283 0.016 50);
-  --accent-foreground: oklch(0.93 0.004 260);
-  --grid-line: oklch(0.82 0.06 50 / 0.05);
-  --glow-primary: 0 0 0 1px oklch(0.82 0.15 50 / 0.28), 0 8px 32px -8px oklch(0.82 0.15 50 / 0.22);
+  --surface-1: #10141f;
+  --surface-2: #171d2b;
+  --grid-line: rgba(154, 163, 184, 0.07);
+  --scrollbar: rgba(154, 163, 184, 0.35);
+  --glow-primary: 0 0 0 1px rgba(245, 179, 1, 0.25), 0 8px 32px -8px rgba(245, 179, 1, 0.35);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.5), 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+  --shadow-pop: 0 24px 64px -16px rgba(0, 0, 0, 0.75);
 }
 
 @layer base {
@@ -248,19 +134,15 @@ html.dark[data-palette="sunset"] {
     @apply border-border outline-ring/50;
   }
   html {
-    color-scheme: light;
-    scroll-behavior: smooth;
-  }
-  html.dark {
     color-scheme: dark;
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01";
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background: color-mix(in oklch, var(--primary) 26%, transparent);
+    background: rgba(245, 179, 1, 0.28);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -363,10 +245,7 @@ html.dark[data-palette="sunset"] {
     }
   }
 
-  /* Marquee (v1.16.0) — teks toast pengumuman yang kepanjangan menggulir
-     ke KIRI supaya seluruhnya terbaca. Kelas .run dipasang lewat JS hanya
-     saat teks benar-benar meluber (ResizeObserver); tanpa itu teks cukup
-     dipotong ellipsis biasa. Jeda saat di-hover agar bisa dibaca pelan. */
+  /* Marquee (v1.16.0) — long announcement toasts scroll LEFT. */
   @keyframes marquee-scroll {
     from {
       transform: translateX(0);
@@ -428,7 +307,7 @@ html.dark[data-palette="sunset"] {
     background-size: 44px 44px;
   }
 
-  /* Controlled amber glow for primary moments only. */
+  /* Controlled gold glow for primary moments only. */
   .glow-primary {
     box-shadow: var(--glow-primary);
   }
@@ -442,11 +321,92 @@ html.dark[data-palette="sunset"] {
     box-shadow: var(--shadow-pop);
   }
 
-  /* Soft atmospheric light used sparingly at the top of the page. */
+  /* ── demo-v2 surface utilities ─────────────────────────────────────── */
+
+  /* Card surface from the mockup: subtle vertical navy gradient. */
+  .surface-card {
+    background: linear-gradient(180deg, #161b28 0%, #12161f 100%);
+  }
+
+  /* Hero canvas: diagonal crystal facets like the mockup backdrop. */
+  .bg-hero-facets {
+    background-image:
+      linear-gradient(115deg, transparent 42%, rgba(59, 130, 246, 0.05) 42.5%, rgba(59, 130, 246, 0.05) 44%, transparent 44.5%),
+      linear-gradient(245deg, transparent 60%, rgba(245, 179, 1, 0.04) 60.5%, rgba(245, 179, 1, 0.04) 62%, transparent 62.5%),
+      radial-gradient(120% 90% at 85% 10%, rgba(59, 130, 246, 0.08) 0%, transparent 55%),
+      radial-gradient(90% 80% at 10% 90%, rgba(99, 102, 241, 0.05) 0%, transparent 60%);
+  }
+
+  /* Ambient page atmosphere — faint gold aurora at the top. */
   .bg-atmosphere {
     background:
-      radial-gradient(60% 42% at 50% 0%, color-mix(in oklch, var(--primary) 9%, transparent) 0%, transparent 70%),
-      radial-gradient(38% 30% at 85% 6%, color-mix(in oklch, var(--primary) 5%, transparent) 0%, transparent 72%);
+      radial-gradient(60% 42% at 50% 0%, rgba(245, 179, 1, 0.06) 0%, transparent 70%),
+      radial-gradient(38% 30% at 85% 6%, rgba(59, 130, 246, 0.05) 0%, transparent 72%);
+  }
+
+  /* Four-point sparkle star (decorative, from the mockup). */
+  .sparkle {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+  .sparkle::before,
+  .sparkle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    background: var(--primary);
+    border-radius: 999px;
+  }
+  .sparkle::before {
+    width: 100%;
+    height: 2px;
+  }
+  .sparkle::after {
+    width: 2px;
+    height: 100%;
+  }
+  .sparkle-sm {
+    width: 9px;
+    height: 9px;
+  }
+  @keyframes sparkle-twinkle {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.82) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.08) rotate(10deg);
+    }
+  }
+  .sparkle-anim {
+    animation: sparkle-twinkle 2.6s ease-in-out infinite;
+  }
+  .sparkle-anim-slow {
+    animation: sparkle-twinkle 3.8s ease-in-out 0.9s infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sparkle-anim,
+    .sparkle-anim-slow {
+      animation: none;
+    }
+  }
+
+  /* Soft gold halo behind the hero mascot. */
+  .mascot-halo {
+    background: radial-gradient(closest-side, rgba(245, 179, 1, 0.22) 0%, rgba(245, 179, 1, 0.08) 55%, transparent 75%);
+    filter: blur(2px);
+  }
+
+  /* Amber badge pill — translucent gold chip (mockup "Top Up Game Terpercaya"). */
+  .pill-amber {
+    background: rgba(245, 179, 1, 0.14);
+    border: 1px solid rgba(245, 179, 1, 0.32);
+    color: #f5b301;
   }
 
   /* Film grain overlay — decorative noise at whisper volume. */
@@ -459,7 +419,7 @@ html.dark[data-palette="sunset"] {
     inset: 0;
     pointer-events: none;
     opacity: 0.028;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'%3E%3C/svg%3E");
   }
 
   /* Pulsing red halo for the blocked-admin modal (D8). */

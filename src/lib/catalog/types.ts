@@ -22,10 +22,27 @@ export type Game = {
   name: string;
   description?: string;
   image?: string;
+  /** demo-v2: thumbnail art landscape (URL http(s) / data URI) untuk kartu game & featured offers. */
+  thumbnail?: string;
   categoryIds: string[];
   orderFieldSchema: OrderField[];
   enabled: boolean;
   sortOrder: number;
+};
+
+/** demo-v2: maskot hero homepage — diganti & diposisikan dari dashboard admin/developer. */
+export type HeroMascot = {
+  /** URL http(s), data URI, atau path root-relatif (mis. "/mascot-default.webp"). */
+  image: string;
+  /** Pergeseran gambar dalam kotak maskot — persen lebar kotak (-80..80). */
+  offX: number;
+  offY: number;
+  /** Zoom gambar dalam kotak (1..4). */
+  zoom: number;
+  /** Posisi horizontal kotak maskot pada hero — persen lebar hero (0..100). */
+  heroX: number;
+  /** Tampilkan maskot di hero. */
+  enabled: boolean;
 };
 
 export type Category = {
@@ -60,6 +77,8 @@ export type StoreSettings = {
   maintenanceMode: boolean;
   maintenanceMessage?: string;
   supportNote?: string;
+  /** demo-v2: maskot hero homepage (opsional — fallback maskot bawaan). */
+  heroMascot?: HeroMascot;
 };
 
 export type CheckoutTemplate = {

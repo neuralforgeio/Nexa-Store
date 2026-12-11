@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics/tracker";
-import { ArrowLeft, Bug, CheckCircle2, Flag, Lightbulb, Paperclip, Send, X } from "lucide-react";
+import { Bug, CheckCircle2, Flag, Lightbulb, Paperclip, Send, X } from "lucide-react";
 
 /**
  * Laporan pengguna (v1.6.0, media persist v1.8.0) — /reports.
@@ -95,49 +95,39 @@ export function ReportsView() {
   }
 
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
-      <motion.div
+    <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      {/* Heading — pill badge hijau (khas halaman laporan) + judul ala mockup. */}
+      <motion.header
         initial={reducedMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: "easeOut" }}
       >
-        <RouteLink
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-          Beranda
-        </RouteLink>
-
-        <div className="mt-5 flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
-            <Flag aria-hidden="true" className="h-6 w-6" />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Laporan</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Menemukan bug, punya ide fitur, atau pesan lain untuk store? Kirim di sini —
-              laporanmu langsung sampai ke admin beserta lampiran.
-            </p>
-          </div>
-        </div>
-      </motion.div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-success">
+          <Flag aria-hidden="true" className="h-3 w-3" />
+          Laporan
+        </span>
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Laporan Transaksi</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Riwayat transaksi Anda dalam satu tempat.</p>
+      </motion.header>
 
       <Reveal delay={0.08} className="mt-8">
         {done ? (
           <section
             aria-live="polite"
-            className="rounded-2xl border bg-card p-8 text-center shadow-card"
+            className="surface-card rounded-2xl border border-border p-8 text-center shadow-card"
           >
-            <CheckCircle2 aria-hidden="true" className="mx-auto h-12 w-12 text-emerald-600" />
-            <h2 className="mt-4 font-display text-lg font-semibold">Laporan terkirim!</h2>
-            <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success/15 text-success">
+              <CheckCircle2 aria-hidden="true" className="h-8 w-8" />
+            </span>
+            <h2 className="mt-4 text-lg font-bold tracking-tight">Laporan terkirim!</h2>
+            <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
               Terima kasih. Laporanmu sudah diteruskan ke admin. Bila kamu meninggalkan email
               atau kontak di deskripsi, admin bisa membalas lewat sana.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2.5">
               <Button
                 variant="outline"
+                className="rounded-xl font-semibold"
                 onClick={() => {
                   setDone(false);
                   setText("");
@@ -147,14 +137,20 @@ export function ReportsView() {
               >
                 Kirim laporan lain
               </Button>
-              <Button asChild>
+              <Button
+                className="rounded-xl font-bold text-primary-foreground shadow-[0_8px_28px_-8px_rgba(245,179,1,0.55)] hover:shadow-[0_10px_36px_-8px_rgba(245,179,1,0.7)]"
+                asChild
+              >
                 <RouteLink href="/games">Kembali belanja</RouteLink>
               </Button>
             </div>
           </section>
         ) : (
-          <section aria-labelledby="report-form" className="rounded-2xl border bg-card p-6 shadow-card sm:p-8">
-            <h2 id="report-form" className="font-display text-lg font-semibold">
+          <section
+            aria-labelledby="report-form"
+            className="surface-card rounded-2xl border border-border p-6 shadow-card sm:p-8"
+          >
+            <h2 id="report-form" className="text-lg font-bold tracking-tight">
               Tulis laporan
             </h2>
 
@@ -170,11 +166,11 @@ export function ReportsView() {
                     <Label
                       key={t.value}
                       htmlFor={`report-type-${t.value}`}
-                      className="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors has-[[data-state=checked]]:border-primary/50 has-[[data-state=checked]]:bg-primary/5"
+                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card/60 p-3.5 transition-colors has-[[data-state=checked]]:border-primary/50 has-[[data-state=checked]]:bg-primary/5"
                     >
                       <RadioGroupItem id={`report-type-${t.value}`} value={t.value} className="mt-0.5" />
                       <span className="min-w-0">
-                        <span className="flex items-center gap-1.5 font-display text-sm font-semibold">
+                        <span className="flex items-center gap-1.5 text-sm font-bold">
                           <t.Icon aria-hidden="true" className="h-4 w-4 text-primary" />
                           {t.label}
                         </span>
@@ -193,6 +189,7 @@ export function ReportsView() {
                   onChange={(e) => setName(e.target.value)}
                   maxLength={40}
                   placeholder="Agar admin tahu siapa yang mengirim"
+                  className="h-11 rounded-xl bg-card"
                 />
               </div>
 
@@ -211,8 +208,11 @@ export function ReportsView() {
                         ? "Fitur apa yang kamu inginkan? Kenapa itu membantu?"
                         : "Tulis pesanmu untuk admin…"
                   }
+                  className="rounded-xl bg-card"
                 />
-                <p className="text-right text-xs text-muted-foreground">{text.length}/1500</p>
+                <p className="text-right font-mono text-xs tabular text-muted-foreground">
+                  {text.length}/1500
+                </p>
               </div>
 
               <div className="space-y-2">
@@ -226,19 +226,19 @@ export function ReportsView() {
                   onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
                 />
                 {file ? (
-                  <div className="flex items-center gap-3 rounded-xl border bg-muted/40 p-3">
+                  <div className="flex items-center gap-3 rounded-xl border border-border bg-card/60 p-3">
                     {filePreview ? (
                       /* object URL preview lokal, bukan aset Next */
                       <img
                         src={filePreview}
                         alt="Preview lampiran"
-                        className="h-11 w-11 shrink-0 rounded-lg border object-cover"
+                        className="h-11 w-11 shrink-0 rounded-lg border border-border object-cover"
                       />
                     ) : (
                       <Paperclip aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
                     )}
                     <span className="min-w-0 flex-1 truncate text-sm">{file.name}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="shrink-0 font-mono text-xs tabular text-muted-foreground">
                       {(file.size / 1024 / 1024).toFixed(2)} MB
                     </span>
                     <Button
@@ -259,9 +259,9 @@ export function ReportsView() {
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed p-6 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                    className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card/50 p-6 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                   >
-                    <Paperclip aria-hidden="true" className="h-5 w-5" />
+                    <Paperclip aria-hidden="true" className="h-5 w-5 text-primary" />
                     <span>
                       Sertakan tangkapan layar atau rekaman singkat — gamb. maks {MAX_IMAGE_MB} MB,
                       video maks {MAX_VIDEO_MB} MB
@@ -273,7 +273,7 @@ export function ReportsView() {
               <Button
                 onClick={submit}
                 disabled={sending || text.trim().length < 10}
-                className="w-full gap-2 font-semibold sm:w-auto"
+                className="w-full gap-2 rounded-xl font-bold text-primary-foreground shadow-[0_8px_28px_-8px_rgba(245,179,1,0.55)] hover:shadow-[0_10px_36px_-8px_rgba(245,179,1,0.7)] sm:w-auto"
               >
                 <Send aria-hidden="true" className="h-4 w-4" />
                 {sending ? "Mengirim…" : "Kirim laporan"}

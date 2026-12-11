@@ -21,6 +21,7 @@ import { RouteLink } from "@/components/shared/route-link";
 import { BlockedAdminDialog } from "@/components/shared/blocked-admin-dialog";
 import { CartProvider } from "@/components/store/cart/cart-ui-context";
 import { SiteFeaturesBar } from "@/components/store/site-features-bar";
+import { MobileTabBar } from "@/components/store/mobile-tab-bar";
 import { ChatWidget } from "@/components/store/chat/chat-widget";
 import { installAnalyticsFlush, track } from "@/lib/analytics/tracker";
 import { ManagementShell } from "@/components/admin/management-shell";
@@ -304,6 +305,10 @@ function AppFrame() {
           <SiteFooter />
         </SectionBoundary>
       </div>
+      {/* demo-v2: bottom tab bar mobile — hanya tampilan publik. */}
+      <SectionBoundary name="store:mobile-tabs">
+        <MobileTabBar />
+      </SectionBoundary>
       <SectionBoundary name="store:chat-widget">
         <ChatWidget />
       </SectionBoundary>

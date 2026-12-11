@@ -5,6 +5,7 @@ import { useSession, useLogout, useChatConsole } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { RouteLink } from "@/components/shared/route-link";
+import { BrandMark } from "@/components/shared/brand-mark";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/lib/catalog/types";
 import type { AdminSection, DeveloperSection } from "@/lib/router";
@@ -160,7 +161,7 @@ export function ManagementShell({
       {compact ? (
         <span aria-hidden="true" className="mx-auto mt-1 mb-1.5 block h-px w-6 bg-sidebar-border" />
       ) : (
-        <p className="px-2 pb-1 pl-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+        <p className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground/70">
           Panel
         </p>
       )}
@@ -182,7 +183,7 @@ export function ManagementShell({
           {compact ? (
             <span aria-hidden="true" className="mx-auto mt-4 mb-1.5 block h-px w-6 bg-sidebar-border" />
           ) : (
-            <p className="mt-4 px-2 pb-1 pl-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+            <p className="mt-4 px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground/70">
               Developer
             </p>
           )}
@@ -237,19 +238,21 @@ export function ManagementShell({
             collapsed ? "flex-col justify-center gap-1.5 px-2" : "justify-between px-4"
           )}
         >
-          <RouteLink href="/" className="flex min-w-0 items-center gap-2.5" aria-label="Kembali ke store">
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-primary to-primary/80 font-display text-[15px] font-bold text-primary-foreground shadow-[var(--glow-primary)]"
-            >
-              N
-            </span>
+          <RouteLink
+            href="/"
+            className="group flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
+            aria-label="Kembali ke store"
+          >
+            <BrandMark
+              size={30}
+              className="transition-transform duration-200 group-hover:-translate-y-0.5"
+            />
             {!collapsed ? (
               <span className="min-w-0">
-                <span className="block truncate font-display text-sm font-semibold uppercase leading-tight tracking-tight">
+                <span className="block truncate text-sm font-bold leading-tight tracking-tight">
                   Nexa Store
                 </span>
-                <span className="block text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                <span className="block text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   Panel {panelName}
                 </span>
               </span>
@@ -262,7 +265,7 @@ export function ManagementShell({
             aria-keyshortcuts="Control+B"
             title={collapsed ? "Perlebar sidebar (Ctrl+B)" : "Persempit sidebar (Ctrl+B)"}
             className={cn(
-              "flex items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2",
+              "flex items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2",
               "h-8 w-8"
             )}
           >
@@ -290,11 +293,12 @@ export function ManagementShell({
         >
           <Menu aria-hidden="true" className="h-4.5 w-4.5" />
         </Button>
+        <BrandMark size={26} />
         <span className="min-w-0">
-          <span className="block truncate font-display text-sm font-semibold leading-tight">
+          <span className="block truncate text-sm font-bold leading-tight tracking-tight">
             Nexa Store
           </span>
-          <span className="block text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+          <span className="block text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             Panel {panelName}
           </span>
         </span>
@@ -314,17 +318,12 @@ export function ManagementShell({
         <SheetContent side="left" className="w-72 gap-0 border-sidebar-border bg-sidebar p-0">
           <SheetTitle className="sr-only">Menu panel</SheetTitle>
           <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-4">
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-primary to-primary/80 font-display text-[15px] font-bold text-primary-foreground"
-            >
-              N
-            </span>
+            <BrandMark size={28} />
             <span>
-              <span className="block font-display text-sm font-semibold uppercase leading-tight tracking-tight">
+              <span className="block text-sm font-bold leading-tight tracking-tight">
                 Nexa Store
               </span>
-              <span className="block text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+              <span className="block text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 Panel {panelName}
               </span>
             </span>
@@ -343,14 +342,17 @@ export function ManagementShell({
           collapsed ? "lg:pl-[72px]" : "lg:pl-64"
         )}
       >
-        <div className="hidden items-center gap-3 border-b border-border/70 px-6 py-2 lg:flex">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-            {isDeveloper ? "Peran: Developer" : "Peran: Admin"}
-          </p>
+        {/* Topbar desktop — kanvas gelap, hairline bawah, brand + judul panel. */}
+        <div className="hidden h-14 items-center gap-3 border-b border-border px-6 lg:flex">
+          <BrandMark size={22} />
+          <p className="text-sm font-bold tracking-tight">Panel {panelName}</p>
+          <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground/80">
+            Peran: {isDeveloper ? "Developer" : "Admin"}
+          </span>
           <p className="ml-auto flex items-center gap-1.5 text-[11px] text-muted-foreground/70">
-            <kbd className="rounded border border-border bg-surface-1 px-1.5 py-0.5 font-mono text-[10px]">Ctrl</kbd>
+            <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px]">Ctrl</kbd>
             <span className="text-[10px]">+</span>
-            <kbd className="rounded border border-border bg-surface-1 px-1.5 py-0.5 font-mono text-[10px]">B</kbd>
+            <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px]">B</kbd>
             <span className="ml-1">sidebar</span>
           </p>
         </div>
@@ -387,11 +389,11 @@ function NavItem({
       aria-label={collapsed ? (badge > 0 ? `${label} — ${badge} belum dibaca` : label) : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex items-center rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-        collapsed ? "justify-center px-0 py-2.5" : "gap-2.5 px-3 py-2",
+        "group relative flex items-center rounded-xl text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+        collapsed ? "justify-center px-0 py-2" : "gap-2.5 px-2.5 py-2",
         active
-          ? "bg-primary/15 font-medium text-primary"
-          : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+          ? "bg-primary/12 font-semibold text-primary"
+          : "font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
       )}
     >
       {active ? (
@@ -403,7 +405,16 @@ function NavItem({
           )}
         />
       ) : null}
-      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <span
+        className={cn(
+          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors",
+          active
+            ? "bg-primary/15 text-primary"
+            : "bg-muted text-muted-foreground group-hover:text-foreground"
+        )}
+      >
+        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      </span>
       {!collapsed ? <span className="truncate">{label}</span> : null}
       {badge > 0 ? (
         <span
@@ -439,14 +450,23 @@ function SidebarAction({
       onClick={onClick}
       title={compact ? label : undefined}
       className={cn(
-        "flex w-full items-center rounded-lg text-sm transition-colors",
-        compact ? "justify-center px-0 py-2.5" : "gap-2.5 px-3 py-2",
+        "group flex w-full items-center rounded-xl text-sm font-medium transition-colors",
+        compact ? "justify-center px-0 py-2" : "gap-2.5 px-2.5 py-2",
         danger
           ? "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-          : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+          : "text-muted-foreground hover:bg-accent hover:text-foreground"
       )}
     >
-      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <span
+        className={cn(
+          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted transition-colors",
+          danger
+            ? "text-muted-foreground group-hover:text-destructive"
+            : "text-muted-foreground group-hover:text-foreground"
+        )}
+      >
+        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      </span>
       {!compact ? label : null}
     </button>
   );

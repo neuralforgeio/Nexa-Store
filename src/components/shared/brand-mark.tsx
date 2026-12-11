@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Logo resmi Nexa Store — "N" emas dengan sparkle (v1.6.0).
- * Dipakai di header, footer, login, widget obrolan, dan layar lain.
- * Logo squircle gelap mandiri → aman di tema terang maupun gelap.
+ * Logo resmi Nexa Store — demo-v2: lencana heksagon dengan "N" (mockup).
+ * Digambar inline-SVG agar tajam di semua ukuran dan tidak bergantung
+ * berkas ikon. Digunakan di header, footer, login, widget obrolan, dll.
  */
 export function BrandMark({
   className,
@@ -13,16 +13,31 @@ export function BrandMark({
   size?: number;
 }) {
   return (
-    <img
-      src="/logo.png"
-      alt="Logo Nexa Store"
+    <svg
+      viewBox="0 0 48 48"
       width={size}
       height={size}
-      draggable={false}
-      className={cn(
-        "shrink-0 rounded-lg object-contain select-none",
-        className
-      )}
-    />
+      role="img"
+      aria-label="Logo Nexa Store"
+      className={cn("shrink-0 select-none", className)}
+    >
+      {/* Hexagon badge */}
+      <path
+        d="M24 2.5 42.4 13v22L24 45.5 5.6 35V13L24 2.5Z"
+        fill="#12161f"
+        stroke="#f5b301"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      {/* Stylized N */}
+      <path
+        d="M16.5 33V15l15 18V15"
+        fill="none"
+        stroke="#f5b301"
+        strokeWidth="3.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

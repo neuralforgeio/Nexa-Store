@@ -1,13 +1,36 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useManagementCatalog, useDiagnostics, useGitStatus } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { GameMark } from "@/components/shared/game-mark";
 import { LoadingState, ErrorState } from "@/components/shared/state-views";
+import { cn } from "@/lib/utils";
 import { formatWib } from "@/lib/format/date";
 import type { Role } from "@/lib/catalog/types";
-import { AlertTriangle, CheckCircle2, Package, Gamepad2, EyeOff, GitBranch } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  EyeOff,
+  Gamepad2,
+  GitBranch,
+  LayoutDashboard,
+  Package,
+} from "lucide-react";
+
+/** Rotasi warna kotak ikon statistik — amber, biru, ungu, hijau, oranye (mockup). */
+const STAT_TONES = {
+  amber: "bg-primary/15 text-primary",
+  blue: "bg-info/15 text-info",
+  purple: "bg-purple-500/15 text-purple-400",
+  green: "bg-success/15 text-success",
+  orange: "bg-orange-500/15 text-orange-400",
+} as const;
+
+type StatTone = keyof typeof STAT_TONES;
+
+/** Tombol aksi cepat — pill gelap dengan bayangan kartu ala mockup. */
+const QUICK_ACTION_BTN =
+  "rounded-full border-border bg-card px-4 font-semibold shadow-card transition-shadow duration-200 hover:shadow-card-hover";
 
 /** Admin dashboard — real catalog-derived metrics only (PRD §15). */
 export function AdminDashboard({ role, onNavigate }: { role: Role; onNavigate: (hash: string) => void }) {
@@ -43,34 +66,40 @@ export function AdminDashboard({ role, onNavigate }: { role: Role; onNavigate: (
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="font-display text-xl font-semibold tracking-tight">Ringkasan store</h1>
+        <span className="pill-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
+          <LayoutDashboard aria-hidden="true" className="h-3 w-3" />
+          Admin
+        </span>
+        <h1 className="mt-3 text-xl font-extrabold tracking-tight">Ringkasan store</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Status operasional dari data katalog saat ini, bukan analitik.
         </p>
       </header>
 
-      <section aria-label="Status store" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Metric icon={Gamepad2} label="Game aktif" value={activeGames} />
-        <Metric icon={Package} label="Produk aktif" value={activeProducts} />
-        <Metric icon={EyeOff} label="Produk nonaktif" value={disabledProducts} />
+      <section aria-label="Status store" className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <Metric icon={Gamepad2} label="Game aktif" value={activeGames} tone="amber" />
+        <Metric icon={Package} label="Produk aktif" value={activeProducts} tone="blue" />
+        <Metric icon={EyeOff} label="Produk nonaktif" value={disabledProducts} tone="purple" />
         <Metric
           icon={AlertTriangle}
           label="Peringatan konfigurasi"
           value={warnings.length}
-          tone={warnings.length > 0 ? "warn" : "ok"}
+          tone={warnings.length > 0 ? "orange" : "green"}
         />
       </section>
 
       {warnings.length > 0 ? (
-        <section aria-label="Peringatan konfigurasi" className="rounded-xl border border-primary/30 bg-primary/6 p-4 shadow-card">
-          <p className="flex items-center gap-2 font-display text-sm font-medium">
-            <AlertTriangle aria-hidden="true" className="h-4 w-4 text-primary" />
+        <section aria-label="Peringatan konfigurasi" className="surface-card rounded-2xl border border-primary/25 p-5 shadow-card">
+          <p className="flex items-center gap-2.5 text-sm font-bold">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <AlertTriangle aria-hidden="true" className="h-4 w-4" />
+            </span>
             Perlu perhatian
           </p>
-          <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
+          <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
             {warnings.map((w) => (
               <li key={w} className="flex items-start gap-2.5">
-                <span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-muted-foreground/70" />
+                <span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-primary/70" />
                 {w}
               </li>
             ))}
@@ -78,46 +107,46 @@ export function AdminDashboard({ role, onNavigate }: { role: Role; onNavigate: (
         </section>
       ) : (
         <section aria-label="Status validasi" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <CheckCircle2 aria-hidden="true" className="h-4 w-4 text-primary" />
+          <CheckCircle2 aria-hidden="true" className="h-4 w-4 text-success" />
           Konfigurasi katalog tidak menunjukkan masalah.
         </section>
       )}
 
       <section aria-label="Aksi cepat">
-        <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">Aksi cepat</h2>
+        <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground/80">Aksi cepat</h2>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/products")}>
+          <Button variant="outline" size="sm" className={QUICK_ACTION_BTN} onClick={() => onNavigate("/admin/products")}>
             Kelola produk
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/games")}>
+          <Button variant="outline" size="sm" className={QUICK_ACTION_BTN} onClick={() => onNavigate("/admin/games")}>
             Kelola game
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/promo")}>
+          <Button variant="outline" size="sm" className={QUICK_ACTION_BTN} onClick={() => onNavigate("/admin/promo")}>
             Event promo
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/voucher")}>
+          <Button variant="outline" size="sm" className={QUICK_ACTION_BTN} onClick={() => onNavigate("/admin/voucher")}>
             Voucher
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/banner")}>
+          <Button variant="outline" size="sm" className={QUICK_ACTION_BTN} onClick={() => onNavigate("/admin/banner")}>
             Banner pengumuman
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/chat")}>
+          <Button variant="outline" size="sm" className={QUICK_ACTION_BTN} onClick={() => onNavigate("/admin/chat")}>
             Balas obrolan
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigate("/admin/settings")}>
+          <Button variant="outline" size="sm" className={QUICK_ACTION_BTN} onClick={() => onNavigate("/admin/settings")}>
             Pengaturan store
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigate("/")}>
+          <Button variant="outline" size="sm" className={QUICK_ACTION_BTN} onClick={() => onNavigate("/")}>
             Lihat storefront
           </Button>
         </div>
       </section>
 
       <section aria-label="Game terpopuler berdasarkan jumlah produk" className="section-line pt-6">
-        <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+        <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground/80">
           Game dengan produk terbanyak
         </h2>
-        <ul className="mt-3 divide-y divide-border/60">
+        <ul className="surface-card mt-3 divide-y divide-border/60 rounded-2xl border border-border px-5 shadow-card">
           {[...data.games]
             .sort((a, b) => {
               const count = (id: string) => data.products.filter((p) => p.gameId === id && p.enabled).length;
@@ -127,11 +156,11 @@ export function AdminDashboard({ role, onNavigate }: { role: Role; onNavigate: (
             .map((g) => {
               const count = data.products.filter((p) => p.gameId === g.id && p.enabled).length;
               return (
-                <li key={g.id} className="flex items-center gap-3 py-2.5">
+                <li key={g.id} className="flex items-center gap-3 py-3">
                   <GameMark name={g.name} image={g.image} size="sm" />
-                  <span className="text-sm">{g.name}</span>
+                  <span className="text-sm font-medium">{g.name}</span>
                   {!g.enabled ? <span className="text-xs text-muted-foreground">(nonaktif)</span> : null}
-                  <span className="ml-auto font-mono text-xs text-muted-foreground">{count} produk aktif</span>
+                  <span className="ml-auto font-mono text-xs tabular text-muted-foreground">{count} produk aktif</span>
                 </li>
               );
             })}
@@ -140,10 +169,10 @@ export function AdminDashboard({ role, onNavigate }: { role: Role; onNavigate: (
 
       {role === "DEVELOPER" ? (
         <section aria-label="Status sinkronisasi" className="section-line pt-6">
-          <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground/80">
             Status sinkronisasi
           </h2>
-          <div className="mt-3 space-y-2 text-sm text-muted-foreground">
+          <div className="surface-card mt-3 space-y-2 rounded-2xl border border-border p-5 text-sm text-muted-foreground shadow-card">
             <p className="flex items-center gap-2">
               <GitBranch aria-hidden="true" className="h-4 w-4" />
               Mode: <span className="font-mono text-foreground">{data.adapter}</span> · revisi{" "}
@@ -171,22 +200,32 @@ function Metric({
   icon: Icon,
   label,
   value,
-  tone = "ok",
+  tone = "amber",
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: number;
-  tone?: "ok" | "warn";
+  tone?: StatTone;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-4 shadow-card">
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon aria-hidden="true" className="h-3.5 w-3.5" />
-        {label}
-      </p>
-      <p className={`mt-2 font-mono text-2xl font-semibold tabular ${tone === "warn" && value > 0 ? "text-primary" : ""}`}>
+    <div className="surface-card rounded-2xl border border-border p-5 shadow-card">
+      <span
+        className={cn(
+          "flex h-11 w-11 items-center justify-center rounded-xl",
+          STAT_TONES[tone]
+        )}
+      >
+        <Icon aria-hidden="true" className="h-5 w-5" />
+      </span>
+      <p
+        className={cn(
+          "mt-4 text-2xl font-extrabold leading-none tabular",
+          tone === "orange" && value > 0 && "text-orange-400"
+        )}
+      >
         {value}
       </p>
+      <p className="mt-1.5 text-xs text-muted-foreground">{label}</p>
     </div>
   );
 }

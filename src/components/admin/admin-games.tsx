@@ -30,6 +30,7 @@ import { LoadingState, ErrorState, EmptyState } from "@/components/shared/state-
 import { SyncBar } from "./sync-bar";
 import { DetailSheet, StatusPill, rowClickGuard } from "./detail-sheet";
 import { IconEditorDialog } from "./icon-editor";
+import { ThumbnailEditorDialog } from "./thumbnail-editor";
 import type { Game, OrderField } from "@/lib/catalog/types";
 import { Plus, Pencil, ArrowUp, ArrowDown, Trash2, ImagePlus, Link2, X, Check, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -218,6 +219,10 @@ function GameEditor({
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState<string | undefined>(undefined);
+  // demo-v2: thumbnail art landscape 16:10 — kartu game & featured offers.
+  const [thumbnail, setThumbnail] = useState<string | undefined>(undefined);
+  const [thumbUrlDraft, setThumbUrlDraft] = useState("");
+  const [thumbEditorSrc, setThumbEditorSrc] = useState<string | null>(null);
   const [enabled, setEnabled] = useState(true);
   const [sortOrder, setSortOrder] = useState("1");
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
@@ -278,6 +283,8 @@ function GameEditor({
       setSlug("");
       setDescription("");
       setImage(undefined);
+      setThumbnail(undefined);
+      setThumbUrlDraft("");
       setUrlDraft("");
       setProbe(null);
       setEnabled(true);
@@ -289,6 +296,8 @@ function GameEditor({
       setSlug(current.slug);
       setDescription(current.description ?? "");
       setImage(current.image);
+      setThumbnail(current.thumbnail);
+      setThumbUrlDraft(current.thumbnail && /^https?:\/\//i.test(current.thumbnail) ? current.thumbnail : "");
       setUrlDraft(current.image && /^https?:\/\//i.test(current.image) ? current.image : "");
       setProbe(null);
       setEnabled(current.enabled);
@@ -321,6 +330,7 @@ function GameEditor({
       name: name.trim(),
       description: description.trim() || undefined,
       ...(image ? { image } : {}),
+      ...(thumbnail ? { thumbnail } : {}),
       categoryIds,
       orderFieldSchema: fields,
       enabled,
@@ -338,6 +348,14 @@ function GameEditor({
       return;
     }
     setEditorSrc(URL.createObjectURL(file));
+  };
+
+  const pickThumbUpload = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("File harus berupa gambar.");
+      return;
+    }
+    setThumbEditorSrc(URL.createObjectURL(file));
   };
 
   return (
@@ -445,6 +463,94 @@ function GameEditor({
                     : urlState === "ok"
                       ? "Gambar termuat — icon URL terpasang (tanpa pemangkasan)."
                       : "Unggahan dibuka di editor potong (geser, zoom, putar, balik). URL apa pun yang berisi gambar langsung dipakai."}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* demo-v2: thumbnail landscape — untuk kartu game & featured offers. */}
+          <div className="space-y-1.5">
+            <Label>Thumbnail game (kartu &amp; featured offers)</Label>
+            <div className="flex flex-wrap items-start gap-4">
+              <div
+                className="relative"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const file = e.dataTransfer.files?.[0];
+                  if (file) pickThumbUpload(file);
+                }}
+              >
+                <div className="flex h-[90px] w-[144px] items-center justify-center overflow-hidden rounded-xl border bg-card shadow-card">
+                  {thumbnail ? (
+                    <img src={thumbnail} alt="Thumbnail game" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      16 : 10
+                    </span>
+                  )}
+                </div>
+                {thumbnail ? (
+                  <span className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border bg-background px-1.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+                    {thumbnail.startsWith("http") ? "url" : "unggahan"}
+                  </span>
+                ) : null}
+              </div>
+              <div className="min-w-[220px] flex-1 space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent">
+                    <ImagePlus aria-hidden="true" className="h-3.5 w-3.5" />
+                    {thumbnail ? "Ganti thumbnail" : "Unggah thumbnail"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      aria-label="Unggah thumbnail game"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (file) pickThumbUpload(file);
+                      }}
+                    />
+                  </label>
+                  {thumbnail ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1 text-muted-foreground"
+                      onClick={() => {
+                        setThumbnail(undefined);
+                        setThumbUrlDraft("");
+                      }}
+                    >
+                      <X aria-hidden="true" className="h-3.5 w-3.5" />
+                      Hapus thumbnail
+                    </Button>
+                  ) : null}
+                </div>
+                <div className="relative">
+                  <Link2 aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={thumbUrlDraft}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setThumbUrlDraft(v);
+                      // URL valid langsung terpasang sebagai thumbnail.
+                      const t = v.trim();
+                      if (/^https?:\/\/\S+$/i.test(t)) setThumbnail(t);
+                    }}
+                    inputMode="url"
+                    spellCheck={false}
+                    placeholder="Tempel URL art landscape — langsung terpasang"
+                    aria-label="URL thumbnail game"
+                    className="h-9 pl-8 pr-8 text-xs"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Unggahan dibuka di editor potong landscape 16:10. Dipakai di
+                  kartu katalog, featured offers homepage, dan halaman detail —
+                  tanpa thumbnail, kartu memakai icon game.
                 </p>
               </div>
             </div>
@@ -575,6 +681,24 @@ function GameEditor({
           setUrlDraft("");
           setProbe(null);
           toast.success("Icon terpasang", {
+            description: "Simpan draft lalu sinkronkan untuk menerapkan.",
+          });
+        }}
+      />
+
+      <ThumbnailEditorDialog
+        open={thumbEditorSrc !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            if (thumbEditorSrc) URL.revokeObjectURL(thumbEditorSrc);
+            setThumbEditorSrc(null);
+          }
+        }}
+        src={thumbEditorSrc}
+        onApply={(dataUri) => {
+          setThumbnail(dataUri);
+          setThumbUrlDraft("");
+          toast.success("Thumbnail terpasang", {
             description: "Simpan draft lalu sinkronkan untuk menerapkan.",
           });
         }}

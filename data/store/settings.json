@@ -5,5 +5,13 @@
   "locale": "id-ID",
   "maintenanceMode": false,
   "maintenanceMessage": "Store sedang tutup\nBuka kembali pada tanggal  26/10/2026",
-  "supportNote": "Pesanan diproses melalui WhatsApp pada jam operasional. Setelah pesan terkirim, tim store akan mengonfirmasi ketersediaan dan pembayaran."
+  "supportNote": "Pesanan diproses melalui WhatsApp pada jam operasional. Setelah pesan terkirim, tim store akan mengonfirmasi ketersediaan dan pembayaran.",
+  "heroMascot": {
+    "image": "/mascot-default.webp",
+    "offX": 0,
+    "offY": 0,
+    "zoom": 1,
+    "heroX": 50,
+    "enabled": true
+  }
 }

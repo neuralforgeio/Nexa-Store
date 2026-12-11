@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
-import { RouteLink } from "@/components/shared/route-link";
 import { Reveal } from "@/components/shared/reveal";
 import { OrderBarcode } from "@/components/store/barcode/order-barcode";
 import { Button } from "@/components/ui/button";
@@ -47,13 +46,11 @@ import {
 } from "lucide-react";
 
 /**
- * Lacak pesanan (v1.10.0) — meja resi.
+ * Lacak pesanan (v1.10.0 → demo-v2) — meja resi ala mockup v2.
  *
- * Satu halaman, satu dokumen: bar perintah terminal di atas, lalu resi
- * pesanan yang "tercetak" lengkap — barcode deterministik dari ID, jahitan
- * perforasi, lampu status, rincian bergaya struk, dan manifest riwayat.
- * Dirancang menyambung dengan bahasa desain blueprint v1.9.0 (hairline,
- * mono micro-label, Fig. specimen, dotted leader) — bukan kartu-kartu.
+ * Satu halaman, satu dokumen: bar pencarian membulat di atas (ID Order atau
+ * nomor WA), lalu resi pesanan lengkap — kartu status dengan timeline centang
+ * hijau, kartu samping ID Pesanan + barcode, dan rincian bergaya struk.
  */
 
 type OrderStatus = "pending" | "processing" | "success" | "cancel";
@@ -76,34 +73,38 @@ type TrackedOrder = {
 
 const STATUS_META: Record<
   OrderStatus,
-  { label: string; tag: string; lamp: string; text: string; live: boolean }
+  { label: string; step: string; tag: string; lamp: string; text: string; live: boolean }
 > = {
   pending: {
     label: "Menunggu",
-    tag: "border-amber-500/40 text-amber-700 dark:text-amber-400",
-    lamp: "bg-amber-500 dark:bg-amber-400",
-    text: "text-amber-600 dark:text-amber-400",
+    step: "Pesanan Diterima",
+    tag: "border-primary/40 bg-primary/10 text-primary",
+    lamp: "bg-primary",
+    text: "text-primary",
     live: true,
   },
   processing: {
     label: "Diproses",
-    tag: "border-sky-500/40 text-sky-700 dark:text-sky-400",
-    lamp: "bg-sky-500 dark:bg-sky-400",
-    text: "text-sky-600 dark:text-sky-400",
+    step: "Sedang Diproses",
+    tag: "border-info/40 bg-info/10 text-info",
+    lamp: "bg-info",
+    text: "text-info",
     live: true,
   },
   success: {
     label: "Selesai",
-    tag: "border-emerald-500/40 text-emerald-700 dark:text-emerald-400",
-    lamp: "bg-emerald-500 dark:bg-emerald-400",
-    text: "text-emerald-600 dark:text-emerald-400",
+    step: "Selesai",
+    tag: "border-success/40 bg-success/10 text-success",
+    lamp: "bg-success",
+    text: "text-success",
     live: false,
   },
   cancel: {
     label: "Dibatalkan",
-    tag: "border-red-500/40 text-red-700 dark:text-red-400",
-    lamp: "bg-red-500 dark:bg-red-400",
-    text: "text-red-600 dark:text-red-400",
+    step: "Dibatalkan",
+    tag: "border-destructive/40 bg-destructive/10 text-destructive",
+    lamp: "bg-destructive",
+    text: "text-destructive",
     live: false,
   },
 };
@@ -132,14 +133,6 @@ function formatWib(iso: string): string {
   return new Intl.DateTimeFormat("id-ID", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "Asia/Jakarta",
-  }).format(new Date(iso));
-}
-
-function formatClockWib(iso: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    hour: "2-digit",
-    minute: "2-digit",
     timeZone: "Asia/Jakarta",
   }).format(new Date(iso));
 }
@@ -220,6 +213,17 @@ function MicroLabel({ children, className }: { children: React.ReactNode; classN
 
 /* ── resi pesanan (hasil pelacakan) ────────────────────────────────── */
 
+/** Langkah timeline berurutan — pesanan diterima → diproses → selesai. */
+const STEP_PROGRESSION: ReadonlyArray<OrderStatus> = ["pending", "processing", "success"];
+
+type TimelineStep = {
+  status: OrderStatus;
+  done: boolean;
+  at: string | null;
+  reason: string | null;
+  latest: boolean;
+};
+
 function WaybillTicket({
   order,
   now,
@@ -230,7 +234,6 @@ function WaybillTicket({
   reducedMotion: boolean;
 }) {
   const meta = STATUS_META[order.status];
-  const timeline = useMemo(() => [...order.history].reverse(), [order.history]);
   const updatedAt = order.statusUpdatedAt ?? order.createdAt;
   const [zoomOpen, setZoomOpen] = useState(false);
   const [notifBusy, setNotifBusy] = useState(false);
@@ -240,6 +243,38 @@ function WaybillTicket({
       typeof Notification !== "undefined" &&
       Notification.permission === "granted"
   );
+  const detailsRef = useRef<HTMLDivElement | null>(null);
+
+  /** Timeline ala mockup: langkah selesai = lingkaran hijau + centang,
+   *  langkah mendatang = lingkaran redup. Stempel waktu dari data asli. */
+  const steps = useMemo<TimelineStep[]>(() => {
+    const entryFor = (s: OrderStatus) => order.history.find((h) => h.status === s) ?? null;
+    const cancelled =
+      order.status === "cancel" || order.history.some((h) => h.status === "cancel");
+    const list: TimelineStep[] = [];
+    for (const s of STEP_PROGRESSION) {
+      if (cancelled && s === "success") continue;
+      const e = entryFor(s);
+      list.push({
+        status: s,
+        done: e !== null || s === "pending",
+        at: e?.at ?? (s === "pending" ? order.createdAt : null),
+        reason: e?.reason ?? null,
+        latest: order.status === s,
+      });
+    }
+    if (cancelled) {
+      const c = entryFor("cancel");
+      list.push({
+        status: "cancel",
+        done: true,
+        at: c?.at ?? updatedAt,
+        reason: c?.reason ?? order.statusReason,
+        latest: order.status === "cancel",
+      });
+    }
+    return list;
+  }, [order, updatedAt]);
 
   /** v1.21.0: aktifkan notifikasi device ini + tautkan pesanan lama ke
    *  percakapan push (first-claim-wins di server). */
@@ -305,93 +340,270 @@ function WaybillTicket({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
       aria-label={`Resi pesanan ${order.id}`}
-      className="relative overflow-hidden rounded-xl border bg-card shadow-card"
+      className="grid gap-4 lg:grid-cols-[1.02fr_0.98fr]"
     >
-      {/* kepala dokumen */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-5 py-3 sm:px-6">
-        <MicroLabel>Resi Pesanan</MicroLabel>
-        <span
-          className={`inline-flex items-center gap-2 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${meta.tag}`}
-        >
-          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${meta.lamp}`} />
-          {meta.label}
-        </span>
-      </div>
+      {/* ── Kartu status — timeline centang hijau ala mockup. */}
+      <section
+        aria-labelledby="order-status-heading"
+        className="surface-card relative overflow-hidden rounded-2xl border border-border p-5 shadow-card sm:p-6"
+      >
+        <span aria-hidden="true" className="sparkle sparkle-anim-slow absolute right-5 top-5" />
 
-      {/* barcode + ID — Code 128 asli yang bisa dipindai (payload: tautan
-          resi ini). Ketuk untuk memperbesar & memindai dari layar. */}
-      <div className="flex flex-col gap-5 px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
-        <div className="min-w-0 flex-1 sm:max-w-md">
-          <button
-            type="button"
-            onClick={() => setZoomOpen(true)}
-            aria-label="Perbesar barcode dan pindai resi"
-            className="group relative block w-full max-w-md cursor-zoom-in rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 id="order-status-heading" className="text-base font-bold tracking-tight">
+            Status Pesanan
+          </h2>
+          <span
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${meta.tag}`}
           >
-            <OrderBarcode orderId={order.id} className="transition-shadow duration-200 group-hover:shadow-[inset_0_0_0_1px_rgba(9,9,11,0.16),0_8px_24px_-12px_rgba(9,9,11,0.35)]" />
-            <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-zinc-950/0 opacity-0 transition-all duration-200 group-hover:bg-zinc-950/5 group-hover:opacity-100">
-              <span className="flex items-center gap-1.5 rounded-full bg-zinc-950/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-50">
-                <Expand aria-hidden="true" className="h-3 w-3" />
-                Perbesar
-              </span>
-            </span>
-          </button>
-          <p className="mt-3 break-all font-mono text-lg font-semibold tracking-[0.14em]">
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${meta.lamp} ${
+                meta.live ? "motion-safe:animate-pulse" : ""
+              }`}
+            />
+            {meta.label}
+          </span>
+        </div>
+
+        <p className={`mt-4 text-2xl font-extrabold tracking-tight ${meta.text}`}>
+          {meta.label}
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {STATUS_SUBLINE[order.status]}
+        </p>
+        <p className="mt-2 font-mono text-[11px] tabular text-muted-foreground">
+          {timeAgo(updatedAt, now)} · {formatWib(updatedAt)} WIB
+        </p>
+
+        {order.statusReason ? (
+          <div className="mt-4 rounded-xl border border-primary/25 bg-primary/[0.06] p-3.5">
+            <MicroLabel className="text-primary">Keterangan admin</MicroLabel>
+            <p className="mt-1.5 text-sm leading-relaxed">{order.statusReason}</p>
+          </div>
+        ) : null}
+
+        <div className="mt-6 border-t border-border/70 pt-5">
+          <MicroLabel>Riwayat</MicroLabel>
+          <ol className="mt-4">
+            {steps.map((s, i) => {
+              const m = STATUS_META[s.status];
+              const last = i === steps.length - 1;
+              return (
+                <li key={s.status} className="relative flex gap-3.5 pb-6 last:pb-0">
+                  {last ? null : (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute bottom-0 left-[13.5px] top-8 w-px ${
+                        s.done && s.status !== "cancel" ? "bg-success/40" : "bg-border"
+                      }`}
+                    />
+                  )}
+                  {s.done ? (
+                    <span
+                      className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                        s.status === "cancel"
+                          ? "bg-destructive text-white"
+                          : "bg-success text-white shadow-[0_0_16px_-4px_rgba(34,197,94,0.55)]"
+                      }`}
+                    >
+                      {s.status === "cancel" ? (
+                        <XCircle aria-hidden="true" className="h-4 w-4" />
+                      ) : (
+                        <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                      )}
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="relative z-10 h-7 w-7 shrink-0 rounded-full border border-border bg-muted"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className={`text-sm font-bold ${s.done ? "" : "text-muted-foreground"}`}>
+                        {m.step}
+                      </span>
+                      {s.latest ? (
+                        <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-px text-[9.5px] font-bold uppercase tracking-[0.14em] text-primary">
+                          Terkini
+                        </span>
+                      ) : null}
+                    </p>
+                    {s.at ? (
+                      <p className="mt-0.5 font-mono text-[11px] tabular text-muted-foreground">
+                        {formatWib(s.at)} WIB
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 text-[11px] text-muted-foreground/70">Menunggu…</p>
+                    )}
+                    {s.reason ? (
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.reason}</p>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <p className="mt-5 flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground/70">
+          <span aria-hidden="true" className="motion-safe:animate-pulse">
+            ↻
+          </span>
+          Diperbarui otomatis tiap 30 detik
+        </p>
+      </section>
+
+      <div className="flex flex-col gap-4">
+        {/* ── Kartu samping — ID pesanan ala mockup. */}
+        <section
+          aria-label="ID Pesanan"
+          className="surface-card rounded-2xl border border-border p-5 shadow-card sm:p-6"
+        >
+          <MicroLabel>ID Pesanan</MicroLabel>
+          <p className="mt-2 break-all font-mono text-lg font-bold tracking-[0.08em]">
             {order.id}
           </p>
           <p className="mt-1.5 text-xs text-muted-foreground">
             Dibuat {formatWib(order.createdAt)} WIB ·{" "}
             {order.source === "cart" ? "Dari keranjang" : "Pesan instan"}
           </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button
-            size="sm"
-            className="gap-2"
-            onClick={() => void downloadBarcode()}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 rounded-full px-4 font-semibold"
+              onClick={() =>
+                detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+            >
+              Lihat Detail
+              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2 rounded-full px-4 font-semibold"
+              onClick={() => void copyText(order.id, "ID Order tersalin.")}
+            >
+              <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+              Salin ID
+            </Button>
+          </div>
+        </section>
+
+        {/* ── Barcode — Code 128 asli yang bisa dipindai (payload: tautan
+            resi ini). Ketuk untuk memperbesar & memindai dari layar. */}
+        <section
+          aria-label="Barcode Resi"
+          className="surface-card rounded-2xl border border-border p-5 shadow-card sm:p-6"
+        >
+          <MicroLabel>Barcode Resi</MicroLabel>
+          <button
+            type="button"
+            onClick={() => setZoomOpen(true)}
+            aria-label="Perbesar barcode dan pindai resi"
+            className="group relative mt-3 block w-full cursor-zoom-in rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <Download aria-hidden="true" className="h-3.5 w-3.5" />
-            Unduh
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={() => void copyText(order.id, "ID Order tersalin.")}
-          >
-            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-            Salin ID
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={() =>
-              void copyText(
-                `${window.location.origin}/track?id=${encodeURIComponent(order.id)}`,
-                "Tautan resi tersalin — bisa dikirim ke mana saja."
-              )
-            }
-          >
-            <Link2 aria-hidden="true" className="h-3.5 w-3.5" />
-            Tautan
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={() => void enableNotifications()}
-            disabled={notifBusy || notifOn}
-            aria-label={
-              notifOn
-                ? "Notifikasi status pesanan aktif"
-                : "Aktifkan notifikasi status pesanan"
-            }
-          >
-            <BellRing aria-hidden="true" className="h-3.5 w-3.5" />
-            {notifOn ? "Notifikasi aktif" : notifBusy ? "Mengaktifkan…" : "Notifikasikan"}
-          </Button>
-        </div>
+            <OrderBarcode
+              orderId={order.id}
+              className="rounded-lg transition-shadow duration-200 group-hover:shadow-[inset_0_0_0_1px_rgba(245,179,1,0.28),0_8px_24px_-12px_rgba(0,0,0,0.5)]"
+            />
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-background/0 opacity-0 transition-all duration-200 group-hover:bg-background/40 group-hover:opacity-100">
+              <span className="flex items-center gap-1.5 rounded-full bg-background/85 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground backdrop-blur">
+                <Expand aria-hidden="true" className="h-3 w-3" />
+                Perbesar
+              </span>
+            </span>
+          </button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              className="gap-2 rounded-lg font-bold text-primary-foreground"
+              onClick={() => void downloadBarcode()}
+            >
+              <Download aria-hidden="true" className="h-3.5 w-3.5" />
+              Unduh
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2 rounded-lg font-semibold"
+              onClick={() =>
+                void copyText(
+                  `${window.location.origin}/track?id=${encodeURIComponent(order.id)}`,
+                  "Tautan resi tersalin — bisa dikirim ke mana saja."
+                )
+              }
+            >
+              <Link2 aria-hidden="true" className="h-3.5 w-3.5" />
+              Tautan
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2 rounded-lg font-semibold"
+              onClick={() => void enableNotifications()}
+              disabled={notifBusy || notifOn}
+              aria-label={
+                notifOn
+                  ? "Notifikasi status pesanan aktif"
+                  : "Aktifkan notifikasi status pesanan"
+              }
+            >
+              <BellRing aria-hidden="true" className="h-3.5 w-3.5" />
+              {notifOn ? "Notifikasi aktif" : notifBusy ? "Mengaktifkan…" : "Notifikasikan"}
+            </Button>
+          </div>
+        </section>
+      </div>
+
+      {/* ── Rincian — item, voucher, total (tujuan tombol "Lihat Detail"). */}
+      <div
+        ref={detailsRef}
+        aria-labelledby="order-details-heading"
+        className="surface-card scroll-mt-24 rounded-2xl border border-border p-5 shadow-card sm:p-6 lg:col-span-2"
+      >
+        <h2 id="order-details-heading" className="text-base font-bold tracking-tight">
+          Rincian Pesanan
+        </h2>
+        <ul className="mt-4 space-y-3">
+          {order.items.map((it, i) => (
+            <li key={i} className="flex items-baseline gap-2 text-sm">
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{it.productName}</span>
+                <span className="block text-xs text-muted-foreground">{it.gameName}</span>
+              </span>
+              <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
+              <span className="shrink-0 font-mono text-xs tabular">{formatIdr(it.price)}</span>
+            </li>
+          ))}
+        </ul>
+        {/* v1.26.0: rincian voucher — subtotal dicoret, kode + potongan. */}
+        {order.voucher && order.subtotal ? (
+          <p className="mt-1.5 flex items-baseline gap-2 text-sm text-muted-foreground">
+            Subtotal
+            <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
+            <span className="font-mono text-xs tabular line-through">{formatIdr(order.subtotal)}</span>
+          </p>
+        ) : null}
+        {order.voucher ? (
+          <p className="mt-1.5 flex items-baseline gap-2 text-sm text-primary">
+            <span className="truncate font-semibold">Voucher {order.voucher.code}</span>
+            <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
+            <span className="shrink-0 font-mono text-xs font-semibold tabular">
+              -{formatIdr(order.voucher.discount)}
+            </span>
+          </p>
+        ) : null}
+        <p className="mt-4 flex items-baseline gap-2 border-t border-border pt-3.5 text-sm font-bold">
+          Total
+          <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
+          <span className="font-mono text-base font-bold tabular text-primary">
+            {formatIdr(order.total)}
+          </span>
+        </p>
       </div>
 
       {/* dialog perbesar barcode — ukuran besar untuk dipindai perangkat lain */}
@@ -401,7 +613,7 @@ function WaybillTicket({
           className="gap-0 p-0 sm:max-w-2xl"
         >
           <DialogHeader className="px-5 pt-5 text-left sm:px-6">
-            <DialogTitle className="flex items-center gap-2 font-display">
+            <DialogTitle className="flex items-center gap-2">
               Barcode Pesanan
             </DialogTitle>
             <DialogDescription id="barcode-zoom-description">
@@ -416,13 +628,17 @@ function WaybillTicket({
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-2 sm:flex-1"
+                className="gap-2 rounded-xl font-semibold sm:flex-1"
                 onClick={() => void copyText(order.id, "ID Order tersalin.")}
               >
                 <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                 Salin kode
               </Button>
-              <Button size="sm" className="gap-2 sm:flex-1" onClick={() => void downloadBarcode()}>
+              <Button
+                size="sm"
+                className="gap-2 rounded-xl font-bold text-primary-foreground sm:flex-1"
+                onClick={() => void downloadBarcode()}
+              >
                 <Download aria-hidden="true" className="h-3.5 w-3.5" />
                 Unduh barcode
               </Button>
@@ -430,127 +646,6 @@ function WaybillTicket({
           </div>
         </DialogContent>
       </Dialog>
-
-      <Seam />
-
-      {/* badan dokumen */}
-      <div className="grid md:grid-cols-[0.94fr_1.06fr]">
-        {/* status — alasan orang datang ke halaman ini */}
-        <div className="px-5 py-5 sm:px-6 md:border-r md:border-dashed md:border-border">
-          <MicroLabel>Status terkini</MicroLabel>
-          <div className="mt-3.5 flex items-center gap-3.5">
-            <span className="relative flex h-3 w-3 shrink-0">
-              {meta.live ? (
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-0 rounded-full opacity-60 motion-safe:animate-ping ${meta.lamp}`}
-                />
-              ) : null}
-              <span aria-hidden="true" className={`relative h-3 w-3 rounded-full ${meta.lamp}`} />
-            </span>
-            <p className={`font-display text-2xl font-bold tracking-tight ${meta.text}`}>
-              {meta.label}
-            </p>
-          </div>
-          <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-            {STATUS_SUBLINE[order.status]}
-          </p>
-          <p className="mt-2 font-mono text-[11px] tabular text-muted-foreground">
-            {timeAgo(updatedAt, now)} · {formatWib(updatedAt)} WIB
-          </p>
-
-          {order.statusReason ? (
-            <div className="mt-4 rounded-lg border border-primary/25 bg-primary/[0.06] p-3.5">
-              <MicroLabel className="text-primary">Keterangan admin</MicroLabel>
-              <p className="mt-1.5 text-sm leading-relaxed">{order.statusReason}</p>
-            </div>
-          ) : null}
-
-          <p className="mt-5 flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground/70">
-            <span aria-hidden="true" className="motion-safe:animate-pulse">
-              ↻
-            </span>
-            Diperbarui otomatis tiap 30 detik
-          </p>
-        </div>
-
-        {/* rincian + riwayat */}
-        <div className="px-5 py-5 sm:px-6">
-          <MicroLabel>Rincian</MicroLabel>
-          <ul className="mt-3.5 space-y-3">
-            {order.items.map((it, i) => (
-              <li key={i} className="flex items-baseline gap-2 text-sm">
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">{it.productName}</span>
-                  <span className="block text-xs text-muted-foreground">{it.gameName}</span>
-                </span>
-                <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
-                <span className="shrink-0 font-mono text-xs tabular">{formatIdr(it.price)}</span>
-              </li>
-            ))}
-          </ul>
-          {/* v1.26.0: rincian voucher — subtotal dicoret, kode + potongan. */}
-          {order.voucher && order.subtotal ? (
-            <p className="mt-1.5 flex items-baseline gap-2 text-sm text-muted-foreground">
-              Subtotal
-              <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
-              <span className="font-mono text-xs tabular line-through">{formatIdr(order.subtotal)}</span>
-            </p>
-          ) : null}
-          {order.voucher ? (
-            <p className="mt-1.5 flex items-baseline gap-2 text-sm text-primary">
-              <span className="truncate">Voucher {order.voucher.code}</span>
-              <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
-              <span className="shrink-0 font-mono text-xs tabular font-semibold">
-                -{formatIdr(order.voucher.discount)}
-              </span>
-            </p>
-          ) : null}
-          <p className="mt-3.5 flex items-baseline gap-2 border-t pt-3 text-sm font-semibold">
-            Total
-            <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
-            <span className="font-mono tabular">{formatIdr(order.total)}</span>
-          </p>
-
-          <div className="mt-6 md:mt-7">
-            <MicroLabel>Riwayat</MicroLabel>
-            <ol className="relative mt-3.5 space-y-4 border-l border-dashed border-border pl-[18px]">
-              {timeline.map((h, i) => {
-                const m = STATUS_META[h.status];
-                const isLatest = i === 0;
-                return (
-                  <li key={`${h.at}-${i}`} className="relative">
-                    <span
-                      aria-hidden="true"
-                      className={`absolute top-[5px] h-2.5 w-2.5 rounded-full ${
-                        isLatest ? `${m.lamp}` : "border-2 border-border bg-background"
-                      } -left-[23px]`}
-                    />
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span
-                        className={`font-display text-sm font-semibold ${isLatest ? "" : "text-muted-foreground"}`}
-                      >
-                        {m.label}
-                      </span>
-                      {isLatest && timeline.length > 1 ? (
-                        <span className="rounded border border-primary/40 bg-primary/10 px-1.5 py-px font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-primary">
-                          Terkini
-                        </span>
-                      ) : null}
-                    </p>
-                    <p className="mt-0.5 font-mono text-[11px] tabular text-muted-foreground">
-                      {formatClockWib(h.at)} WIB · {formatDayWib(h.at)}
-                    </p>
-                    {h.reason ? (
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{h.reason}</p>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </div>
-      </div>
     </motion.article>
   );
 }
@@ -570,18 +665,18 @@ function SpecimenCaption({ figure, caption }: { figure: string; caption: string 
 
 function SpecimenTicket() {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-muted/25 p-4">
+    <div className="rounded-2xl border border-dashed border-border bg-card/40 p-4 sm:p-5">
       <SpecimenCaption figure="01" caption="Resi pesanan" />
       <div
         aria-hidden="true"
-        className="relative mt-3.5 overflow-hidden rounded-lg border bg-card/60"
+        className="relative mt-3.5 overflow-hidden rounded-xl border border-border bg-card"
       >
-        <div className="flex items-center justify-between border-b px-3.5 py-2">
+        <div className="flex items-center justify-between border-b border-border/70 px-3.5 py-2">
           <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Resi
           </span>
-          <span className="flex items-center gap-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
+          <span className="flex items-center gap-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-primary">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             Menunggu
           </span>
         </div>
@@ -606,15 +701,15 @@ function SpecimenTicket() {
           <p className="flex items-baseline gap-2 text-xs">
             <span className="font-medium">86 Diamonds</span>
             <span className="mb-0.5 flex-1 border-b border-dotted border-border" />
-            <span className="font-mono text-[11px] tabular">Rp 19.000</span>
+            <span className="font-mono text-[11px] tabular">{formatIdr(19000)}</span>
           </p>
           <p className="mt-2.5 flex items-baseline gap-2 text-xs font-semibold">
             Total
             <span className="mb-0.5 flex-1 border-b border-dotted border-border" />
-            <span className="font-mono text-[11px] tabular">Rp 19.000</span>
+            <span className="font-mono text-[11px] tabular">{formatIdr(19000)}</span>
           </p>
         </div>
-        <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 font-display text-4xl font-bold uppercase tracking-[0.32em] text-foreground/[0.05]">
+        <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 text-4xl font-extrabold uppercase tracking-[0.32em] text-foreground/[0.05]">
           Contoh
         </span>
       </div>
@@ -628,7 +723,7 @@ function SpecimenTicket() {
 
 function SpecimenChat() {
   return (
-    <div className="flex flex-col rounded-xl border border-dashed border-border bg-muted/25 p-4">
+    <div className="flex flex-col rounded-2xl border border-dashed border-border bg-card/40 p-4 sm:p-5">
       <SpecimenCaption figure="02" caption="ID di chat WhatsApp" />
       <div aria-hidden="true" className="mt-3.5 flex justify-end">
         <div className="max-w-full rounded-2xl rounded-tr-md border border-wa/25 bg-wa/10 px-3.5 py-2.5">
@@ -857,48 +952,36 @@ export function TrackView() {
   const inputValid = ID_PATTERN.test(query);
 
   return (
-    <main id="main" className="relative mx-auto w-full max-w-4xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
-      {/* tekstur blueprint halus — hanya di zona kepala */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-grid opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent)]"
-      />
-
-      <motion.div
+    <main id="main" className="relative mx-auto w-full max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      {/* Heading — pill badge kuning + judul + subjudul ala mockup. */}
+      <motion.header
         className="relative"
         initial={reducedMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: "easeOut" }}
       >
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground"
-        >
-          <RouteLink href="/" className="transition-colors hover:text-foreground">
-            Beranda
-          </RouteLink>
-          <span aria-hidden="true">
-            /
-          </span>
-          <span className="text-foreground/80">Lacak Pesanan</span>
-        </nav>
-
-        <h1 className="mt-6 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Mana pesananku<span className="text-primary">?</span>
+        <span
+          aria-hidden="true"
+          className="sparkle sparkle-anim absolute -top-2 right-1 hidden sm:block"
+        />
+        <span className="pill-amber inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wide">
+          <span aria-hidden="true" className="sparkle sparkle-sm" />
+          Lacak
+        </span>
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          Lacak Pesanan
         </h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-          Tempel ID Order dari chat WhatsApp pesananmu — atau masukkan nomor
-          WhatsApp yang kamu isi saat checkout untuk melihat seluruh riwayat
-          pesananmu. Tanpa login, tanpa ribet.
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          Cek status pesanan Anda dengan mudah.
         </p>
-      </motion.div>
+      </motion.header>
 
       {/* sakelar mode lacak (v1.24.0) — ID Order atau Nomor WA */}
       <Reveal delay={0.05} className="relative">
         <div
           role="tablist"
           aria-label="Cara melacak pesanan"
-          className="mt-8 inline-flex items-center gap-1 rounded-xl border bg-card p-1"
+          className="mt-8 inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-card"
         >
           {(
             [
@@ -914,9 +997,9 @@ export function TrackView() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMode(key)}
-                className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
                   active
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-primary text-primary-foreground shadow-[0_0_18px_-6px_rgba(245,179,1,0.6)]"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
@@ -928,93 +1011,91 @@ export function TrackView() {
         </div>
       </Reveal>
 
-      {/* bar perintah terminal — ID Order */}
+      {/* bar pencarian — ID Order */}
       <Reveal delay={0.08} className="relative">
         {mode === "id" ? (
           <>
-        <form
-          role="search"
-          aria-label="Lacak pesanan dengan ID Order"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void search();
-          }}
-          className="relative mt-8 overflow-hidden rounded-xl border bg-card shadow-card transition-colors focus-within:border-primary/50"
-        >
-          <div className="flex items-stretch">
-            <span
-              aria-hidden="true"
-              className="flex select-none items-center pl-4 font-mono text-base font-semibold text-primary"
-            >
-              ›
-            </span>
-            <input
-              ref={inputRef}
-              value={query}
-              onChange={(e) => {
-                setQuery(normalizeOrderId(e.target.value));
-                if (error) {
-                  setError(null);
-                  setErrorKind(null);
-                }
+            <form
+              role="search"
+              aria-label="Lacak pesanan dengan ID Order"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void search();
               }}
-              placeholder="NEXA-260914-A7KP"
-              aria-label="ID Order"
-              autoComplete="off"
-              spellCheck={false}
-              className="h-14 min-w-0 flex-1 bg-transparent px-3 font-mono text-sm font-medium tracking-[0.06em] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70"
-            />
-            {inputValid && !loading ? (
-              <Check
-                aria-hidden="true"
-                className="my-auto mr-1 h-4 w-4 shrink-0 text-emerald-500"
-              />
-            ) : null}
-            <Button
-              type="submit"
-              disabled={loading || !query.trim()}
-              className="h-auto gap-2 self-stretch rounded-none px-4 font-semibold sm:px-5"
+              className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
             >
-              {loading ? (
-                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-              ) : (
-                <Radar aria-hidden="true" className="h-4 w-4" />
-              )}
-              {loading ? "Memindai" : "Lacak"}
-              {!loading ? (
-                <kbd
+              <div className="relative w-full flex-1">
+                <Radar
                   aria-hidden="true"
-                  className="hidden rounded border border-primary-foreground/30 bg-primary-foreground/10 px-1 font-mono text-[10px] sm:inline"
-                >
-                  ↵
-                </kbd>
-              ) : null}
-            </Button>
-          </div>
-          {loading ? (
-            <span
-              aria-hidden="true"
-              className="scanline absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-primary/60 to-transparent"
-            />
-          ) : null}
-        </form>
+                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                />
+                <input
+                  ref={inputRef}
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(normalizeOrderId(e.target.value));
+                    if (error) {
+                      setError(null);
+                      setErrorKind(null);
+                    }
+                  }}
+                  placeholder="Masukkan ID Pesanan…"
+                  aria-label="ID Order"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-10 font-mono text-sm font-medium tracking-[0.06em] shadow-card outline-none transition-[border-color,box-shadow] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70 focus-visible:border-primary/50 focus-visible:shadow-card-hover"
+                />
+                {inputValid && !loading ? (
+                  <Check
+                    aria-hidden="true"
+                    className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-success"
+                  />
+                ) : null}
+                {loading ? (
+                  <span
+                    aria-hidden="true"
+                    className="scanline absolute inset-y-0 left-0 w-1/4 rounded-full bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+                  />
+                ) : null}
+              </div>
+              <Button
+                type="submit"
+                disabled={loading || !query.trim()}
+                className="h-12 gap-2 rounded-full px-6 font-bold text-primary-foreground shadow-[0_8px_28px_-8px_rgba(245,179,1,0.55)] hover:shadow-[0_10px_36px_-8px_rgba(245,179,1,0.7)]"
+              >
+                {loading ? (
+                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Radar aria-hidden="true" className="h-4 w-4" />
+                )}
+                {loading ? "Memeriksa…" : "Cek Pesanan"}
+                {!loading ? (
+                  <kbd
+                    aria-hidden="true"
+                    className="hidden rounded border border-primary-foreground/30 bg-primary-foreground/10 px-1 font-mono text-[10px] sm:inline"
+                  >
+                    ↵
+                  </kbd>
+                ) : null}
+              </Button>
+            </form>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-            Format <span className="text-foreground/70">NEXA-TANGGAL-KODE</span>
-          </p>
-          <span aria-hidden="true" className="hidden h-3 w-px bg-border sm:block" />
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-            Contoh <span className="text-foreground/70">NEXA-260914-A7KP</span>
-          </p>
-          <p className="ml-auto hidden text-[11px] text-muted-foreground lg:block">
-            Strip dan huruf besar diisi otomatis saat kamu menempel ID.
-          </p>
-        </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                Format <span className="font-mono text-foreground/70">NEXA-TANGGAL-KODE</span>
+              </p>
+              <span aria-hidden="true" className="hidden h-3 w-px bg-border sm:block" />
+              <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                Contoh <span className="font-mono text-foreground/70">NEXA-260914-A7KP</span>
+              </p>
+              <p className="ml-auto hidden text-[11px] text-muted-foreground lg:block">
+                Strip dan huruf besar diisi otomatis saat kamu menempel ID.
+              </p>
+            </div>
           </>
         ) : (
           <>
-            {/* bar perintah terminal — Nomor WA (v1.24.0) */}
+            {/* bar pencarian — Nomor WA (v1.24.0) */}
             <form
               role="search"
               aria-label="Riwayat pesanan dengan nomor WhatsApp"
@@ -1022,15 +1103,13 @@ export function TrackView() {
                 e.preventDefault();
                 void searchWa();
               }}
-              className="relative mt-8 overflow-hidden rounded-xl border bg-card shadow-card transition-colors focus-within:border-primary/50"
+              className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
             >
-              <div className="flex items-stretch">
-                <span
+              <div className="relative w-full flex-1">
+                <History
                   aria-hidden="true"
-                  className="flex select-none items-center pl-4 font-mono text-base font-semibold text-primary"
-                >
-                  ›
-                </span>
+                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                />
                 <input
                   value={waQuery}
                   onChange={(e) => {
@@ -1040,41 +1119,41 @@ export function TrackView() {
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel"
-                  placeholder="08xx-xxxx-xxxx"
+                  placeholder="Masukkan nomor WhatsApp…"
                   aria-label="Nomor WhatsApp"
-                  className="h-14 min-w-0 flex-1 bg-transparent px-3 font-mono text-sm font-medium tracking-[0.06em] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70"
+                  className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-4 font-mono text-sm font-medium tracking-[0.06em] shadow-card outline-none transition-[border-color,box-shadow] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70 focus-visible:border-primary/50 focus-visible:shadow-card-hover"
                 />
-                <Button
-                  type="submit"
-                  disabled={waLoading || !waQuery.trim()}
-                  className="h-auto gap-2 self-stretch rounded-none px-4 font-semibold sm:px-5"
-                >
-                  {waLoading ? (
-                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <History aria-hidden="true" className="h-4 w-4" />
-                  )}
-                  {waLoading ? "Memuat" : "Riwayat"}
-                  {!waLoading ? (
-                    <kbd
-                      aria-hidden="true"
-                      className="hidden rounded border border-primary-foreground/30 bg-primary-foreground/10 px-1 font-mono text-[10px] sm:inline"
-                    >
-                      ↵
-                    </kbd>
-                  ) : null}
-                </Button>
+                {waLoading ? (
+                  <span
+                    aria-hidden="true"
+                    className="scanline absolute inset-y-0 left-0 w-1/4 rounded-full bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+                  />
+                ) : null}
               </div>
-              {waLoading ? (
-                <span
-                  aria-hidden="true"
-                  className="scanline absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-primary/60 to-transparent"
-                />
-              ) : null}
+              <Button
+                type="submit"
+                disabled={waLoading || !waQuery.trim()}
+                className="h-12 gap-2 rounded-full px-6 font-bold text-primary-foreground shadow-[0_8px_28px_-8px_rgba(245,179,1,0.55)] hover:shadow-[0_10px_36px_-8px_rgba(245,179,1,0.7)]"
+              >
+                {waLoading ? (
+                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                ) : (
+                  <History aria-hidden="true" className="h-4 w-4" />
+                )}
+                {waLoading ? "Memuat" : "Riwayat"}
+                {!waLoading ? (
+                  <kbd
+                    aria-hidden="true"
+                    className="hidden rounded border border-primary-foreground/30 bg-primary-foreground/10 px-1 font-mono text-[10px] sm:inline"
+                  >
+                    ↵
+                  </kbd>
+                ) : null}
+              </Button>
             </form>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 Nomor yang kamu isi saat checkout
               </p>
               <p className="ml-auto hidden text-[11px] text-muted-foreground lg:block">
@@ -1090,82 +1169,90 @@ export function TrackView() {
       <div aria-live="polite" className="relative">
         {mode === "id" ? (
           <>
-        {error && errorKind ? (
-          <div
-            role="alert"
-            className="mt-8 overflow-hidden rounded-xl border border-red-500/30 bg-red-500/[0.03]"
-          >
-            <div className="flex items-center gap-2 border-b border-red-500/20 bg-red-500/[0.06] px-5 py-3">
-              <XCircle aria-hidden="true" className="h-4 w-4 text-red-500" />
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-red-600 dark:text-red-400">
-                {ERROR_TITLES[errorKind]}
-              </p>
-            </div>
-            <div className="px-5 py-4">
-              <p className="text-sm leading-relaxed">{error}</p>
-              {lastQuery ? (
-                <p className="mt-2.5 font-mono text-xs text-muted-foreground">
-                  Dicari: <span className="text-foreground">{lastQuery}</span>
-                </p>
-              ) : null}
-              {errorKind === "notfound" ? (
-                <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-                  <li className="flex gap-2">
-                    <span aria-hidden="true" className="text-red-500">→</span>
-                    Pastikan ID sama persis dengan yang ada di chat WhatsApp pesananmu.
-                  </li>
-                  <li className="flex gap-2">
-                    <span aria-hidden="true" className="text-red-500">→</span>
-                    Pesanan baru tercatat setelah kamu mengirimnya lewat tombol pesan.
-                  </li>
-                </ul>
-              ) : null}
-              {storeWhatsapp ? (
-                <Button variant="outline" size="sm" className="mt-4 gap-2" asChild>
-                  <a
-                    href={buildWhatsAppUrl(
-                      storeWhatsapp,
-                      lastQuery
-                        ? `Halo, saya kesulitan melacak pesanan dengan ID ${lastQuery}.`
-                        : "Halo, saya mau tanya soal pesanan saya."
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <MessageCircle aria-hidden="true" className="h-4 w-4" />
-                    Tanya admin
-                  </a>
-                </Button>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
+            {error && errorKind ? (
+              <div
+                role="alert"
+                className="mt-8 overflow-hidden rounded-2xl border border-destructive/30 bg-destructive/[0.04]"
+              >
+                <div className="flex items-center gap-2 border-b border-destructive/20 bg-destructive/[0.07] px-5 py-3">
+                  <XCircle aria-hidden="true" className="h-4 w-4 text-destructive" />
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-destructive">
+                    {ERROR_TITLES[errorKind]}
+                  </p>
+                </div>
+                <div className="px-5 py-4">
+                  <p className="text-sm leading-relaxed">{error}</p>
+                  {lastQuery ? (
+                    <p className="mt-2.5 font-mono text-xs text-muted-foreground">
+                      Dicari: <span className="text-foreground">{lastQuery}</span>
+                    </p>
+                  ) : null}
+                  {errorKind === "notfound" ? (
+                    <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+                      <li className="flex gap-2">
+                        <span aria-hidden="true" className="text-destructive">→</span>
+                        Pastikan ID sama persis dengan yang ada di chat WhatsApp pesananmu.
+                      </li>
+                      <li className="flex gap-2">
+                        <span aria-hidden="true" className="text-destructive">→</span>
+                        Pesanan baru tercatat setelah kamu mengirimnya lewat tombol pesan.
+                      </li>
+                    </ul>
+                  ) : null}
+                  {storeWhatsapp ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-4 gap-2 rounded-xl font-semibold"
+                      asChild
+                    >
+                      <a
+                        href={buildWhatsAppUrl(
+                          storeWhatsapp,
+                          lastQuery
+                            ? `Halo, saya kesulitan melacak pesanan dengan ID ${lastQuery}.`
+                            : "Halo, saya mau tanya soal pesanan saya."
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <MessageCircle aria-hidden="true" className="h-4 w-4" />
+                        Tanya admin
+                      </a>
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
 
-        {loading ? (
-          <div aria-hidden="true" className="mt-8 space-y-3 overflow-hidden rounded-xl border bg-card/60 p-5">
-            <div className="flex h-3 w-24 items-stretch gap-[2.5px] opacity-30">
-              {barcodeBars("NEXA-SCAN-LOADING").map((v, i) => (
-                <span key={i} className="bg-foreground/60" style={{ width: v * 2 }} />
-              ))}
-            </div>
-            <div className="h-5 w-56 animate-pulse rounded bg-muted" />
-            <div className="h-3.5 w-72 animate-pulse rounded bg-muted" />
-            <div className="mt-4 border-t border-dashed" />
-            <div className="h-3.5 w-full max-w-sm animate-pulse rounded bg-muted" />
-            <div className="h-3.5 w-64 animate-pulse rounded bg-muted" />
-          </div>
-        ) : order ? (
-          <div className="mt-8">
-            <WaybillTicket order={order} now={now} reducedMotion={reducedMotion ?? false} />
-          </div>
-        ) : !error ? (
-          <Reveal delay={0.1} className="mt-10">
-            <div className="grid gap-4 md:grid-cols-[1.22fr_0.78fr]">
-              <SpecimenTicket />
-              <SpecimenChat />
-            </div>
-          </Reveal>
-        ) : null}
+            {loading ? (
+              <div
+                aria-hidden="true"
+                className="surface-card mt-8 space-y-3 rounded-2xl border border-border p-5 shadow-card"
+              >
+                <div className="flex h-3 w-24 items-stretch gap-[2.5px] opacity-30">
+                  {barcodeBars("NEXA-SCAN-LOADING").map((v, i) => (
+                    <span key={i} className="bg-foreground/60" style={{ width: v * 2 }} />
+                  ))}
+                </div>
+                <div className="h-5 w-56 animate-pulse rounded bg-muted" />
+                <div className="h-3.5 w-72 animate-pulse rounded bg-muted" />
+                <div className="mt-4 border-t border-dashed border-border" />
+                <div className="h-3.5 w-full max-w-sm animate-pulse rounded bg-muted" />
+                <div className="h-3.5 w-64 animate-pulse rounded bg-muted" />
+              </div>
+            ) : order ? (
+              <div className="mt-8">
+                <WaybillTicket order={order} now={now} reducedMotion={reducedMotion ?? false} />
+              </div>
+            ) : !error ? (
+              <Reveal delay={0.1} className="mt-10">
+                <div className="grid gap-4 md:grid-cols-[1.18fr_0.82fr]">
+                  <SpecimenTicket />
+                  <SpecimenChat />
+                </div>
+              </Reveal>
+            ) : null}
           </>
         ) : (
           <>
@@ -1173,11 +1260,11 @@ export function TrackView() {
             {waError ? (
               <div
                 role="alert"
-                className="mt-8 overflow-hidden rounded-xl border border-red-500/30 bg-red-500/[0.03]"
+                className="mt-8 overflow-hidden rounded-2xl border border-destructive/30 bg-destructive/[0.04]"
               >
-                <div className="flex items-center gap-2 border-b border-red-500/20 bg-red-500/[0.06] px-5 py-3">
-                  <XCircle aria-hidden="true" className="h-4 w-4 text-red-500" />
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-red-600 dark:text-red-400">
+                <div className="flex items-center gap-2 border-b border-destructive/20 bg-destructive/[0.07] px-5 py-3">
+                  <XCircle aria-hidden="true" className="h-4 w-4 text-destructive" />
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-destructive">
                     Nomor belum bisa dibaca
                   </p>
                 </div>
@@ -1190,20 +1277,20 @@ export function TrackView() {
             {waLoading ? (
               <div
                 aria-hidden="true"
-                className="mt-8 space-y-3 overflow-hidden rounded-xl border bg-card/60 p-5"
+                className="surface-card mt-8 space-y-3 rounded-2xl border border-border p-5 shadow-card"
               >
                 <div className="h-4 w-40 animate-pulse rounded bg-muted" />
-                <div className="h-12 w-full animate-pulse rounded bg-muted" />
-                <div className="h-12 w-full animate-pulse rounded bg-muted" />
-                <div className="h-12 w-2/3 animate-pulse rounded bg-muted" />
+                <div className="h-12 w-full animate-pulse rounded-xl bg-muted" />
+                <div className="h-12 w-full animate-pulse rounded-xl bg-muted" />
+                <div className="h-12 w-2/3 animate-pulse rounded-xl bg-muted" />
               </div>
             ) : null}
 
             {!waLoading && waRows && waRows.length === 0 ? (
-              <div className="mt-8 overflow-hidden rounded-xl border bg-card shadow-card">
+              <div className="surface-card mt-8 overflow-hidden rounded-2xl border border-border shadow-card">
                 <div className="flex items-center gap-2 border-b border-border/70 bg-muted/30 px-5 py-3">
                   <History aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
                     Belum ada pesanan
                   </p>
                 </div>
@@ -1228,14 +1315,19 @@ export function TrackView() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="gap-2"
+                      className="gap-2 rounded-xl font-semibold"
                       onClick={() => setMode("id")}
                     >
                       <Radar aria-hidden="true" className="h-4 w-4" />
                       Lacak dengan ID Order
                     </Button>
                     {storeWhatsapp ? (
-                      <Button variant="outline" size="sm" className="gap-2" asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-2 rounded-xl font-semibold"
+                        asChild
+                      >
                         <a
                           href={buildWhatsAppUrl(
                             storeWhatsapp,
@@ -1255,9 +1347,9 @@ export function TrackView() {
             ) : null}
 
             {!waLoading && waRows && waRows.length > 0 ? (
-              <Reveal className="mt-8 overflow-hidden rounded-xl border bg-card shadow-card">
+              <Reveal className="surface-card mt-8 overflow-hidden rounded-2xl border border-border shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-muted/30 px-5 py-3">
-                  <p className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
                     <History aria-hidden="true" className="h-4 w-4" />
                     {waRows.length} pesanan ditemukan
                   </p>
@@ -1277,7 +1369,7 @@ export function TrackView() {
                           setQuery(r.id);
                           void search(r.id);
                         }}
-                        className="group flex w-full items-center gap-3 border-b border-dashed border-border px-4 py-3.5 text-left transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-5"
+                        className="group flex w-full items-center gap-3 border-b border-border/70 px-4 py-3.5 text-left transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-5"
                       >
                         <span
                           aria-hidden="true"

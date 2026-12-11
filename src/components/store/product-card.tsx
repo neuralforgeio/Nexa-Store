@@ -135,7 +135,7 @@ export const ProductCard = memo(function ProductCard({
       transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3), ease: "easeOut" }}
       aria-label={`${product.denomination} ${product.name} ${gameName}`}
       className={cn(
-        "group/card @container relative flex w-full flex-col gap-3 rounded-xl border bg-card p-4 text-left shadow-card",
+        "group/card @container surface-card relative flex w-full flex-col gap-3 rounded-2xl border border-border p-4 text-left shadow-card",
         "transition-[border-color,box-shadow,transform] duration-200 ease-out",
         "hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-card-hover",
         disabled && "pointer-events-none opacity-60"
@@ -147,7 +147,7 @@ export const ProductCard = memo(function ProductCard({
         disabled={disabled}
         onClick={() => onOrder(product)}
         aria-label={`Pesan ${product.denomination} ${product.name} ${gameName} sekarang`}
-        className="absolute inset-0 z-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="absolute inset-0 z-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
 
       {/* Visual content — clicks fall through to the order overlay. */}
@@ -194,7 +194,7 @@ export const ProductCard = memo(function ProductCard({
               ) : null}
             </div>
           ) : (
-            <PriceTag value={product.priceIdr} size="lg" className="leading-none" />
+            <PriceTag value={product.priceIdr} size="lg" className="leading-none text-primary" />
           )}
         </div>
       </div>

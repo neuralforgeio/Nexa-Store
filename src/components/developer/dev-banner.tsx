@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LoadingState, ErrorState } from "@/components/shared/state-views";
+import { HeroMascotCard } from "@/components/shared/mascot-editor";
 import {
   Dialog,
   DialogContent,
@@ -102,6 +103,9 @@ export function DevBanner() {
         </Button>
       </header>
 
+
+      {/* demo-v2: maskot hero homepage — editor gambar + crop + pratinjau. */}
+      <HeroMascotCard className="mb-6 max-w-3xl" />
       {banners.length === 0 ? (
         <div className="rounded-xl border border-dashed bg-card/40 p-10 text-center">
           <Megaphone aria-hidden="true" className="mx-auto h-8 w-8 text-muted-foreground/40" />

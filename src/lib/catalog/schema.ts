@@ -21,6 +21,13 @@ const orderFieldSchema = z.object({
   pattern: z.string().optional(),
 });
 
+const imageRefine = {
+  // v1.14.0: icon boleh URL gambar http(s) (eksternal) atau data URI gambar (unggahan).
+  // demo-v2: thumbnail mengikuti aturan yang sama.
+  refine: (v: string) => /^(?:https?:\/\/|data:image\/|^\/)/i.test(v),
+  message: "Gambar harus URL http(s), data URI gambar, atau path root-relatif",
+};
+
 const gameSchema = z.object({
   id: z.string().min(1),
   slug: z
@@ -32,10 +39,12 @@ const gameSchema = z.object({
   image: z
     .string()
     .max(300_000)
-    // v1.14.0: icon boleh URL gambar http(s) (eksternal) atau data URI gambar (unggahan).
-    .refine((v) => /^(?:https?:\/\/|data:image\/)/i.test(v), {
-      message: "Icon harus URL gambar http(s) atau data URI gambar",
-    })
+    .refine(imageRefine.refine, { message: imageRefine.message })
+    .optional(),
+  thumbnail: z
+    .string()
+    .max(600_000)
+    .refine(imageRefine.refine, { message: imageRefine.message })
     .optional(),
   categoryIds: z.array(z.string().min(1)),
   orderFieldSchema: z.array(orderFieldSchema),
@@ -73,6 +82,19 @@ const productSchema = z.object({
   note: z.string().optional(),
 });
 
+const heroMascotSchema = z.object({
+  image: z
+    .string()
+    .min(1)
+    .max(600_000)
+    .refine(imageRefine.refine, { message: imageRefine.message }),
+  offX: z.number().min(-80).max(80),
+  offY: z.number().min(-80).max(80),
+  zoom: z.number().min(1).max(4),
+  heroX: z.number().min(0).max(100),
+  enabled: z.boolean(),
+});
+
 const storeSettingsSchema = z.object({
   storeName: z.string().min(1),
   whatsappNumber: z.string().min(7),
@@ -82,6 +104,7 @@ const storeSettingsSchema = z.object({
   maintenanceMode: z.boolean(),
   maintenanceMessage: z.string().optional(),
   supportNote: z.string().optional(),
+  heroMascot: heroMascotSchema.optional(),
 });
 
 const checkoutTemplateSchema = z.object({

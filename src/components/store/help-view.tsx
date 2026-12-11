@@ -9,7 +9,7 @@ import { FaqLedger } from "./faq-ledger";
 import { displayPhone } from "@/lib/format/phone";
 import { formatIdr } from "@/lib/format/idr";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
-import { ArrowLeft, LifeBuoy, MessageCircle } from "lucide-react";
+import { ChevronRight, LifeBuoy, Mail, MessageCircle } from "lucide-react";
 
 /** Help / FAQ — real answers only, derived from actual store configuration. */
 export function HelpView() {
@@ -59,59 +59,99 @@ export function HelpView() {
   ];
 
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
-      <motion.div
+    <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      {/* Heading — pill badge kuning + judul + subjudul ala mockup. */}
+      <motion.header
         initial={reducedMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: "easeOut" }}
+        className="relative"
       >
-        <RouteLink
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-          Beranda
-        </RouteLink>
+        <span aria-hidden="true" className="sparkle sparkle-anim absolute -top-2 right-1 hidden sm:block" />
+        <span className="pill-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
+          <LifeBuoy aria-hidden="true" className="h-3 w-3" />
+          Pusat Bantuan
+        </span>
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Butuh Bantuan?</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Kami siap membantu Anda kapan saja.</p>
+      </motion.header>
 
-        <div className="mt-5 flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
-            <LifeBuoy aria-hidden="true" className="h-6 w-6" />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Bantuan</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Hal-hal yang paling sering ditanyakan seputar pemesanan di{" "}
-              {store?.name ?? "store ini"}.
-            </p>
-          </div>
-        </div>
-      </motion.div>
-
+      {/* FAQ — akordeon dalam kartu gelap membulat ala mockup. */}
       <Reveal delay={0.08} className="mt-8">
-        <FaqLedger items={faqs} className="w-full" defaultKey="faq-0" />
+        <div className="surface-card w-full rounded-2xl border border-border px-5 shadow-card sm:px-6">
+          <FaqLedger items={faqs} className="w-full" defaultKey="faq-0" />
+        </div>
       </Reveal>
 
+      {/* Kartu kontak — baris ikon warna ala mockup. */}
       <Reveal delay={0.14} className="mt-10">
         <section
           aria-labelledby="help-contact"
-          className="bg-atmosphere rounded-2xl border bg-card p-6 shadow-card"
+          className="surface-card relative overflow-hidden rounded-2xl border border-border p-6 shadow-card sm:p-7"
         >
-          <h2 id="help-contact" className="font-display text-lg font-semibold">
-            Masih ada pertanyaan?
-          </h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Chat admin langsung di WhatsApp
+          <span aria-hidden="true" className="sparkle sparkle-anim-slow absolute right-6 top-6" />
+
+          <div className="flex items-start gap-4">
+            <span
+              aria-hidden="true"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xl font-extrabold text-primary"
+            >
+              ?
+            </span>
+            <div className="min-w-0">
+              <h2 id="help-contact" className="text-lg font-bold tracking-tight">
+                Hubungi Kami
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                Pertanyaan seputar pemesanan di {store?.name ?? "store ini"}? Tim kami siap
+                membantu — pilih cara menghubungi di bawah ini.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 divide-y divide-border/70">
             {store ? (
-              <>
-                {" "}
-                <span className="font-mono text-foreground">{displayPhone(store.whatsappNumber)}</span>
-              </>
+              <a
+                href={buildWhatsAppUrl(store.whatsappNumber, "Halo, saya mau tanya soal top up game.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex w-full items-center gap-4 py-4 transition-colors first:pt-1 last:pb-0"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wa/15 text-wa">
+                  <MessageCircle aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold">Chat langsung</span>
+                  <span className="mt-0.5 block font-mono text-xs tabular text-muted-foreground">
+                    {displayPhone(store.whatsappNumber)}
+                  </span>
+                </span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                />
+              </a>
             ) : null}
-            .
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2.5">
+
+            <div className="flex items-center gap-4 py-4 first:pt-1 last:pb-0">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-info/15 text-info">
+                <Mail aria-hidden="true" className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold">Dukungan</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                  Admin membalas lewat WhatsApp {store ? `di ${displayPhone(store.whatsappNumber)}` : "store ini"} selama jam operasional.
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2.5">
             {store ? (
-              <Button className="gap-2 bg-wa font-semibold text-wa-foreground hover:bg-wa/90" asChild>
+              <Button
+                className="gap-2 rounded-xl bg-wa font-bold text-wa-foreground hover:bg-wa/90"
+                asChild
+              >
                 <a
                   href={buildWhatsAppUrl(store.whatsappNumber, "Halo, saya mau tanya soal top up game.")}
                   target="_blank"
@@ -122,7 +162,7 @@ export function HelpView() {
                 </a>
               </Button>
             ) : null}
-            <Button variant="outline" asChild>
+            <Button variant="outline" className="rounded-xl font-semibold" asChild>
               <RouteLink href="/games">Lihat katalog game</RouteLink>
             </Button>
           </div>

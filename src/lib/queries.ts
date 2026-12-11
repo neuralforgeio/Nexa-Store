@@ -6,6 +6,7 @@ import { navigateTo } from "@/lib/router";
 import type {
   Category,
   Game,
+  HeroMascot,
   OrderField,
   Product,
   SessionInfo,
@@ -38,6 +39,7 @@ export type PublicCatalog = {
     supportNote: string | null;
     currency: "IDR";
     locale: "id-ID";
+    heroMascot: HeroMascot | null;
   };
   checkoutTemplate: string;
   games: Array<{
@@ -46,6 +48,7 @@ export type PublicCatalog = {
     name: string;
     description: string | null;
     image: string | null;
+    thumbnail: string | null;
     orderFields: OrderField[];
     productCount: number;
     categoryIds: string[];
@@ -119,6 +122,7 @@ export type SettingsBundle = {
     maintenanceMode: boolean;
     maintenanceMessage?: string;
     supportNote?: string;
+    heroMascot?: HeroMascot;
   };
   checkoutTemplate: { template: string; updatedAt?: string; updatedBy?: string };
   revision: string;

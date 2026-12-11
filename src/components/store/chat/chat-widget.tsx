@@ -578,7 +578,7 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="notranslate fixed inset-x-3 bottom-3 z-50 flex h-[min(76dvh,620px)] flex-col overflow-hidden rounded-2xl border bg-card/95 shadow-2xl shadow-black/25 backdrop-blur-xl sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[400px]"
+            className="notranslate fixed inset-x-3 bottom-[76px] z-50 flex h-[min(76dvh,620px)] flex-col overflow-hidden rounded-2xl border bg-card/95 shadow-2xl shadow-black/25 backdrop-blur-xl sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[400px]"
           >
             {/* Strip gradien aksen */}
             <div
@@ -844,7 +844,7 @@ export function ChatWidget() {
             }}
             whileHover={reduced ? undefined : { scale: 1.05 }}
             whileTap={reduced ? undefined : { scale: 0.92 }}
-            className="notranslate group fixed bottom-4 right-4 z-50 flex h-16 w-16 items-center justify-center rounded-[1.35rem] border border-primary/25 bg-card shadow-xl shadow-black/25 transition-shadow hover:shadow-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:bottom-6 sm:right-6"
+            className="notranslate group fixed bottom-[76px] right-4 z-50 flex h-16 w-16 items-center justify-center rounded-[1.35rem] border border-primary/25 bg-card shadow-xl shadow-black/25 transition-shadow hover:shadow-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:bottom-6 sm:right-6"
           >
             <span
               aria-hidden="true"

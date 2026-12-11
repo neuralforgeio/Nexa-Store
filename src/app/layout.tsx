@@ -1,22 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { APP_NAME, APP_VERSION } from "@/lib/version";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
   subsets: ["latin"],
 });
 
@@ -63,15 +59,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9f7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1b1f" },
-  ],
+  themeColor: "#0a0e1a",
 };
-
-/** v1.21.0: pasang palet warna tersimpan SEBELUM paint pertama (anti-flash).
- *  Amber (bawaan) tidak memasang atribut apa pun — desain dasar tak berubah. */
-const PALETTE_BOOT = `(function(){try{var p=localStorage.getItem("nexa-palette");if(p==="emerald"||p==="violet"||p==="rose"||p==="sunset")document.documentElement.setAttribute("data-palette",p)}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -79,13 +68,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" className="dark" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${jakartaSans.variable} ${geistMono.variable} font-sans antialiased bg-background text-foreground`}
         data-app-version={APP_VERSION}
       >
-        <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT }} />
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           {children}
           <Toaster position="top-center" richColors />
         </ThemeProvider>

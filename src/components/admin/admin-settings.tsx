@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { LoadingState, ErrorState } from "@/components/shared/state-views";
+import { HeroMascotCard } from "@/components/shared/mascot-editor";
 import { ApiError } from "@/lib/api-client";
 import { toWaDigits } from "@/lib/format/phone";
 import { Loader2, Save } from "lucide-react";
@@ -73,6 +74,7 @@ export function AdminSettings() {
           maintenanceMode: working.maintenanceMode,
           maintenanceMessage: working.maintenanceMessage.trim() || undefined,
           supportNote: working.supportNote.trim() || undefined,
+          heroMascot: data.settings.heroMascot,
         },
         checkoutTemplate: data.checkoutTemplate,
       });
@@ -110,6 +112,9 @@ export function AdminSettings() {
       </header>
 
       <div className="mt-6 grid max-w-2xl gap-5">
+        {/* demo-v2: maskot hero homepage — editor gambar + crop + pratinjau. */}
+        <HeroMascotCard />
+
         <div className="space-y-1.5">
           <Label htmlFor="s-name">Nama store</Label>
           <Input id="s-name" value={working.storeName} onChange={(e) => set({ storeName: e.target.value })} aria-invalid={errors.storeName ? true : undefined} />
