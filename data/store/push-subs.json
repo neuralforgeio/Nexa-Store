@@ -1,3 +1,16 @@
 {
-  "subs": {}
+  "subs": {},
+  "admins": {
+    "c_b313a6bfdc7b8ad921196f21": {
+      "endpoint": "https://fcm.googleapis.com/fcm/send/dtd4oyDZaKw:APA91bFr7MkMdPpYnU0ApTcu68ROmE39cbfKbuPtgVr2NM32C6251dkWJ2BEoPv_7mm2Dq5uBtnNhsLhAAmce7h1-H20Wk6Rf-3QeVG4bMUe179T61vVT-gF-Aq0L8YuxqvjGbZhS3j_",
+      "p256dh": "BLPXClus7y8r-waJAjEuwl67Qkd-zqZJxMoVJueRH3cNbyvbaWKdzQiVaOXxxAdCMJibzKYkS80YQXKtVaA2FMs",
+      "auth": "9-Oj4rLzmsCPwRW0yrS0Fw",
+      "name": "Developer Test",
+      "at": "2026-12-11T06:15:20.736Z",
+      "events": {
+        "orders": true,
+        "chat": true
+      }
+    }
+  }
 }
