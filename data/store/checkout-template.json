@@ -1,5 +1,5 @@
 {
   "template": "Halo {storeName}, saya ingin melakukan pemesanan.\n\nProduk: {productName}\nGame: {gameName}\nHarga: {price}\n\nNama: {customerName}\n{orderDetails}\nTanggal Pemesanan: {timestamp}\n\nCatatan:\n{note}",
-  "updatedAt": "2026-12-12T06:58:21.872Z",
+  "updatedAt": "2026-12-12T11:22:20.289Z",
   "updatedBy": "dearlyfebrianoi@gmail.com"
 }
