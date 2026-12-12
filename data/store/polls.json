@@ -15,12 +15,13 @@
       "createdAt": "2026-12-12T07:57:22.007Z",
       "endsAt": "2026-12-13T07:57:22.007Z",
       "votes": [
-        1,
+        2,
         0,
         0
       ],
       "voterHashes": [
-        "0a919d92ddb94ad5273a6a319b55c1611e052cf98f05fbc30980b0964fc07607"
+        "0a919d92ddb94ad5273a6a319b55c1611e052cf98f05fbc30980b0964fc07607",
+        "6e3deabfee6352b21885755dc8149b01ee9f52d58fd9eb95e33a228cf11f37be"
       ],
       "createdBy": "dearlyfebrianoi@gmail.com"
     }
