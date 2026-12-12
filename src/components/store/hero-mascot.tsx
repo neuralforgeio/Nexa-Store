@@ -59,20 +59,27 @@ export function HeroMascotStanding({
   platformClassName?: string;
 }) {
   return (
-    <div className={cn("relative flex h-full items-end justify-center", className)}>
-      {/* Wadah figur — lebarnya mengikuti gambar (flex item auto width).
-          pb kecil mengangkat figur supaya kaki mendarat DI ATAS piringan. */}
-      <div className="relative flex h-full items-end pb-[14px]">
-        <HeroMascotFigure mascot={mascot} eager={eager} className="h-full" />
-        {/* Piringan elips — 86% lebar figur, di depan kaki. */}
-        <div
-          aria-hidden="true"
-          className={cn(
-            "mascot-platform absolute bottom-[2%] left-1/2 h-[54px] w-[86%] max-w-[340px] -translate-x-1/2",
-            platformClassName
-          )}
-        />
-      </div>
+    <div className={cn("relative flex h-full w-full items-end justify-center", className)}>
+      {/* Solid platform sits behind the transparent full-body artwork. */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "mascot-platform pointer-events-none absolute bottom-[2%] left-1/2 z-0 h-[42px] w-[84%] max-w-[320px] -translate-x-1/2",
+          platformClassName
+        )}
+      />
+      <img
+        src={mascot.image}
+        alt=""
+        draggable={false}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        className="relative z-10 block h-full w-full select-none object-contain object-bottom"
+        style={{
+          transform: `translate(${mascot.offX}%, ${mascot.offY}%) scale(${mascot.zoom})`,
+          transformOrigin: "bottom center",
+        }}
+      />
     </div>
   );
 }

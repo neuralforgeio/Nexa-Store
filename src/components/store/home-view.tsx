@@ -170,40 +170,15 @@ export function HomeView() {
         </div>
       ) : null}
 
-      {/* ── Hero — kartu rounded besar ala referensi V2: teks kiri, maskot
-          BERDIRI di dasar tengah (di atas piringan elips, bukan melayang),
-          kartu produk unggulan di kanan, statistik katalog nyata di kiri-bawah. */}
+
+      {/* Hero: three-zone composition from the Nexa Store V2 route reference. */}
       <section aria-labelledby="hero-heading" className="relative px-4 pt-6 sm:px-6 sm:pt-8">
         <div className="bg-hero-facets relative mx-auto w-full max-w-[1400px] overflow-hidden rounded-3xl border border-border/80">
-          {/* Pecahan geometris di latar kartu hero. */}
           <GeoShards variant="hero" />
 
-          {mascot.enabled ? (
-            <>
-              {/* Maskot — desktop: menjulang dari piringan di dasar hero sampai
-                  atas. Posisi horizontal dari dashboard (default tengah). */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 hidden lg:block"
-                style={{ left: `${mascot.heroX}%` }}
-              >
-                <motion.div
-                  initial={reducedMotion ? false : { opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.45, delay: 0.15, ease: "easeOut" }}
-                  className="absolute inset-y-2 left-0 w-[clamp(300px,30vw,420px)] -translate-x-1/2"
-                >
-                  <HeroMascotStanding mascot={mascot} eager className="h-full" />
-                  <span aria-hidden="true" className="sparkle sparkle-anim absolute -top-2 right-6 z-20" />
-                  <span aria-hidden="true" className="sparkle sparkle-sm sparkle-anim-slow absolute left-4 top-1/3 z-20" />
-                </motion.div>
-              </div>
-            </>
-          ) : null}
-
-          <div className="relative grid w-full gap-8 px-6 pt-12 sm:px-12 sm:pt-16 md:grid-cols-[1.05fr_0.95fr] md:gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-20">
-            {/* Kolom teks. */}
-            <div className="relative z-10 text-center md:text-left">
+          <div className="relative grid w-full grid-cols-1 items-center gap-6 px-5 py-8 sm:px-8 sm:py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-5 lg:min-h-[470px] lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.88fr)_minmax(0,0.96fr)] lg:gap-5 lg:px-9 lg:py-6">
+            {/* Left zone: store identity, copy, call to action, and real catalog stats. */}
+            <div className="relative z-20 flex min-w-0 flex-col items-center text-center md:items-start md:text-left lg:min-h-[420px] lg:py-5">
               <motion.p
                 initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -219,7 +194,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.05, ease: "easeOut" }}
-                className="mt-5 text-balance text-[36px] font-extrabold leading-[1.06] tracking-tight sm:text-[52px] md:text-[42px] lg:text-[54px]"
+                className="mt-5 max-w-[540px] text-balance text-[35px] font-extrabold leading-[1.06] tracking-tight sm:text-[44px] lg:text-[40px] xl:text-[48px]"
               >
                 {store.name}: Power Up{" "}
                 <span className="text-primary">Instantly</span>
@@ -229,7 +204,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.1, ease: "easeOut" }}
-                className="mx-auto mt-5 max-w-md text-pretty text-[15px] leading-relaxed text-muted-foreground md:mx-0"
+                className="mt-4 max-w-md text-pretty text-[14px] leading-relaxed text-muted-foreground sm:text-[15px]"
               >
                 Pilih game kamu, pilih nominal, dan langsung kembali bermain.
                 Proses cepat lewat WhatsApp.
@@ -239,11 +214,11 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.15, ease: "easeOut" }}
-                className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start"
+                className="mt-7 flex flex-wrap items-center justify-center gap-3 md:justify-start"
               >
                 <Button
                   size="lg"
-                  className="gap-2 rounded-xl px-6 font-bold text-primary-foreground shadow-[0_8px_28px_-8px_rgba(245,179,1,0.55)] hover:shadow-[0_10px_36px_-8px_rgba(245,179,1,0.7)]"
+                  className="gap-2 rounded-xl px-6 font-bold text-primary-foreground shadow-[0_6px_18px_-8px_rgba(245,179,1,0.4)] hover:shadow-[0_8px_22px_-8px_rgba(245,179,1,0.5)]"
                   asChild
                 >
                   <RouteLink href="/games">
@@ -253,43 +228,68 @@ export function HomeView() {
                   </RouteLink>
                 </Button>
               </motion.div>
+
+              <motion.dl
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.22, ease: "easeOut" }}
+                className="mt-7 flex w-full max-w-[500px] flex-wrap items-center justify-center gap-x-5 gap-y-3 md:justify-start lg:mt-auto lg:pt-7"
+              >
+                {heroStats.map(({ Icon, value, label }) => (
+                  <div key={label} className="flex items-center gap-2">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary">
+                      <Icon aria-hidden="true" className="h-[17px] w-[17px]" />
+                    </span>
+                    <div>
+                      <dt className="sr-only">{label}</dt>
+                      <dd className="text-[15px] font-extrabold leading-tight tabular">{value}</dd>
+                      <dd className="text-[10px] leading-tight text-muted-foreground">{label}</dd>
+                    </div>
+                  </div>
+                ))}
+              </motion.dl>
             </div>
 
-            {/* Maskot — mobile/tablet: berdiri di bawah teks, di atas piringan. */}
+            {/* Center zone: the full Aether artwork stays visible at every breakpoint. */}
             {mascot.enabled ? (
               <motion.div
-                initial={reducedMotion ? false : { opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4, delay: 0.15, ease: "easeOut" }}
-                className="relative z-10 mx-auto h-[320px] w-[min(66vw,320px)] sm:h-[380px] sm:w-[min(40vw,380px)] md:hidden"
+                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.12, ease: "easeOut" }}
+                className="relative z-10 mx-auto h-[360px] w-full max-w-[360px] sm:h-[390px] md:h-[420px] md:max-w-[340px] lg:h-[440px] lg:max-w-[370px]"
               >
-                <HeroMascotStanding mascot={mascot} eager className="h-full" />
+                <div
+                  className="absolute inset-y-0 w-full -translate-x-1/2"
+                  style={{ left: mascot.heroX + "%" }}
+                >
+                  <HeroMascotStanding mascot={mascot} eager className="h-full w-full" />
+                </div>
               </motion.div>
             ) : null}
 
-            {/* Kartu produk unggulan — desktop, kolom kanan ala referensi. */}
-            <div className="relative z-10 hidden flex-col gap-3.5 self-center justify-self-end lg:flex">
+            {/* Right zone: real featured products with their existing order actions. */}
+            <div className="relative z-20 hidden min-w-0 flex-col justify-center gap-3 lg:flex">
               {derived.floatPicks.map(({ product, game }, i) => (
                 <motion.div
                   key={product.id}
-                  initial={reducedMotion ? false : { opacity: 0, x: 24 }}
+                  initial={reducedMotion ? false : { opacity: 0, x: 18 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.35, delay: 0.3 + i * 0.12, ease: "easeOut" }}
-                  className="flex w-[290px] items-center gap-3.5 rounded-2xl border border-border bg-card/95 p-3.5 shadow-card backdrop-blur"
+                  transition={{ duration: 0.3, delay: 0.24 + i * 0.08, ease: "easeOut" }}
+                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card"
                 >
                   <GameMark name={game.name} image={game.image} size="sm" className="h-12 w-12 shrink-0 rounded-xl" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
                       {i === 0 ? "Top Pick" : "Top Up"}
                     </p>
-                    <p className="truncate text-sm font-semibold leading-tight">{game.name}</p>
+                    <p className="truncate text-[13px] font-semibold leading-tight">{game.name}</p>
                     <p className="mt-0.5 font-mono text-[13px] tabular text-muted-foreground">
                       {formatIdr(product.priceIdr)}
                     </p>
                   </div>
                   <Button
                     size="sm"
-                    className="h-8 shrink-0 rounded-lg px-3.5 text-xs font-bold text-primary-foreground"
+                    className="h-8 shrink-0 rounded-lg px-3 text-[11px] font-bold text-primary-foreground"
                     onClick={() => openOrder(product, game)}
                   >
                     Beli
@@ -298,28 +298,6 @@ export function HomeView() {
               ))}
             </div>
           </div>
-
-          {/* Statistik katalog nyata — satu baris kompak di dasar hero ala
-              referensi (tetap di zona kiri, tidak menabrak karakter). */}
-          <motion.dl
-            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.22, ease: "easeOut" }}
-            className="relative z-10 mx-auto flex max-w-[480px] flex-wrap items-center justify-center gap-x-5 gap-y-4 px-6 pb-12 pt-8 sm:px-12 lg:mx-0 lg:justify-start lg:pb-14"
-          >
-            {heroStats.map(({ Icon, value, label }) => (
-              <div key={label} className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary">
-                  <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
-                </span>
-                <div>
-                  <dt className="sr-only">{label}</dt>
-                  <dd className="text-base font-extrabold leading-tight tabular">{value}</dd>
-                  <dd className="text-[11px] leading-tight text-muted-foreground">{label}</dd>
-                </div>
-              </div>
-            ))}
-          </motion.dl>
         </div>
       </section>
 
