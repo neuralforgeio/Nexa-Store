@@ -46,6 +46,21 @@ const gameSchema = z.object({
     .max(600_000)
     .refine(imageRefine.refine, { message: imageRefine.message })
     .optional(),
+  // demo-v2.1: galeri thumbnail (max 6) + latar detail game.
+  thumbnails: z
+    .array(
+      z
+        .string()
+        .max(600_000)
+        .refine(imageRefine.refine, { message: imageRefine.message })
+    )
+    .max(6)
+    .optional(),
+  background: z
+    .string()
+    .max(600_000)
+    .refine(imageRefine.refine, { message: imageRefine.message })
+    .optional(),
   categoryIds: z.array(z.string().min(1)),
   orderFieldSchema: z.array(orderFieldSchema),
   enabled: z.boolean(),

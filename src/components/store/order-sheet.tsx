@@ -118,6 +118,7 @@ export function OrderSheet({
   open,
   onOpenChange,
   initialFieldValues,
+  quantity,
 }: {
   product: Product | null;
   game: OrderGame | null;
@@ -127,6 +128,8 @@ export function OrderSheet({
   onOpenChange: (open: boolean) => void;
   /** demo-v2: nilai awal kolom data akun (diisi di halaman detail game). */
   initialFieldValues?: Record<string, string>;
+  /** demo-v2: jumlah pesanan (default 1) — harga & pesan WA menyesuaikan. */
+  quantity?: number;
 }) {
   const isMobile = useIsMobile();
 
@@ -149,6 +152,7 @@ export function OrderSheet({
       store={store}
       template={template}
       initialFieldValues={initialFieldValues}
+      quantity={quantity}
       onDone={() => onOpenChange(false)}
     />
   );
@@ -181,6 +185,7 @@ function OrderSheetBody({
   store,
   template,
   initialFieldValues,
+  quantity,
   onDone,
 }: {
   product: Product;
@@ -188,8 +193,10 @@ function OrderSheetBody({
   store: PublicCatalog["store"];
   template: string;
   initialFieldValues?: Record<string, string>;
+  quantity?: number;
   onDone: () => void;
 }) {
+  const qty = Math.max(1, Math.min(99, Math.floor(quantity ?? 1)));
   const [step, setStep] = useState<Step>("form");
   const [successId, setSuccessId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string>("");
@@ -228,7 +235,7 @@ function OrderSheetBody({
       const res = await fetch("/api/vouchers/validate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code, amount: priceNow }),
+        body: JSON.stringify({ code, amount: priceNow * qty }),
       });
       const json = (await res.json()) as {
         ok: boolean;
@@ -290,7 +297,9 @@ function OrderSheetBody({
       // Promo aktif: harga efektif diteruskan ke template, dan catatan promo
       // ditambahkan di bawahnya agar admin bisa memverifikasi diskonnya.
       const pricedProduct: Product =
-        promo.percentOff > 0 ? { ...product, priceIdr: promo.price } : product;
+        promo.percentOff > 0
+          ? { ...product, priceIdr: promo.price * qty }
+          : { ...product, priceIdr: product.priceIdr * qty };
       const ctx = buildTemplateContext(
         {
           storeName: store.name,
@@ -309,8 +318,9 @@ function OrderSheetBody({
       );
       const rendered = renderTemplate(template, ctx);
       let out = rendered;
+      if (qty > 1) out += `\nJumlah: ${qty}x`;
       if (promo.percentOff > 0) {
-        out += `\nPromo aktif: ${promo.promoTitle ?? "diskon"} -${promo.percentOff}% (normal ${formatIdr(promo.base)})`;
+        out += `\nPromo aktif: ${promo.promoTitle ?? "diskon"} -${promo.percentOff}% (normal ${formatIdr(promo.base * qty)})`;
       }
       // v1.26.0: rincian voucher di pesan WA — subtotal dicoret, total bayar.
       if (appliedVoucher && appliedVoucher.discount > 0) {
@@ -387,7 +397,10 @@ function OrderSheetBody({
         body: JSON.stringify({
           source: "instant",
           chatToken: readOrCreateChatToken() ?? undefined,
-          summary: `${domainGame.name} — ${productTitle(product)}`,
+          summary:
+            qty > 1
+              ? `${domainGame.name} — ${productTitle(product)} x${qty}`
+              : `${domainGame.name} — ${productTitle(product)}`,
           customerName: (data.customerName ?? "").trim() || undefined,
           customerPhone: wa ?? undefined,
           // v1.26.0: voucher (bila dipakai) — total = subtotal; server
@@ -396,11 +409,11 @@ function OrderSheetBody({
           items: [
             {
               gameName: domainGame.name,
-              productName: productTitle(product),
-              price: priceNow,
+              productName: qty > 1 ? `${productTitle(product)} x${qty}` : productTitle(product),
+              price: priceNow * qty,
             },
           ],
-          total: priceNow,
+          total: priceNow * qty,
         }),
       });
       // v1.26.0: voucher ditolak server (kuota habis / nonaktif di detik
@@ -734,7 +747,7 @@ function OrderSheetBody({
                     ) : null}
                     {appliedVoucher ? (
                       <span className="text-xs text-muted-foreground line-through tabular">
-                        {formatIdr(priceNow)}
+                        {formatIdr(priceNow * qty)}
                       </span>
                     ) : null}
                     <PriceTag

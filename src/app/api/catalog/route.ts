@@ -41,6 +41,8 @@ async function buildBody(): Promise<Record<string, unknown>> {
       description: g.description ?? null,
       image: g.image ?? null,
       thumbnail: g.thumbnail ?? null,
+      thumbnails: g.thumbnails ?? [],
+      background: g.background ?? null,
       orderFields: g.orderFieldSchema,
       productCount: snapshot.products.filter((p) => p.gameId === g.id && p.enabled).length,
       categoryIds: g.categoryIds,

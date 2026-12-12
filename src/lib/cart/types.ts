@@ -14,6 +14,9 @@
 /** Maximum number of line items allowed in one cart/order. */
 export const MAX_CART_ITEMS = 5;
 
+/** Maximum quantity per line item. */
+export const MAX_CART_QTY = 99;
+
 /** Maximum local order records kept (browser history only, never a claim of server-side orders). */
 export const MAX_ORDER_HISTORY = 10;
 
@@ -31,6 +34,8 @@ export type CartItem = {
   id: string;
   productId: string;
   gameId: string;
+  /** demo-v2: jumlah pesanan untuk produk ini (1..MAX_CART_QTY). */
+  qty: number;
   addedAt: string;
   recipient: CartRecipient;
 };

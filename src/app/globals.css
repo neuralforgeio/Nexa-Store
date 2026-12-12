@@ -328,16 +328,16 @@
     background: linear-gradient(180deg, #111c33 0%, #0d1526 100%);
   }
 
-  /* Hero canvas: two crossing diagonal light beams + faint indigo wash,
-     exactly like the approved mockup backdrop. */
+  /* Hero canvas: bidang navy biru + dua berkas cahaya diagonal menyilang
+     (biru-putih) persis mockup. Halo emas hanya di belakang maskot. */
   .bg-hero-facets {
-    background-color: #0c1424;
+    background-color: #0b1322;
     background-image:
-      linear-gradient(112deg, transparent 45.2%, rgba(163, 184, 255, 0.16) 46.2%, transparent 47.2%),
-      linear-gradient(112deg, transparent 8.2%, rgba(163, 184, 255, 0.10) 9.2%, transparent 10.2%),
-      linear-gradient(294deg, transparent 52.2%, rgba(163, 184, 255, 0.13) 53.2%, transparent 54.2%),
-      radial-gradient(105% 120% at 50% 42%, rgba(245, 179, 1, 0.16) 0%, rgba(245, 179, 1, 0.06) 34%, transparent 62%),
-      radial-gradient(120% 90% at 88% 6%, rgba(83, 109, 254, 0.10) 0%, transparent 55%);
+      linear-gradient(112deg, transparent 44.6%, rgba(170, 192, 255, 0.20) 45.8%, transparent 47%),
+      linear-gradient(112deg, transparent 6.6%, rgba(170, 192, 255, 0.12) 7.8%, transparent 9%),
+      linear-gradient(296deg, transparent 50.6%, rgba(170, 192, 255, 0.16) 51.8%, transparent 53%),
+      radial-gradient(120% 90% at 88% 6%, rgba(83, 109, 254, 0.12) 0%, transparent 55%),
+      radial-gradient(90% 80% at 8% 92%, rgba(83, 109, 254, 0.07) 0%, transparent 60%);
   }
 
   /* Ambient page atmosphere — faint gold aurora at the top. */
@@ -399,10 +399,10 @@
     }
   }
 
-  /* Soft gold halo behind the hero mascot. */
+  /* Soft gold halo behind the hero mascot — kecil, hanya di belakang figur. */
   .mascot-halo {
-    background: radial-gradient(closest-side, rgba(245, 179, 1, 0.30) 0%, rgba(245, 179, 1, 0.10) 52%, transparent 74%);
-    filter: blur(6px);
+    background: radial-gradient(closest-side, rgba(245, 179, 1, 0.26) 0%, rgba(245, 179, 1, 0.09) 50%, transparent 72%);
+    filter: blur(8px);
   }
 
   /* Amber badge pill — dark chip with gold hairline (mockup "Top Up Game Terpercaya"). */

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
   MAX_CART_ITEMS,
+  MAX_CART_QTY,
   MAX_ORDER_HISTORY,
   emptyRecipient,
   type AddItemResult,
@@ -62,10 +63,12 @@ function sanitizeItem(raw: unknown): CartItem | null {
     if (typeof v === "string" && v.length <= 200) fields[k] = v;
   }
 
+  const qtyRaw = typeof r.qty === "number" && Number.isFinite(r.qty) ? Math.floor(r.qty) : 1;
   return {
     id,
     productId,
     gameId,
+    qty: Math.min(MAX_CART_QTY, Math.max(1, qtyRaw)),
     addedAt: asString(r.addedAt) || new Date().toISOString(),
     recipient: {
       customerName: asString(rec.customerName).slice(0, 80),
@@ -109,7 +112,9 @@ function sanitizeOrder(raw: unknown): LocalOrderRecord | null {
 type CartState = {
   items: CartItem[];
   orders: LocalOrderRecord[];
-  addItem: (productId: string, gameId: string) => AddItemResult;
+  addItem: (productId: string, gameId: string, qty?: number) => AddItemResult;
+  /** demo-v2: ubah jumlah pesanan satu baris (1..MAX_CART_QTY). */
+  updateQty: (id: string, qty: number) => void;
   removeItem: (id: string) => void;
   updateRecipient: (id: string, patch: Partial<CartRecipient>) => void;
   /** Replace an item's recipient wholesale (validated upstream). */
@@ -125,20 +130,29 @@ export const useCartStore = create<CartState>()(
       items: [],
       orders: [],
 
-      addItem(productId, gameId) {
+      addItem(productId, gameId, qty = 1) {
         const current = get().items;
         if (current.length >= MAX_CART_ITEMS) {
           return { ok: false, reason: "full" };
         }
+        const safeQty = Math.min(MAX_CART_QTY, Math.max(1, Math.floor(qty) || 1));
         const item: CartItem = {
           id: newId(),
           productId,
           gameId,
+          qty: safeQty,
           addedAt: new Date().toISOString(),
           recipient: emptyRecipient(),
         };
         set({ items: [...current, item] });
         return { ok: true, id: item.id };
+      },
+
+      updateQty(id, qty) {
+        const safeQty = Math.min(MAX_CART_QTY, Math.max(1, Math.floor(qty) || 1));
+        set({
+          items: get().items.map((it) => (it.id === id ? { ...it, qty: safeQty } : it)),
+        });
       },
 
       removeItem(id) {

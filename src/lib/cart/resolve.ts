@@ -61,7 +61,7 @@ export function resolveCart(
     });
   }
 
-  const total = resolved.reduce((sum, r) => sum + r.price.price, 0);
+  const total = resolved.reduce((sum, r) => sum + r.price.price * r.item.qty, 0);
   const hasPromo = resolved.some((r) => r.price.percentOff > 0);
   return { resolved, stale, total, hasPromo };
 }

@@ -67,6 +67,8 @@ const ADMIN_NAV: Array<NavEntry<AdminSection>> = [
   { key: "testimoni", label: "Testimoni", icon: MessageSquareHeart },
   { key: "chat", label: "Obrolan", icon: MessagesSquare },
   { key: "reports", label: "Laporan", icon: Flag },
+  // demo-v2.2: polling storefront (toast) + riwayat hasil.
+  { key: "polling", label: "Polling", icon: BarChart3 },
   { key: "settings", label: "Pengaturan", icon: Settings2 },
   { key: "checkout", label: "Checkout", icon: MessageSquareText },
 ];

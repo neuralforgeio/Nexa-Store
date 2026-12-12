@@ -223,6 +223,10 @@ function GameEditor({
   const [thumbnail, setThumbnail] = useState<string | undefined>(undefined);
   const [thumbUrlDraft, setThumbUrlDraft] = useState("");
   const [thumbEditorSrc, setThumbEditorSrc] = useState<string | null>(null);
+  // demo-v2.1: galeri thumbnail (max 6) + latar detail game.
+  const [gallery, setGallery] = useState<string[]>([]);
+  const [background, setBackground] = useState<string | undefined>(undefined);
+  const [editorTarget, setEditorTarget] = useState<"thumbnail" | "gallery" | "background">("thumbnail");
   const [enabled, setEnabled] = useState(true);
   const [sortOrder, setSortOrder] = useState("1");
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
@@ -285,6 +289,8 @@ function GameEditor({
       setImage(undefined);
       setThumbnail(undefined);
       setThumbUrlDraft("");
+      setGallery([]);
+      setBackground(undefined);
       setUrlDraft("");
       setProbe(null);
       setEnabled(true);
@@ -298,6 +304,8 @@ function GameEditor({
       setImage(current.image);
       setThumbnail(current.thumbnail);
       setThumbUrlDraft(current.thumbnail && /^https?:\/\//i.test(current.thumbnail) ? current.thumbnail : "");
+      setGallery(current.thumbnails ?? []);
+      setBackground(current.background);
       setUrlDraft(current.image && /^https?:\/\//i.test(current.image) ? current.image : "");
       setProbe(null);
       setEnabled(current.enabled);
@@ -331,6 +339,8 @@ function GameEditor({
       description: description.trim() || undefined,
       ...(image ? { image } : {}),
       ...(thumbnail ? { thumbnail } : {}),
+      ...(gallery.length > 0 ? { thumbnails: gallery } : {}),
+      ...(background ? { background } : {}),
       categoryIds,
       orderFieldSchema: fields,
       enabled,
@@ -350,11 +360,16 @@ function GameEditor({
     setEditorSrc(URL.createObjectURL(file));
   };
 
-  const pickThumbUpload = (file: File) => {
+  const pickThumbUpload = (file: File, target: "thumbnail" | "gallery" | "background" = "thumbnail") => {
     if (!file.type.startsWith("image/")) {
       toast.error("File harus berupa gambar.");
       return;
     }
+    if (target === "gallery" && gallery.length >= 6) {
+      toast.info("Galeri penuh", { description: "Maksimal 6 gambar tambahan per game." });
+      return;
+    }
+    setEditorTarget(target);
     setThumbEditorSrc(URL.createObjectURL(file));
   };
 
@@ -556,6 +571,102 @@ function GameEditor({
             </div>
           </div>
 
+          {/* demo-v2.1: galeri thumbnail tambahan — rail halaman detail game. */}
+          <div className="space-y-1.5">
+            <Label>Galeri gambar (halaman detail · maks 6)</Label>
+            <div className="flex flex-wrap items-start gap-3">
+              {gallery.map((g, i) => (
+                <div key={`${i}-${g.slice(0, 16)}`} className="group relative">
+                  <div className="h-[72px] w-[115px] overflow-hidden rounded-lg border bg-card">
+                    <img src={g} alt={`Galeri ${i + 1}`} className="h-full w-full object-cover" />
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Hapus gambar galeri ${i + 1}`}
+                    onClick={() => setGallery((prev) => prev.filter((_, j) => j !== i))}
+                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                  >
+                    <X aria-hidden="true" className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
+              {gallery.length < 6 ? (
+                <label className="flex h-[72px] w-[115px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary">
+                  <ImagePlus aria-hidden="true" className="h-4 w-4" />
+                  <span className="text-[10px] font-medium">Tambah gambar</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    aria-label="Tambah gambar galeri"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) pickThumbUpload(file, "gallery");
+                    }}
+                  />
+                </label>
+              ) : null}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Gambar galeri tampil berurutan di rail kiri halaman detail — konsisten, tidak berubah-ubah.
+              Thumbnail utama selalu menjadi gambar pertama.
+            </p>
+          </div>
+
+          {/* demo-v2.1: latar seni khas game — halaman detail (subtle). */}
+          <div className="space-y-1.5">
+            <Label>Latar halaman detail (opsional)</Label>
+            <div className="flex flex-wrap items-start gap-4">
+              <div className="relative">
+                <div className="flex h-[64px] w-[160px] items-center justify-center overflow-hidden rounded-xl border bg-card shadow-card">
+                  {background ? (
+                    <img src={background} alt="Latar detail" className="h-full w-full object-cover opacity-80" />
+                  ) : (
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      latar
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="min-w-[220px] flex-1 space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent">
+                    <ImagePlus aria-hidden="true" className="h-3.5 w-3.5" />
+                    {background ? "Ganti latar" : "Unggah latar"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      aria-label="Unggah latar detail game"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (file) pickThumbUpload(file, "background");
+                      }}
+                    />
+                  </label>
+                  {background ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1 text-muted-foreground"
+                      onClick={() => setBackground(undefined)}
+                    >
+                      <X aria-hidden="true" className="h-3.5 w-3.5" />
+                      Hapus latar
+                    </Button>
+                  ) : null}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Latar ditampilkan samar di belakang halaman detail game — jangan terlalu mencolok
+                  agar tidak mengganggu pemesanan.
+                </p>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="g-order">Urutan tampil</Label>
@@ -696,11 +807,23 @@ function GameEditor({
         }}
         src={thumbEditorSrc}
         onApply={(dataUri) => {
-          setThumbnail(dataUri);
-          setThumbUrlDraft("");
-          toast.success("Thumbnail terpasang", {
-            description: "Simpan draft lalu sinkronkan untuk menerapkan.",
-          });
+          if (editorTarget === "gallery") {
+            setGallery((prev) => (prev.length >= 6 ? prev : [...prev, dataUri]));
+            toast.success("Gambar galeri terpasang", {
+              description: "Simpan draft lalu sinkronkan untuk menerapkan.",
+            });
+          } else if (editorTarget === "background") {
+            setBackground(dataUri);
+            toast.success("Latar detail terpasang", {
+              description: "Tampil samar di halaman detail game. Simpan draft lalu sinkronkan.",
+            });
+          } else {
+            setThumbnail(dataUri);
+            setThumbUrlDraft("");
+            toast.success("Thumbnail terpasang", {
+              description: "Simpan draft lalu sinkronkan untuk menerapkan.",
+            });
+          }
         }}
       />
     </Dialog>

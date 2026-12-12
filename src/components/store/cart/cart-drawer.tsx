@@ -307,6 +307,7 @@ function CartDrawerInner({
     const messageItems: CartMessageItem[] = resolved.map((r) => ({
       gameName: r.game.name,
       productName: productTitle(r.product),
+      qty: r.item.qty,
       priceIdr: r.price.price,
       ...(r.price.percentOff > 0
         ? { basePriceIdr: r.price.base, promoTitle: r.price.promoTitle ?? undefined }
@@ -352,8 +353,8 @@ function CartDrawerInner({
       itemCount: snapshot.items.length,
       items: snapshot.items.map((it) => ({
         gameName: it.gameName,
-        productName: it.productName,
-        price: it.priceIdr,
+        productName: it.qty && it.qty > 1 ? `${it.productName} x${it.qty}` : it.productName,
+        price: it.priceIdr * (it.qty ?? 1),
       })),
     });
     clearItems();
@@ -383,8 +384,8 @@ function CartDrawerInner({
             ...(snapshot.voucher ? { voucherCode: snapshot.voucher.code } : {}),
             items: snapshot.items.map((it) => ({
               gameName: it.gameName,
-              productName: it.productName,
-              price: it.priceIdr,
+              productName: it.qty && it.qty > 1 ? `${it.productName} x${it.qty}` : it.productName,
+              price: it.priceIdr * (it.qty ?? 1),
             })),
             total: snapshot.subtotal,
           }),
@@ -827,13 +828,20 @@ function CartConfirmView({
                   </span>
                 ) : null}
                 <PriceTag
-                  value={item.priceIdr}
+                  value={item.priceIdr * (item.qty ?? 1)}
                   size="md"
                   className={item.basePriceIdr && item.basePriceIdr > item.priceIdr ? "text-primary" : undefined}
                 />
               </span>
             </div>
-            <p className="mt-1 text-sm text-foreground/80">{item.productName}</p>
+            <p className="mt-1 text-sm text-foreground/80">
+              {item.productName}
+              {item.qty && item.qty > 1 ? (
+                <span className="ml-1.5 rounded-full bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular text-primary">
+                  {item.qty}x
+                </span>
+              ) : null}
+            </p>
             {item.basePriceIdr && item.basePriceIdr > item.priceIdr && item.promoTitle ? (
               <p className="mt-0.5 text-[11px] font-medium text-primary">
                 Promo {item.promoTitle} aktif — hemat {formatIdr(item.basePriceIdr - item.priceIdr)}

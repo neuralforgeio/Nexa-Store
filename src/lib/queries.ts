@@ -49,6 +49,8 @@ export type PublicCatalog = {
     description: string | null;
     image: string | null;
     thumbnail: string | null;
+    thumbnails: string[];
+    background: string | null;
     orderFields: OrderField[];
     productCount: number;
     categoryIds: string[];

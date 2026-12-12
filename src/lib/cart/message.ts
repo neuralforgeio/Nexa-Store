@@ -35,6 +35,8 @@ export type CartMessageItem = {
   gameName: string;
   /** Full product title, e.g. "1000 + 50 Valorant Points". */
   productName: string;
+  /** demo-v2: jumlah dipesan (>=1). */
+  qty?: number;
   priceIdr: number;
   /** Harga sebelum promo — hadir hanya saat diskon aktif. */
   basePriceIdr?: number;
@@ -59,12 +61,15 @@ export function buildCartWhatsAppMessage(input: {
     const rows: string[] = [];
     rows.push(`${i + 1}. ${item.gameName.toUpperCase()}`);
     rows.push(`Produk: ${item.productName}`);
+    const qty = item.qty && item.qty > 1 ? item.qty : 1;
+    if (qty > 1) rows.push(`Jumlah: ${qty}x`);
     if (item.basePriceIdr && item.basePriceIdr > item.priceIdr) {
       const promoLabel = item.promoTitle ? ` (promo ${item.promoTitle})` : "";
       rows.push(`Harga: ${formatIdr(item.priceIdr)}${promoLabel} — normal ${formatIdr(item.basePriceIdr)}`);
     } else {
       rows.push(`Harga: ${formatIdr(item.priceIdr)}`);
     }
+    if (qty > 1) rows.push(`Subtotal: ${formatIdr(item.priceIdr * qty)}`);
     rows.push(`Nama: ${item.recipient.customerName.trim() || "—"}`);
     for (const f of item.orderFields) {
       const value = (item.recipient.fields[f.key] ?? "").trim();

@@ -13,7 +13,7 @@ import { formatIdr } from "@/lib/format/idr";
 import { useCartStore } from "@/lib/cart/store";
 import { validateRecipient } from "@/lib/cart/validate";
 import type { ResolvedCartItem } from "@/lib/cart/resolve";
-import { AlertCircle, Check, ChevronDown, Trash2 } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Trash2, Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,6 +37,7 @@ export function CartItemCard({
   const { item, game, product, price } = resolved;
   const updateRecipient = useCartStore((s) => s.updateRecipient);
   const removeItem = useCartStore((s) => s.removeItem);
+  const updateQty = useCartStore((s) => s.updateQty);
   const reducedMotion = useReducedMotion();
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const errorRef = useRef<HTMLInputElement | null>(null);
@@ -106,6 +107,14 @@ export function CartItemCard({
           ) : (
             <PriceTag value={product.priceIdr} size="md" className="mt-1" />
           )}
+          {item.qty > 1 ? (
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              {item.qty}x · subtotal{" "}
+              <span className="font-mono font-semibold tabular text-foreground">
+                {formatIdr(price.price * item.qty)}
+              </span>
+            </p>
+          ) : null}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <button
@@ -116,6 +125,30 @@ export function CartItemCard({
           >
             <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
           </button>
+          {/* demo-v2: stepper jumlah pesanan. */}
+          <div className="flex items-center rounded-lg border border-border bg-card">
+            <button
+              type="button"
+              aria-label={`Kurangi jumlah ${productTitle(product)}`}
+              disabled={item.qty <= 1}
+              onClick={() => updateQty(item.id, item.qty - 1)}
+              className="flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <Minus aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
+            <span className="min-w-6 text-center font-mono text-xs font-bold tabular">
+              {item.qty}
+            </span>
+            <button
+              type="button"
+              aria-label={`Tambah jumlah ${productTitle(product)}`}
+              disabled={item.qty >= 99}
+              onClick={() => updateQty(item.id, item.qty + 1)}
+              className="flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </div>
 

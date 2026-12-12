@@ -35,6 +35,7 @@ import {
   testimonialsFileSchema,
   vouchersFileSchema,
 } from "./schema";
+import { pollsFileSchema } from "@/lib/polls/schema";
 import type { AnalyticsFile } from "./types";
 import type { BannersFile, ChatFile, PromosFile, SchedulesFile } from "./schema";
 
@@ -62,7 +63,8 @@ export type FeatureKey =
   | "push-subs"
   | "bot-brain"
   | "testimonials"
-  | "vouchers";
+  | "vouchers"
+  | "polls";
 
 const FILES: Record<FeatureKey, string> = {
   promos: "data/store/promos.json",
@@ -77,6 +79,7 @@ const FILES: Record<FeatureKey, string> = {
   "bot-brain": "data/store/bot-brain.json",
   testimonials: "data/store/testimonials.json",
   vouchers: "data/store/vouchers.json",
+  polls: "data/store/polls.json",
 };
 
 /**
@@ -109,6 +112,7 @@ const READ_TTL_MS: Record<FeatureKey, number> = {
   schedules: 15_000,
   testimonials: 15_000,
   vouchers: 15_000,
+  polls: 5_000,
 };
 
 /**
@@ -313,7 +317,9 @@ function validate(key: FeatureKey, raw: string): void {
                         ? testimonialsFileSchema.safeParse(data)
                         : key === "vouchers"
                           ? vouchersFileSchema.safeParse(data)
-                          : analyticsFileSchema.safeParse(data);
+                          : key === "polls"
+                            ? pollsFileSchema.safeParse(data)
+                            : analyticsFileSchema.safeParse(data);
   if (!check.success) {
     const issue = check.error?.issues?.[0];
     throw new FeatureStoreError(

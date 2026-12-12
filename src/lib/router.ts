@@ -35,7 +35,8 @@ export type AdminSection =
   | "testimoni"
   | "chat"
   | "reports"
-  | "push";
+  | "push"
+  | "polling";
 
 export type DeveloperSection =
   | "dashboard"
@@ -45,6 +46,7 @@ export type DeveloperSection =
   | "data"
   | "diagnostics"
   | "deployment"
+  | "polling"
   | "chat"
   | "promo"
   | "voucher"
@@ -54,7 +56,7 @@ export type DeveloperSection =
   | "schedule"
   | "ai";
 
-const ADMIN_SECTIONS: AdminSection[] = ["dashboard", "games", "categories", "products", "orders", "settings", "checkout", "promo", "voucher", "banner", "testimoni", "chat", "reports", "push"];
+const ADMIN_SECTIONS: AdminSection[] = ["dashboard", "games", "categories", "products", "orders", "settings", "checkout", "promo", "voucher", "banner", "testimoni", "chat", "reports", "push", "polling"];
 const DEVELOPER_SECTIONS: DeveloperSection[] = [
   "dashboard",
   "access",
@@ -66,6 +68,7 @@ const DEVELOPER_SECTIONS: DeveloperSection[] = [
   "chat",
   "analytics",
   "schedule",
+  "polling",
   "git",
   "data",
   "diagnostics",

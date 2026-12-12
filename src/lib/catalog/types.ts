@@ -24,6 +24,10 @@ export type Game = {
   image?: string;
   /** demo-v2: thumbnail art landscape (URL http(s) / data URI) untuk kartu game & featured offers. */
   thumbnail?: string;
+  /** demo-v2.1: galeri thumbnail tambahan (max 6) — rail detail game; thumbnail utama tetap yang pertama. */
+  thumbnails?: string[];
+  /** demo-v2.1: latar seni khas game untuk halaman detail (subtle, dikendalikan admin). */
+  background?: string;
   categoryIds: string[];
   orderFieldSchema: OrderField[];
   enabled: boolean;

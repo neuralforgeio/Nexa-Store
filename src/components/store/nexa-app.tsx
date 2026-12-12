@@ -34,6 +34,8 @@ import { AdminSettings } from "@/components/admin/admin-settings";
 import { AdminCheckout } from "@/components/admin/admin-checkout";
 // v1.25.0: panel Notifikasi — perangkat push admin/developer + blast promo.
 import { AdminPush } from "@/components/admin/admin-push";
+// demo-v2.2: panel Polling — buat poll, hasil live, riwayat.
+import { AdminPolling } from "@/components/admin/admin-polling";
 import { DevDashboard } from "@/components/developer/dev-dashboard";
 import { DevAccess } from "@/components/developer/dev-access";
 import { DevControl } from "@/components/developer/dev-control";
@@ -368,6 +370,14 @@ function AdminSectionView({
           <AdminPush />
         </SectionBoundary>
       );
+    // Polling (demo-v2.2) — toast polling storefront + riwayat hasil;
+    // izin dikontrol capability polls.manage (Admin + Developer).
+    case "polling":
+      return (
+        <SectionBoundary name="admin:polling">
+          <AdminPolling />
+        </SectionBoundary>
+      );
     case "settings":
       return (
         <SectionBoundary name="admin:settings">
@@ -518,6 +528,12 @@ function DeveloperSectionView({ section, onNavigate }: { section: DeveloperSecti
       return (
         <SectionBoundary name="dev:ai">
           <DevAi />
+        </SectionBoundary>
+      );
+    case "polling":
+      return (
+        <SectionBoundary name="dev:polling">
+          <AdminPolling />
         </SectionBoundary>
       );
   }

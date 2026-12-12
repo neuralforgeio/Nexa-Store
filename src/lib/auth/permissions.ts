@@ -39,7 +39,9 @@ export type Capability =
   /** v1.25.0: kelola perangkat push admin + blast promo (panel Notifikasi). */
   | "push.manage"
   /** v1.26.0: kelola voucher kode diskon (panel Voucher). */
-  | "vouchers.manage";
+  | "vouchers.manage"
+  /** demo-v2.2: kelola polling storefront (panel Polling). */
+  | "polls.manage";
 
 const ADMIN_CAPABILITIES = new Set<Capability>([
   "storefront.view",
@@ -63,6 +65,7 @@ const ADMIN_CAPABILITIES = new Set<Capability>([
   "orders.manage",
   "push.manage",
   "vouchers.manage",
+  "polls.manage",
 ]);
 
 const DEVELOPER_CAPABILITIES = new Set<Capability>([

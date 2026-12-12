@@ -20,8 +20,21 @@ import { useCatalog, type PublicCatalog } from "@/lib/queries";
 import type { Product } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { formatIdr } from "@/lib/format/idr";
-import { ArrowRight, ChevronRight, Coins, Search, SearchX, Star } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronRight,
+  Coins,
+  Minus,
+  Plus,
+  Search,
+  SearchX,
+  ShoppingCart,
+  Star,
+  Zap,
+} from "lucide-react";
 import { toast } from "sonner";
+import { MAX_CART_ITEMS, MAX_CART_QTY } from "@/lib/cart/types";
+import { useCartStore } from "@/lib/cart/store";
 
 type OrderTarget = { product: Product; game: PublicCatalog["games"][number] } | null;
 type SortMode = "default" | "asc" | "desc";
@@ -42,7 +55,10 @@ export function GameDetailView({ slug }: { slug: string }) {
   const [orderTarget, setOrderTarget] = useState<OrderTarget>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
+  const [qty, setQty] = useState(1);
+  const [activeArt, setActiveArt] = useState(0);
   const reducedMotion = useReducedMotion();
+  const addItem = useCartStore((s) => s.addItem);
 
   const game = useMemo(() => data?.games.find((g) => g.slug === slug) ?? null, [data, slug]);
 
@@ -121,7 +137,11 @@ export function GameDetailView({ slug }: { slug: string }) {
 
   const maintenance = data.store.maintenanceMode;
   const orderFields = game.orderFields ?? [];
-  const mainArt = game.thumbnail ?? null;
+  // Galeri: thumbnail utama + galeri tambahan (konsisten, tanpa duplikat).
+  const gallery = Array.from(
+    new Set([game.thumbnail, ...(game.thumbnails ?? [])].filter((v): v is string => Boolean(v)))
+  );
+  const mainArt = gallery[Math.min(activeArt, gallery.length - 1)] ?? null;
 
   const buySelected = () => {
     if (!selected) return;
@@ -134,8 +154,45 @@ export function GameDetailView({ slug }: { slug: string }) {
     setOrderTarget({ product: selected, game });
   };
 
+  const addToCart = () => {
+    if (!selected) return;
+    if (maintenance) {
+      toast.info("Pemesanan sedang ditutup", {
+        description: data.store.maintenanceMessage || "Store dalam mode perbaikan.",
+      });
+      return;
+    }
+    const result = addItem(selected.id, game.id, qty);
+    if (!result.ok) {
+      toast.info("Keranjang sudah penuh", {
+        description: `Maksimal ${MAX_CART_ITEMS} item per pesanan. Hapus salah satu untuk menambah yang lain.`,
+      });
+      return;
+    }
+    toast.success("Masuk keranjang", {
+      description: `${selected.denomination} ${selected.name} x${qty} — buka keranjang di menu atas.`,
+    });
+  };
+
   return (
-    <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
+    <main
+      id="main"
+      className="relative mx-auto w-full max-w-[1400px] overflow-hidden px-4 pb-20 pt-6 sm:px-6 sm:pt-8"
+    >
+      {/* Latar seni khas game — halus, tidak mengganggu pemesanan. */}
+      {game.background ? (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-cover bg-center opacity-[0.16]"
+            style={{ backgroundImage: `url("${game.background}")` }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-gradient-to-b from-background/40 via-background/70 to-background"
+          />
+        </>
+      ) : null}
       {/* Breadcrumb ala mockup: Home › Game › {nama}. */}
       <motion.nav
         aria-label="Breadcrumb"
@@ -164,39 +221,58 @@ export function GameDetailView({ slug }: { slug: string }) {
           initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: "easeOut" }}
-          className="flex gap-3"
+          className="flex self-start gap-3"
         >
           {/* Rail thumbnail kecil — varian nominal terpilih disorot. */}
-          <div className="hidden w-16 shrink-0 flex-col gap-2.5 sm:flex" aria-hidden="true">
-            {sortedByOrder.slice(0, 4).map((p) => (
+          <div className="hidden w-20 shrink-0 flex-col gap-2.5 sm:flex">
+            {gallery.map((art, i) => (
               <button
-                key={p.id}
+                key={`${i}-${art.slice(0, 24)}`}
                 type="button"
-                onClick={() => setSelectedId(p.id)}
+                onClick={() => setActiveArt(i)}
+                aria-label={`Lihat gambar ${i + 1}`}
+                aria-pressed={i === Math.min(activeArt, gallery.length - 1)}
                 className={cn(
-                  "flex aspect-square items-center justify-center overflow-hidden rounded-xl border transition-all duration-200",
-                  p.id === selected?.id
+                  "flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border transition-all duration-200",
+                  i === Math.min(activeArt, gallery.length - 1)
                     ? "border-primary bg-primary/12 shadow-[0_0_16px_-6px_rgba(245,179,1,0.55)]"
                     : "border-border bg-card hover:border-primary/40"
                 )}
               >
-                {mainArt ? (
-                  <img src={mainArt} alt="" className="h-full w-full object-cover" draggable={false} />
+                {art ? (
+                  <img src={art} alt="" className="h-full w-full object-cover" draggable={false} />
                 ) : (
                   <GameMark name={game.name} image={game.image} size="sm" className="h-9 w-9 rounded-lg" />
                 )}
               </button>
             ))}
+            {gallery.length === 0
+              ? [0, 1, 2, 3].map((i) => (
+                  <span
+                    key={i}
+                    className="flex aspect-[3/4] items-center justify-center rounded-xl border border-border bg-card"
+                  >
+                    <GameMark name={game.name} image={game.image} size="sm" className="h-9 w-9 rounded-lg" />
+                  </span>
+                ))
+              : null}
           </div>
 
           <div className="relative flex-1 overflow-hidden rounded-2xl border border-border shadow-card">
             {mainArt ? (
-              <img
-                src={mainArt}
-                alt={`Art ${game.name}`}
-                className="aspect-[4/3] w-full object-cover"
-                draggable={false}
-              />
+              <button
+                type="button"
+                onClick={() => setActiveArt((a) => (gallery.length > 1 ? (a + 1) % gallery.length : a))}
+                aria-label="Ganti gambar galeri"
+                className="block w-full cursor-zoom-in"
+              >
+                <img
+                  src={mainArt}
+                  alt={`Art ${game.name}`}
+                  className="aspect-[4/3] w-full object-cover"
+                  draggable={false}
+                />
+              </button>
             ) : (
               <div className="flex aspect-[4/3] w-full items-center justify-center bg-gradient-to-br from-[#1c2334] via-[#151b29] to-[#101522]">
                 <GameMark name={game.name} image={game.image} size="xl" className="h-24 w-24 rounded-3xl" />
@@ -283,16 +359,56 @@ export function GameDetailView({ slug }: { slug: string }) {
                 })}
               </div>
 
-              {/* CTA utama — Beli Sekarang. */}
-              <Button
-                size="lg"
-                onClick={buySelected}
-                disabled={maintenance}
-                className="mt-5 h-12 w-full gap-2 rounded-xl text-[15px] font-bold text-primary-foreground shadow-[0_10px_30px_-10px_rgba(245,179,1,0.65)] hover:shadow-[0_12px_38px_-10px_rgba(245,179,1,0.8)]"
-              >
-                Beli Sekarang
-                <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </Button>
+              {/* Jumlah pesanan + aksi: keranjang / beli instan. */}
+              <div className="mt-5 flex items-center gap-3">
+                <p className="text-sm font-semibold">Jumlah</p>
+                <div className="flex items-center rounded-xl border border-border bg-[#101a30]">
+                  <button
+                    type="button"
+                    aria-label="Kurangi jumlah"
+                    disabled={qty <= 1}
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    className="flex h-11 w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <Minus aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                  <span className="min-w-10 text-center font-mono text-sm font-bold tabular">{qty}</span>
+                  <button
+                    type="button"
+                    aria-label="Tambah jumlah"
+                    disabled={qty >= MAX_CART_QTY}
+                    onClick={() => setQty((q) => Math.min(MAX_CART_QTY, q + 1))}
+                    className="flex h-11 w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <Plus aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </div>
+                <p className="ml-auto font-mono text-sm font-semibold tabular text-muted-foreground">
+                  {selected ? formatIdr(selected.priceIdr * qty) : null}
+                </p>
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={addToCart}
+                  disabled={maintenance}
+                  className="h-12 gap-2 rounded-xl border-primary/45 bg-primary/10 text-[14px] font-bold text-primary hover:bg-primary/20"
+                >
+                  <ShoppingCart aria-hidden="true" className="h-4 w-4" />
+                  Masukkan Keranjang
+                </Button>
+                <Button
+                  size="lg"
+                  onClick={buySelected}
+                  disabled={maintenance}
+                  className="h-12 gap-2 rounded-xl text-[15px] font-bold text-primary-foreground shadow-[0_10px_30px_-10px_rgba(245,179,1,0.65)] hover:shadow-[0_12px_38px_-10px_rgba(245,179,1,0.8)]"
+                >
+                  <Zap aria-hidden="true" className="h-4 w-4" />
+                  Beli Instan
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Button>
+              </div>
             </>
           ) : null}
 
@@ -447,6 +563,7 @@ export function GameDetailView({ slug }: { slug: string }) {
         store={data.store}
         template={data.checkoutTemplate}
         initialFieldValues={fieldValues}
+        quantity={orderTarget?.product?.id === selected?.id ? qty : 1}
         open={orderTarget !== null}
         onOpenChange={(open) => {
           if (!open) setOrderTarget(null);

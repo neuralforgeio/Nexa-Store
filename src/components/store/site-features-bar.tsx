@@ -9,6 +9,7 @@ import { bestGlobalPromo, countdownParts } from "@/lib/promo/pricing";
 import { RouteLink } from "@/components/shared/route-link";
 import type { BannerSeverity } from "@/lib/site-features/types";
 import { cn } from "@/lib/utils";
+import { PollToast } from "@/components/store/poll-toast";
 
 /**
  * Site-features toasts (v1.16.0) — promo aktif + pengumuman tampil sebagai
@@ -103,7 +104,9 @@ export function SiteFeaturesBar() {
     [data?.banners, mounted, hidden]
   );
 
-  if (!mounted || (!promoVisible && banners.length === 0)) return null;
+  // Polling (demo-v2.2) ikut tumpukan toast — jadi portal tetap hidup walau
+  // tidak ada banner/promo aktif.
+  if (!mounted) return null;
 
   const dismiss = (key: string) => {
     markDismissed(key);
@@ -116,6 +119,7 @@ export function SiteFeaturesBar() {
       className="pointer-events-none fixed inset-x-0 top-24 z-40 flex flex-col items-center gap-2 px-3"
     >
       <AnimatePresence initial={false}>
+        <PollToast />
         {promoVisible && promo && promoKey ? (
           <PromoToast
             key={promoKey}
