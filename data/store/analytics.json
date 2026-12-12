@@ -611,10 +611,10 @@
       }
     },
     "2026-12-12": {
-      "views": 58,
+      "views": 59,
       "uniques": 9,
       "byPath": {
-        "/": 26,
+        "/": 27,
         "/games/free-fire": 4,
         "/login": 6,
         "/games/roblox": 2,
@@ -627,16 +627,17 @@
         "/testimoni": 1
       },
       "byReferrer": {
-        "langsung": 56,
+        "langsung": 57,
         "vercel.com": 2
       },
       "byDevice": {
-        "desktop": 47,
+        "desktop": 48,
         "mobile": 11
       },
       "events": {
         "order_click": 2,
-        "order_track": 2
+        "order_track": 2,
+        "chat_open": 1
       }
     }
   },
@@ -734,7 +735,6 @@
     "becb80dd0c11c9a2218a50d8": "2026-12-12"
   },
   "recent": [
-    1792749505417,
     1792762120762,
     1792762120762,
     1792772780181,
@@ -1133,6 +1133,7 @@
     1797074645250,
     1797074645250,
     1797074645250,
-    1797074645250
+    1797074645250,
+    1797074795664
   ]
 }
