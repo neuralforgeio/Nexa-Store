@@ -82,7 +82,7 @@ export function SiteFooter() {
             </p>
             <ul className="mt-3.5 space-y-2.5 text-[13px]">
               {[
-                { href: "/games", label: "Shop" },
+                { href: "/games", label: "Game" },
                 { href: "/track", label: "Lacak Pesanan" },
                 { href: "/testimoni", label: "Testimoni" },
                 { href: "/reports", label: "Laporan" },

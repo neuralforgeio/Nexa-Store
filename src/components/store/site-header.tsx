@@ -14,23 +14,23 @@ import { useAppRoute, type Route } from "@/lib/router";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { cn } from "@/lib/utils";
-import { ChevronRight, CircleUserRound, Gamepad2, Heart, LifeBuoy, Menu, PackageSearch, Quote, ScanBarcode, ShoppingCart, X } from "lucide-react";
+import { ChevronRight, CircleUserRound, Gamepad2, Heart, LifeBuoy, Menu, PackageSearch, Quote, ScanBarcode, Search, ShoppingCart, X } from "lucide-react";
 
 /**
- * demo-v2 navbar — mockup: hexagon logo + wordmark kiri, tautan teks di tengah
- * (Shop · Lacak Pesanan · Testimoni · Laporan · Bantuan), deretan ikon utilitas
- * di kanan (pindai, wishlist, keranjang dengan titik amber). Mobile: drawer
- * kanan + bottom tab bar (lihat mobile-tab-bar.tsx).
+ * demo-v2.6 navbar — referensi V2: hexagon logo + wordmark kiri, tautan teks
+ * (Game · Lacak Pesanan · Testimoni · Laporan · Bantuan), kolom cari game,
+ * deretan ikon utilitas di kanan (pindai, wishlist, keranjang, akun).
+ * Mobile: drawer kanan + bottom tab bar (lihat mobile-tab-bar.tsx).
  */
 const NAV_LINKS = [
-  { href: "/games", label: "Shop", Icon: Gamepad2 },
+  { href: "/games", label: "Game", Icon: Gamepad2 },
   { href: "/track", label: "Lacak Pesanan", Icon: PackageSearch },
   { href: "/testimoni", label: "Testimoni", Icon: Quote },
   { href: "/reports", label: "Laporan", Icon: LifeBuoy },
   { href: "/help", label: "Bantuan", Icon: PackageSearch },
 ] as const;
 
-/** Section aktif untuk indikator nav — halaman detail game tetap menyorot "Shop". */
+/** Section aktif untuk indikator nav — halaman detail game tetap menyorot "Game". */
 function activeNavHref(view: Route["view"]): (typeof NAV_LINKS)[number]["href"] | null {
   switch (view) {
     case "games":
@@ -52,8 +52,9 @@ function activeNavHref(view: Route["view"]): (typeof NAV_LINKS)[number]["href"] 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const reducedMotion = useReducedMotion();
-  const [route] = useAppRoute();
+  const [route, navigate] = useAppRoute();
   const activeHref = activeNavHref(route.view);
   const { data } = useCatalog();
   const storeName = data?.store.name ?? "Nexa Store";
@@ -115,9 +116,9 @@ export function SiteHeader() {
           </span>
         </RouteLink>
 
-        {/* Tautan tengah — tautan teks polos ala mockup, aktif = amber. */}
-        <nav aria-label="Navigasi utama" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
-          <ul className="flex items-center gap-8">
+        {/* Tautan — in-flow setelah logo ala referensi V2, aktif = amber. */}
+        <nav aria-label="Navigasi utama" className="ml-6 hidden lg:block">
+          <ul className="flex items-center gap-7">
             {NAV_LINKS.map(({ href, label }) => {
               const active = activeHref === href;
               return (
@@ -126,10 +127,10 @@ export function SiteHeader() {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative rounded-md py-1.5 text-[13px] font-medium transition-colors duration-200",
+                      "relative rounded-md py-1.5 text-[13px] font-semibold transition-colors duration-200",
                       "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                       active
-                        ? "text-foreground"
+                        ? "text-primary"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -150,6 +151,31 @@ export function SiteHeader() {
         </nav>
 
         <nav aria-label="Utilitas" className="ml-auto flex items-center gap-1">
+          {/* Cari game — kolom pencarian navbar ala referensi V2 (desktop). */}
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = searchTerm.trim();
+              navigate(q ? `/games?q=${encodeURIComponent(q)}` : "/games");
+              setSearchTerm("");
+            }}
+            className="relative mr-2 hidden w-52 xl:block"
+          >
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Cari game…"
+              aria-label="Cari game di katalog"
+              className="h-9 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary/50 focus-visible:outline-none"
+            />
+          </form>
+
           {/* Pindai barcode pesanan — selalu tampil, termasuk ponsel. */}
           <Button
             variant="ghost"

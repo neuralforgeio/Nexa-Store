@@ -21,17 +21,17 @@ import { useCatalog, type PublicCatalog } from "@/lib/queries";
 import type { Product } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { formatIdr } from "@/lib/format/idr";
-import { normalizeBuyerWhatsApp, prettyWa, readStoredWa } from "@/lib/format/phone";
+import { prettyWa, readStoredWa } from "@/lib/format/phone";
 import {
   ArrowRight,
   ChevronRight,
   Coins,
+  Gamepad2,
   Minus,
   Plus,
   Search,
   SearchX,
   ShoppingCart,
-  Star,
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -307,13 +307,17 @@ export function GameDetailView({ slug }: { slug: string }) {
           </div>
         </motion.div>
 
-        {/* Info produk. */}
+        {/* Info produk — ala referensi V2: badge, judul, info nyata. */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.06, ease: "easeOut" }}
         >
-          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-[30px]">
+          <span className="pill-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
+            <Gamepad2 aria-hidden="true" className="h-3 w-3" />
+            Detail Game
+          </span>
+          <h1 className="mt-3 text-[26px] font-extrabold leading-tight tracking-tight sm:text-[30px]">
             {game.name}
             {selected ? (
               <span className="mt-1 block text-lg font-bold text-foreground/90">
@@ -322,15 +326,12 @@ export function GameDetailView({ slug }: { slug: string }) {
             ) : null}
           </h1>
 
-          {/* Baris rating — bintang emas + info nyata. */}
+          {/* Baris info nyata — tanpa rating rekaan (aturan referensi V2). */}
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-            <span className="flex items-center gap-0.5" aria-hidden="true">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="h-4 w-4 fill-[#f5b301] text-[#f5b301]" />
-              ))}
-            </span>
+            <Zap aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
             <span>
-              4.9 ({game.productCount} nominal tersedia · Proses Instan)
+              {game.productCount} pilihan nominal tersedia · Proses Instan lewat
+              WhatsApp
             </span>
           </div>
 

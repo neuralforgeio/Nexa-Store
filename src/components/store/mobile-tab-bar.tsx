@@ -6,13 +6,13 @@ import { cn } from "@/lib/utils";
 import { CircleUserRound, Gamepad2, Home, PackageSearch } from "lucide-react";
 
 /**
- * demo-v2 bottom tab bar (mobile only) — mockup: 4 tab (Home · Shop ·
+ * demo-v2 bottom tab bar (mobile only) — referensi: 4 tab (Home · Game ·
  * Pesanan · Akun) dengan indikator amber pada tab aktif. Akun → halaman
  * masuk dashboard; toko WhatsApp-centric tanpa akun pelanggan.
  */
 const TABS = [
   { href: "/", label: "Home", Icon: Home, match: (v: Route["view"]) => v === "home" },
-  { href: "/games", label: "Shop", Icon: Gamepad2, match: (v: Route["view"]) => v === "games" || v === "game" },
+  { href: "/games", label: "Game", Icon: Gamepad2, match: (v: Route["view"]) => v === "games" || v === "game" },
   { href: "/track", label: "Pesanan", Icon: PackageSearch, match: (v: Route["view"]) => v === "track" },
   { href: "/login", label: "Akun", Icon: CircleUserRound, match: (v: Route["view"]) => v === "login" },
 ] as const;

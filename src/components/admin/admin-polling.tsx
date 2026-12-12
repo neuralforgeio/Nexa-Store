@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/api-client";
@@ -26,16 +26,16 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
-import { formatIdr } from "@/lib/format/idr";
 import { POLL_DURATIONS, POLL_MAX_OPTIONS, type PublicPoll } from "@/lib/polls/schema";
-import { Check, ImagePlus, Link2, Loader2, Trash2, Video, X } from "lucide-react";
+import { Ban, Check, ImagePlus, Link2, Loader2, Trash2, Video, X } from "lucide-react";
 
 /**
- * Konsol Polling (demo-v2.2) — admin & developer:
+ * Konsol Polling (demo-v2.6) — admin & developer:
  * - Buat poll: pertanyaan, pilihan A-E, media gambar/video opsional,
  *   durasi (menit … maks 3 minggu).
- * - Poll berjalan: hasil live (persen per pilihan) + hitung mundur.
- * - Riwayat: poll selesai (terkunci) — hapus satu atau semua.
+ * - Poll berjalan: hasil live + hitung mundur — bisa DIBATALKAN (hapus
+ *   permanen, tidak masuk riwayat).
+ * - Riwayat: poll selesai — hapus satu atau semua, hilang selamanya.
  */
 
 const MAX_IMAGE_MB = 2.5;
@@ -94,6 +94,7 @@ export function AdminPolling() {
   const [duration, setDuration] = useState<string>("1440");
   const [deleteTarget, setDeleteTarget] = useState<AdminPoll | null>(null);
   const [deleteAll, setDeleteAll] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<AdminPoll | null>(null);
   const imgRef = useRef<HTMLInputElement>(null);
   const vidRef = useRef<HTMLInputElement>(null);
 
@@ -135,13 +136,22 @@ export function AdminPolling() {
   const remove = useMutation({
     mutationFn: async (target: { id?: string; all?: boolean }) => {
       const qs = target.all ? "?all=1" : `?id=${encodeURIComponent(target.id ?? "")}`;
-      const res = await api.delete<{ removed: number }>(`/api/polls/admin${qs}`);
+      const res = await api.delete<{ removed: number; cancelled: boolean }>(`/api/polls/admin${qs}`);
       return res;
     },
     onSuccess: (res) => {
-      toast.success(`${res.removed} riwayat polling dihapus`);
+      if (res.cancelled) {
+        toast.success("Polling dibatalkan & dihapus", {
+          description: "Polling dihapus permanen dan tidak masuk riwayat.",
+        });
+      } else {
+        toast.success(
+          res.removed > 1 ? `${res.removed} riwayat polling dihapus selamanya` : "Riwayat polling dihapus selamanya"
+        );
+      }
       setDeleteTarget(null);
       setDeleteAll(false);
+      setCancelTarget(null);
       void queryClient.invalidateQueries({ queryKey: ["admin-polls"] });
     },
     onError: (e) => toast.error("Gagal menghapus", { description: (e as Error).message }),
@@ -360,9 +370,12 @@ export function AdminPolling() {
         </div>
       </section>
 
-      {/* Poll berjalan. */}
+      {/* Poll berjalan — bisa dibatalkan (hapus permanen, tanpa riwayat). */}
       <section className="rounded-xl border bg-card p-4 shadow-card sm:p-5">
         <h2 className="text-base font-bold">Polling Berjalan</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Batalkan polling yang berjalan — polling dihapus permanen dan tidak masuk riwayat.
+        </p>
         {isPending ? (
           <p className="mt-3 text-sm text-muted-foreground">Memuat…</p>
         ) : active.length === 0 ? (
@@ -370,7 +383,7 @@ export function AdminPolling() {
         ) : (
           <div className="mt-3 space-y-4">
             {active.map((p) => (
-              <PollResult key={p.id} poll={p} />
+              <PollResult key={p.id} poll={p} onCancel={() => setCancelTarget(p)} />
             ))}
           </div>
         )}
@@ -382,7 +395,7 @@ export function AdminPolling() {
           <div>
             <h2 className="text-base font-bold">Riwayat Polling</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Polling yang sudah berakhir terkunci — hasilnya tersimpan di sini.
+              Polling yang sudah berakhir — dihapus berarti hilang selamanya.
             </p>
           </div>
           {history.length > 0 ? (
@@ -408,13 +421,35 @@ export function AdminPolling() {
         )}
       </section>
 
+      {/* Konfirmasi batalkan poll berjalan — hapus permanen, tanpa riwayat. */}
+      <AlertDialog open={cancelTarget !== null} onOpenChange={(v) => !v && setCancelTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Batalkan polling ini?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{cancelTarget?.question}” akan dihapus permanen beserta seluruh suaranya dan
+              tidak masuk riwayat polling.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Biarkan berjalan</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-white hover:bg-destructive/90"
+              onClick={() => cancelTarget && remove.mutate({ id: cancelTarget.id })}
+            >
+              Batalkan &amp; hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Konfirmasi hapus satu. */}
       <AlertDialog open={deleteTarget !== null} onOpenChange={(v) => !v && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Hapus riwayat polling ini?</AlertDialogTitle>
             <AlertDialogDescription>
-              “{deleteTarget?.question}” — hasilnya akan dihapus permanen.
+              “{deleteTarget?.question}” — hasilnya akan dihapus permanen dan hilang selamanya.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -453,7 +488,15 @@ export function AdminPolling() {
   );
 }
 
-function PollResult({ poll, onDelete }: { poll: AdminPoll; onDelete?: () => void }) {
+function PollResult({
+  poll,
+  onDelete,
+  onCancel,
+}: {
+  poll: AdminPoll;
+  onDelete?: () => void;
+  onCancel?: () => void;
+}) {
   return (
     <div className="rounded-xl border bg-background/50 p-4">
       <div className="flex items-start justify-between gap-3">
@@ -461,9 +504,20 @@ function PollResult({ poll, onDelete }: { poll: AdminPoll; onDelete?: () => void
           <p className="text-sm font-bold leading-snug">{poll.question}</p>
           <p className="mt-1 font-mono text-[11px] tabular text-muted-foreground">
             {formatWib(poll.createdAt)} → {formatWib(poll.endsAt)}
-            {!poll.ended ? ` · ${formatRemaining(poll.endsAt)}` : " · selesai (terkunci)"}
+            {!poll.ended ? ` · ${formatRemaining(poll.endsAt)}` : " · selesai"}
           </p>
         </div>
+        {onCancel ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0 gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={onCancel}
+          >
+            <Ban className="h-3.5 w-3.5" />
+            Batalkan &amp; hapus
+          </Button>
+        ) : null}
         {onDelete ? (
           <Button
             variant="ghost"

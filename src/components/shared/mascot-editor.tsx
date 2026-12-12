@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useSettingsBundle, useSettingsMutation } from "@/lib/queries";
-import { HeroMascotFigure, DEFAULT_MASCOT } from "@/components/store/hero-mascot";
+import { HeroMascotFigure, HeroMascotStanding, DEFAULT_MASCOT } from "@/components/store/hero-mascot";
 import { compressImageToDataUri, ImageTooLargeError, UnsupportedImageError } from "@/lib/image-compress";
 import type { HeroMascot } from "@/lib/catalog/types";
 import { ApiError } from "@/lib/api-client";
@@ -54,15 +54,15 @@ function clamp(v: number, min: number, max: number): number {
 /** Pratinjau mini hero homepage — miniatur dari home-view (skala tetap). */
 function HeroPreview({ mascot, storeName }: { mascot: HeroMascot; storeName: string }) {
   return (
-    <div className="bg-hero-facets relative w-full overflow-hidden rounded-2xl border border-border/80">
+    <div className="bg-hero-facets relative h-44 w-full overflow-hidden rounded-2xl border border-border/80">
       {mascot.enabled ? (
         <div
           aria-hidden="true"
-          className="mascot-halo pointer-events-none absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ left: `${mascot.heroX}%`, top: "50%" }}
+          className="mascot-halo pointer-events-none absolute h-28 w-28 -translate-x-1/2 rounded-full"
+          style={{ left: `${mascot.heroX}%`, bottom: "18%" }}
         />
       ) : null}
-      <div className="relative flex items-center gap-3 px-4 py-4">
+      <div className="relative flex h-full items-center gap-3 px-4">
         <div className="min-w-0 flex-1">
           <span className="pill-amber inline-block rounded-full px-2 py-0.5 text-[8px] font-bold uppercase tracking-wide">
             Top Up Game Terpercaya
@@ -76,10 +76,10 @@ function HeroPreview({ mascot, storeName }: { mascot: HeroMascot; storeName: str
         </div>
         {mascot.enabled ? (
           <div
-            className="relative w-24 shrink-0"
-            style={{ marginLeft: `calc(${mascot.heroX}% - 96px)` }}
+            className="absolute inset-y-0 w-28"
+            style={{ left: `${mascot.heroX}%`, transform: "translateX(-50%)" }}
           >
-            <HeroMascotFigure mascot={mascot} eager />
+            <HeroMascotStanding mascot={mascot} eager platformClassName="h-8" />
           </div>
         ) : (
           <span className="sparkle sparkle-anim-slow" aria-hidden="true" />
@@ -236,10 +236,6 @@ export function MascotEditorDialog({
                 className="pointer-events-none max-h-full max-w-full select-none"
                 style={{
                   transform: `translate(${draft.offX}%, ${draft.offY}%) scale(${draft.zoom})`,
-                  WebkitMaskImage:
-                    "linear-gradient(to bottom, black 84%, rgba(0,0,0,0.4) 95%, transparent 100%)",
-                  maskImage:
-                    "linear-gradient(to bottom, black 84%, rgba(0,0,0,0.4) 95%, transparent 100%)",
                 }}
               />
               <span
@@ -363,8 +359,8 @@ export function MascotEditorDialog({
 
               <p className="text-[11px] leading-relaxed text-muted-foreground">
                 PNG/WebP transparan paling rapi — karakter tampak berdiri di atas
-                hero. Gambar disimpan sebagai bagian pengaturan store (maks
-                ~560 KB setelah kompresi otomatis).
+                piringan di dasar hero (bukan melayang). Gambar disimpan sebagai
+                bagian pengaturan store (maks ~560 KB setelah kompresi otomatis).
               </p>
             </div>
           </div>

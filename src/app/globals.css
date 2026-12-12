@@ -81,26 +81,26 @@
 .dark {
   --radius: 0.875rem;
 
-  /* Canvas & surfaces — deep navy, never pure black (mockup #0A0F1A). */
-  --background: #0a0f1a;
+  /* Canvas & surfaces — navy/charcoal ala referensi V2 (#0B1020 canvas). */
+  --background: #0b1020;
   --foreground: #f6f8fb;
-  --card: #0e1626;
+  --card: #131a2e;
   --card-foreground: #f6f8fb;
-  --popover: #111a2c;
+  --popover: #131a2e;
   --popover-foreground: #f6f8fb;
 
   /* Golden amber — the single decisive accent (CTAs, prices, active). */
   --primary: #f5b301;
   --primary-foreground: #221a05;
-  --secondary: #16203a;
+  --secondary: #1a2338;
   --secondary-foreground: #e8ecf4;
-  --muted: #101a2e;
+  --muted: #0f1526;
   --muted-foreground: #9aa6be;
-  --accent: #16213a;
+  --accent: #1a2338;
   --accent-foreground: #f6f8fb;
   --destructive: #ef4444;
-  --border: #1e2a45;
-  --input: #101a2e;
+  --border: #232c45;
+  --input: #0f1526;
   --ring: #f5b301;
 
   /* Functional colors from the mockup. */
@@ -109,13 +109,13 @@
   --wa: #25d366;
   --wa-foreground: #06130b;
 
-  --sidebar: #0d1220;
+  --sidebar: #0d1326;
   --sidebar-foreground: #f5f7fa;
   --sidebar-primary: #f5b301;
   --sidebar-primary-foreground: #221a05;
   --sidebar-accent: #1c2334;
   --sidebar-accent-foreground: #f5f7fa;
-  --sidebar-border: #1f2534;
+  --sidebar-border: #232c45;
   --sidebar-ring: #f5b301;
 
   /* Layered surfaces. */
@@ -323,21 +323,28 @@
 
   /* ── demo-v2 surface utilities ─────────────────────────────────────── */
 
-  /* Card surface from the mockup: subtle vertical navy gradient. */
+  /* Card surface — solid slate navy (referensi V2: tanpa gradient). */
   .surface-card {
-    background: linear-gradient(180deg, #111c33 0%, #0d1526 100%);
+    background: #111a2c;
   }
 
-  /* Hero canvas: bidang navy biru + dua berkas cahaya diagonal menyilang
-     (biru-putih) persis mockup. Halo emas hanya di belakang maskot. */
+  /* Hero canvas: navy solid + dua pancaran radial sangat halus. Pecahan
+     geometris dari GeoShards; halo emas hanya di belakang maskot. */
   .bg-hero-facets {
-    background-color: #0b1322;
+    background-color: #0e1729;
     background-image:
-      linear-gradient(112deg, transparent 44.6%, rgba(170, 192, 255, 0.20) 45.8%, transparent 47%),
-      linear-gradient(112deg, transparent 6.6%, rgba(170, 192, 255, 0.12) 7.8%, transparent 9%),
-      linear-gradient(296deg, transparent 50.6%, rgba(170, 192, 255, 0.16) 51.8%, transparent 53%),
-      radial-gradient(120% 90% at 88% 6%, rgba(83, 109, 254, 0.12) 0%, transparent 55%),
-      radial-gradient(90% 80% at 8% 92%, rgba(83, 109, 254, 0.07) 0%, transparent 60%);
+      radial-gradient(120% 90% at 85% 6%, rgba(96, 128, 255, 0.10) 0%, transparent 55%),
+      radial-gradient(90% 80% at 6% 96%, rgba(96, 128, 255, 0.06) 0%, transparent 60%);
+  }
+
+  /* Piringan elips tempat maskot berdiri — kaki menyentuh piringan,
+     bawah piringan rata dengan tepi bawah hero (referensi V2). */
+  .mascot-platform {
+    border-radius: 999px;
+    background:
+      radial-gradient(closest-side, rgba(22, 30, 52, 0.96) 0%, rgba(30, 40, 66, 0.92) 55%, rgba(35, 44, 69, 0.6) 82%, transparent 100%);
+    border: 1px solid rgba(245, 179, 1, 0.14);
+    box-shadow: 0 22px 60px -20px rgba(0, 0, 0, 0.85);
   }
 
   /* Ambient page atmosphere — faint gold aurora at the top. */

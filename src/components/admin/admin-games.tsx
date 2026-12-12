@@ -610,17 +610,33 @@ function GameEditor({
                 </div>
               ))}
             </div>
-            {/* demo-v2.5: galeri via URL gambar (hemat penyimpanan) — pasang
-                langsung ATAU potong dulu (crop/putar/balik) di editor. */}
-            <div className="flex gap-2">
-              <div className="relative flex-1">
+            {/* demo-v2.6: galeri — dua jalur: unggah file ATAU tempel URL.
+                Unggahan dibuka di editor potong; URL bisa dipasang langsung
+                atau dipotong dulu (crop/flip/putar). */}
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent">
+                <ImagePlus aria-hidden="true" className="h-3.5 w-3.5" />
+                Unggah gambar
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  aria-label="Unggah gambar galeri"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) pickThumbUpload(file, "gallery");
+                  }}
+                />
+              </label>
+              <div className="relative min-w-[220px] flex-1">
                 <Link2 aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={galleryUrl}
                   onChange={(e) => setGalleryUrl(e.target.value)}
                   inputMode="url"
                   spellCheck={false}
-                  placeholder="Tempel URL gambar galeri (jpg, png, webp…)"
+                  placeholder="Atau tempel URL gambar galeri (jpg, png, webp…)"
                   aria-label="URL gambar galeri"
                   className="h-9 pl-8 text-xs"
                 />
@@ -655,13 +671,14 @@ function GameEditor({
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Galeri tampil di rail kiri halaman detail. Input via URL — &quot;Pasang&quot; pakai
-              URL apa adanya (hemat penyimpanan), &quot;Potong&quot; membuka editor crop/flip/putar.
-              Thumbnail utama selalu gambar pertama.
+              Galeri tampil di rail kiri halaman detail — maks 6 gambar. Unggah dari
+              perangkat (dipotong di editor) atau tempel URL: &quot;Pasang&quot; pakai URL apa
+              adanya, &quot;Potong&quot; membuka editor crop/flip/putar. Thumbnail utama selalu
+              gambar pertama.
             </p>
           </div>
 
-          {/* demo-v2.5: latar via URL + slider opacity (default 50%). */}
+          {/* demo-v2.5: latar — unggah file ATAU URL + slider opacity (default 50%). */}
           <div className="space-y-1.5">
             <Label>Latar halaman detail (opsional)</Label>
             <div className="space-y-2.5">
@@ -681,15 +698,30 @@ function GameEditor({
                   )}
                 </div>
               </div>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent">
+                  <ImagePlus aria-hidden="true" className="h-3.5 w-3.5" />
+                  Unggah latar
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    aria-label="Unggah gambar latar"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) pickThumbUpload(file, "background");
+                    }}
+                  />
+                </label>
+                <div className="relative min-w-[220px] flex-1">
                   <Link2 aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={bgUrl}
                     onChange={(e) => setBgUrl(e.target.value)}
                     inputMode="url"
                     spellCheck={false}
-                    placeholder="Tempel URL gambar latar (jpg, png, webp…)"
+                    placeholder="Atau tempel URL gambar latar (jpg, png, webp…)"
                     aria-label="URL latar detail game"
                     className="h-9 pl-8 text-xs"
                   />

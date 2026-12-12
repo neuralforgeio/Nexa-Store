@@ -15,11 +15,12 @@ import {
 export const dynamic = "force-dynamic";
 
 /**
- * Polling — konsol admin/developer (demo-v2.2):
+ * Polling — konsol admin/developer (demo-v2.6):
  * - GET    → semua poll (aktif + riwayat) lengkap dengan hasil.
  * - POST   → buat poll (pertanyaan, pilihan A-E, media opsional, durasi ≤ 3 minggu).
- * - DELETE → hapus SATU riwayat (?id=) atau SEMUA riwayat yang sudah selesai
- *            (?all=1). Poll yang masih berjalan tidak bisa dihapus (terkunci).
+ * - DELETE → hapus SATU poll (?id=) — berjalan maupun riwayat — permanen;
+ *            poll yang dibatalkan TIDAK masuk riwayat. ?all=1 menghapus
+ *            seluruh riwayat yang sudah selesai (hilang selamanya).
  */
 
 const createSchema = z.object({
@@ -97,32 +98,26 @@ export async function DELETE(req: NextRequest) {
   }
 
   let removed = 0;
+  let cancelled = false;
   let notFound = false;
-  let activeBlocked = false;
   await updateFeature("polls", "store: poll delete", (current) => {
     const file = parsePolls(current);
     const now = Date.now();
-    const isEnded = (p: PollRecord) => Date.parse(p.endsAt) <= now;
     if (all) {
-      removed = file.polls.filter((p) => isEnded(p)).length;
-      return { polls: file.polls.filter((p) => !isEnded(p)) };
+      // Hanya riwayat (sudah selesai) yang dibersihkan — poll berjalan tetap.
+      removed = file.polls.filter((p) => Date.parse(p.endsAt) <= now).length;
+      return { polls: file.polls.filter((p) => Date.parse(p.endsAt) > now) };
     }
     const target = file.polls.find((p) => p.id === id);
     if (!target) {
       notFound = true;
       return current;
     }
-    if (!isEnded(target)) {
-      activeBlocked = true;
-      return current;
-    }
     removed = 1;
+    cancelled = Date.parse(target.endsAt) > now;
     return { polls: file.polls.filter((p) => p.id !== id) };
   });
 
   if (notFound) return jsonError(404, "not-found", "Polling tidak ditemukan.");
-  if (activeBlocked) {
-    return jsonError(409, "poll-active", "Polling yang masih berjalan tidak bisa dihapus.");
-  }
-  return jsonOk({ removed });
+  return jsonOk({ removed, cancelled });
 }

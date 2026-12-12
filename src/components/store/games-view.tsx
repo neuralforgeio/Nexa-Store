@@ -1,16 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { GameCard } from "./game-card";
 import { LoadingState, EmptyState, ErrorState } from "@/components/shared/state-views";
 import { useCatalog } from "@/lib/queries";
@@ -19,7 +12,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
-  ChevronsUpDown,
   Gamepad2,
   Headset,
   Search,
@@ -30,21 +22,39 @@ import {
 
 const PAGE_SIZE = 15;
 
-/** Trust badges ala mockup — tiga panel di bawah grid. */
+/** Trust badges ala referensi — tiga panel di bawah grid. */
 const TRUST_BADGES = [
-  { Icon: ShieldCheck, title: "Pembayaran Aman", sub: "100% Legal" },
+  { Icon: ShieldCheck, title: "Pembayaran Aman", sub: "100% Terjamin" },
   { Icon: Zap, title: "Proses Instan", sub: "Semi-Otomatis" },
   { Icon: Headset, title: "Support 24/7", sub: "Siap Membantu" },
 ] as const;
 
-/** /games — katalog penuh, gaya mockup: badge, heading, pencarian + filter,
- * grid kartu vertikal, paginasi, dan bar trust badge. */
+/** /games — katalog penuh ala referensi V2: badge + heading, pencarian +
+ * pill kategori, jumlah game, grid kartu, paginasi, dan bar trust badge. */
 export function GamesView() {
   const { data, isPending, isError, refetch } = useCatalog();
-  const [query, setQuery] = useState("");
+  // Seed pencarian dari ?q= (dikirim kolom cari di navbar) — sinkron saat
+  // navigasi SPA mengubah query sementara view ini tetap terpasang.
+  const [query, setQuery] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("q") ?? "";
+  });
   const [category, setCategory] = useState<string>("all");
   const [page, setPage] = useState(1);
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const sync = () => {
+      setQuery(new URLSearchParams(window.location.search).get("q") ?? "");
+      setPage(1);
+    };
+    window.addEventListener("nexa:navigate", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("nexa:navigate", sync);
+      window.removeEventListener("popstate", sync);
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     if (!data) return [];
@@ -105,7 +115,6 @@ export function GamesView() {
   }
 
   const activeCategory = data.categories.find((c) => c.id === category);
-  const dropdownLabel = category === "all" ? "Semua Game" : activeCategory?.name ?? "Semua Game";
 
   // Sorotan kuning ala mockup: dua game dengan nominal terbanyak (terpopuler).
   const highlightIds = new Set(
@@ -117,14 +126,32 @@ export function GamesView() {
 
   return (
     <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
-      {/* Pencarian + filter kategori — satu baris lebar penuh ala mockup. */}
+      {/* Heading — pill badge kuning + judul + subjudul ala referensi V2. */}
+      <motion.header
+        initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: "easeOut" }}
+      >
+        <span className="pill-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
+          <Gamepad2 aria-hidden="true" className="h-3 w-3" />
+          Katalog Game
+        </span>
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-[32px]">
+          Pilih Game Favoritmu
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Temukan game favorit dan lihat semua pilihan nominal yang tersedia.
+        </p>
+      </motion.header>
+
+      {/* Pencarian — satu baris lebar penuh ala referensi. */}
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: "easeOut" }}
-        className="flex flex-col gap-3 sm:flex-row sm:items-center"
+        transition={{ duration: 0.28, delay: 0.05, ease: "easeOut" }}
+        className="mt-7"
       >
-        <div className="relative w-full flex-1">
+        <div className="relative w-full">
           <Search
             aria-hidden="true"
             className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -133,7 +160,7 @@ export function GamesView() {
             type="search"
             value={query}
             onChange={(e) => setQueryReset(e.target.value)}
-            placeholder="Cari game…"
+            placeholder="Cari game, misalnya Free Fire atau Genshin Impact…"
             aria-label="Cari game"
             aria-description={`${filtered.length} dari ${data.games.length} game`}
             className="h-12 rounded-xl border border-border bg-card pl-11 pr-10 shadow-card transition-shadow duration-200 focus-visible:shadow-card-hover"
@@ -150,51 +177,41 @@ export function GamesView() {
           ) : null}
         </div>
 
+        {/* Pill kategori — chip bulat, aktif terisi amber ala referensi. */}
         {data.categories.length > 0 ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                className="h-12 rounded-xl border-border bg-card px-5 font-semibold shadow-card"
-              >
-                {dropdownLabel}
-                <ChevronsUpDown aria-hidden="true" className="ml-2 h-3.5 w-3.5 text-muted-foreground" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="rounded-xl border-border bg-popover">
-              <DropdownMenuRadioGroup value={category} onValueChange={setCategoryReset}>
-                <DropdownMenuRadioItem value="all" className="rounded-lg">
-                  Semua Game
-                </DropdownMenuRadioItem>
-                {data.categories.map((c) => (
-                  <DropdownMenuRadioItem key={c.id} value={c.id} className="rounded-lg">
-                    {c.name}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="no-scrollbar mt-5 flex gap-2.5 overflow-x-auto pb-1" role="group" aria-label="Filter kategori">
+            {[{ id: "all", name: "Semua Game" }, ...data.categories].map((c) => {
+              const active = category === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategoryReset(c.id)}
+                  className={cn(
+                    "shrink-0 rounded-full border px-4 py-1.5 text-[13px] font-semibold transition-colors duration-150",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:border-primary/50"
+                  )}
+                >
+                  {c.name}
+                  {c.id === "all" ? (
+                    <span className={cn("ml-1.5 font-mono text-xs font-bold", active ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                      {data.games.length}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
         ) : null}
-      </motion.div>
 
-      {/* Heading — pill badge kuning + judul + subjudul ala mockup. */}
-      <motion.header
-        initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, delay: 0.05, ease: "easeOut" }}
-        className="mt-8"
-      >
-        <span className="pill-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
-          <Gamepad2 aria-hidden="true" className="h-3 w-3" />
-          Game
-        </span>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-[32px]">
-          Pilih Game Favoritmu
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Top up berbagai game populer dengan harga terbaik!
+        <p className="mt-5 text-[13px] text-muted-foreground" role="status">
+          {filtered.length} game tersedia{activeCategory ? ` di ${activeCategory.name}` : ""}
         </p>
-      </motion.header>
+      </motion.div>
 
       {/* Grid kartu game. */}
       {filtered.length === 0 ? (
