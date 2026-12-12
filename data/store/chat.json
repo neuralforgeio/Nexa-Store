@@ -16,10 +16,16 @@
           "from": "bot",
           "text": "Aku diciptakan oleh **Dearly Febriano Irwansyah** 👨‍💻 — seorang Software Engineer asal Surabaya, Indonesia. Karya-karyanya ada di GitHub: `github.com/neuralforgeio`. Untuk urusan top up game, aku yang siap bantu!",
           "at": "2026-12-12T11:26:58.957Z"
+        },
+        {
+          "id": "m_mxkbyjt99exm",
+          "from": "user",
+          "text": "oke, apakah anda bisa membuat kode html",
+          "at": "2026-12-12T11:27:18.477Z"
         }
       ],
-      "lastMessageAt": "2026-12-12T11:26:58.957Z",
-      "unreadByOwner": 1,
+      "lastMessageAt": "2026-12-12T11:27:18.477Z",
+      "unreadByOwner": 2,
       "ownerLastReadAt": null
     }
   ]
