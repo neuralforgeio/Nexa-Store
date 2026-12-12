@@ -22,9 +22,15 @@
           "from": "user",
           "text": "oke, apakah anda bisa membuat kode html",
           "at": "2026-12-12T11:27:18.477Z"
+        },
+        {
+          "id": "m_mxkbylf3a6w6",
+          "from": "bot",
+          "text": "Hmm, aku belum paham yang kamu tanya 😅 Aku Nexa Bot — asisten khusus NEXA STORE.\n\nCoba tanya:\n- 💰 nama game (mis. `free fire`)\n- 🛒 `pesan 2000 diamonds free fire` — langsung masuk keranjang\n- 📦 `lacak pesanan`\n- 💸 `rekomendasi termurah`",
+          "at": "2026-12-12T11:27:20.559Z"
         }
       ],
-      "lastMessageAt": "2026-12-12T11:27:18.477Z",
+      "lastMessageAt": "2026-12-12T11:27:20.559Z",
       "unreadByOwner": 2,
       "ownerLastReadAt": null
     }
