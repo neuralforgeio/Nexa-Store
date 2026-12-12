@@ -611,24 +611,26 @@
       }
     },
     "2026-12-12": {
-      "views": 17,
+      "views": 19,
       "uniques": 3,
       "byPath": {
         "/": 8,
         "/games/free-fire": 1,
         "/login": 3,
         "/games/roblox": 2,
-        "/games/magic-chees": 3
+        "/games/magic-chees": 3,
+        "/track": 2
       },
       "byReferrer": {
-        "langsung": 17
+        "langsung": 19
       },
       "byDevice": {
-        "desktop": 9,
+        "desktop": 11,
         "mobile": 8
       },
       "events": {
-        "order_click": 2
+        "order_click": 2,
+        "order_track": 2
       }
     }
   },
@@ -720,8 +722,6 @@
     "9185c19d675c387cfecac07f": "2026-12-12"
   },
   "recent": [
-    1792406108925,
-    1792406293051,
     1792406293051,
     1792406293051,
     1792406432622,
@@ -1119,6 +1119,8 @@
     1797060265793,
     1797060265793,
     1797060449763,
-    1797060449763
+    1797060449763,
+    1797060647298,
+    1797060647298
   ]
 }
