@@ -16,6 +16,7 @@ import { usePublicTestimonialDetail, usePublicTestimonials } from "@/lib/queries
 import type { PublicTestimonialSummary } from "@/lib/site-features/types";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, MessageSquareHeart, Quote, Star } from "lucide-react";
+import { GeoShards } from "@/components/shared/geo-shards";
 
 /**
  * Halaman publik Testimoni (v1.23.0, desain demo-v2) — "Apa Kata Mereka?" ala
@@ -35,7 +36,8 @@ export function TestimonialsView() {
   const visible = testimonials.slice(pageSafe * PAGE_SIZE, pageSafe * PAGE_SIZE + PAGE_SIZE);
 
   return (
-    <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+    <main id="main" className="relative mx-auto w-full max-w-[1400px] flex-1 overflow-hidden px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      <GeoShards variant="section" />
       {/* Heading — pill badge kuning + judul + subjudul ala mockup. */}
       <header className="relative">
         <span

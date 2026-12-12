@@ -12,6 +12,7 @@ import { LoadingState, EmptyState, ErrorState } from "@/components/shared/state-
 import { useCatalog, type PublicCatalog } from "@/lib/queries";
 import type { Product } from "@/lib/catalog/types";
 import { formatIdr } from "@/lib/format/idr";
+import { GeoShards } from "@/components/shared/geo-shards";
 import {
   ArrowRight,
   ChevronLeft,
@@ -133,8 +134,10 @@ export function HomeView() {
 
       {/* ── Hero — kartu rounded besar: teks kiri, maskot tengah (posisi dari
           dashboard), kartu produk mengambang kanan. Facet + glow ala mockup. */}
-      <section aria-labelledby="hero-heading" className="px-4 pt-6 sm:px-6 sm:pt-8">
+      <section aria-labelledby="hero-heading" className="relative px-4 pt-6 sm:px-6 sm:pt-8">
         <div className="bg-hero-facets relative mx-auto w-full max-w-[1400px] overflow-hidden rounded-3xl border border-border/80">
+          {/* Pecahan geometris di latar kartu hero. */}
+          <GeoShards variant="hero" />
           {/* Halo emas di belakang maskot. */}
           {mascot.enabled ? (
             <div

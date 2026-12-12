@@ -11,6 +11,7 @@ import { displayPhone } from "@/lib/format/phone";
 import { formatIdr } from "@/lib/format/idr";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 import { ChevronRight, LifeBuoy, Mail, MessageCircle, Search, Send } from "lucide-react";
+import { GeoShards } from "@/components/shared/geo-shards";
 
 /** Help / FAQ — pusat bantuan dua kolom ala mockup: pertanyaan + akordeon
  *  di kiri, ilustrasi maskot + kartu Hubungi Kami di kanan. */
@@ -68,7 +69,8 @@ export function HelpView() {
   }, [faqs, query]);
 
   return (
-    <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+    <main id="main" className="relative mx-auto w-full max-w-[1400px] overflow-hidden px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      <GeoShards variant="section" />
       {/* Heading — pill badge kuning + judul + subjudul ala mockup. */}
       <motion.header
         initial={reducedMotion ? false : { opacity: 0, y: 10 }}

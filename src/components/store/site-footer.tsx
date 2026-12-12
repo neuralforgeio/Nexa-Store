@@ -6,6 +6,7 @@ import { useCatalog } from "@/lib/queries";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 import { APP_VERSION } from "@/lib/version";
 import { Code2, MessageCircle } from "lucide-react";
+import { GeoShards } from "@/components/shared/geo-shards";
 
 /** Developer credit — portfolio link (clickable). */
 const DEVELOPER_PORTFOLIO = "https://dearlyfebriano.vercel.app";
@@ -24,6 +25,7 @@ export function SiteFooter() {
 
   return (
     <footer className="relative mt-auto border-t border-border/60 bg-[#080d18] pb-20 md:pb-0">
+      <GeoShards variant="footer" />
       {/* Permata dekoratif ala mockup. */}
       <span aria-hidden="true" className="sparkle sparkle-anim-slow absolute right-10 top-10 hidden opacity-60 lg:block" />
       <div className="mx-auto w-full max-w-[1400px] px-4 py-14 sm:px-6">

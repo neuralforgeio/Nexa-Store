@@ -81,12 +81,12 @@
 .dark {
   --radius: 0.875rem;
 
-  /* Canvas & surfaces — deep navy, never pure black (mockup #070B14). */
-  --background: #070b14;
+  /* Canvas & surfaces — deep navy, never pure black (mockup #0A0F1A). */
+  --background: #0a0f1a;
   --foreground: #f6f8fb;
-  --card: #0d1424;
+  --card: #0e1626;
   --card-foreground: #f6f8fb;
-  --popover: #101828;
+  --popover: #111a2c;
   --popover-foreground: #f6f8fb;
 
   /* Golden amber — the single decisive accent (CTAs, prices, active). */
@@ -94,13 +94,13 @@
   --primary-foreground: #221a05;
   --secondary: #16203a;
   --secondary-foreground: #e8ecf4;
-  --muted: #101828;
-  --muted-foreground: #98a4bc;
-  --accent: #172036;
+  --muted: #101a2e;
+  --muted-foreground: #9aa6be;
+  --accent: #16213a;
   --accent-foreground: #f6f8fb;
   --destructive: #ef4444;
-  --border: #1c2740;
-  --input: #101828;
+  --border: #1e2a45;
+  --input: #101a2e;
   --ring: #f5b301;
 
   /* Functional colors from the mockup. */
@@ -325,19 +325,19 @@
 
   /* Card surface from the mockup: subtle vertical navy gradient. */
   .surface-card {
-    background: linear-gradient(180deg, #101a30 0%, #0c1322 100%);
+    background: linear-gradient(180deg, #111c33 0%, #0d1526 100%);
   }
 
   /* Hero canvas: two crossing diagonal light beams + faint indigo wash,
      exactly like the approved mockup backdrop. */
   .bg-hero-facets {
-    background-color: #0a1120;
+    background-color: #0c1424;
     background-image:
-      linear-gradient(112deg, transparent 46.7%, rgba(148, 163, 214, 0.10) 47.4%, transparent 48.1%),
-      linear-gradient(112deg, transparent 12.7%, rgba(148, 163, 214, 0.06) 13.4%, transparent 14.1%),
-      linear-gradient(292deg, transparent 55.7%, rgba(148, 163, 214, 0.09) 56.4%, transparent 57.1%),
-      radial-gradient(105% 120% at 50% 42%, rgba(245, 179, 1, 0.13) 0%, rgba(245, 179, 1, 0.05) 34%, transparent 62%),
-      radial-gradient(120% 90% at 88% 6%, rgba(83, 109, 254, 0.08) 0%, transparent 55%);
+      linear-gradient(112deg, transparent 45.2%, rgba(163, 184, 255, 0.16) 46.2%, transparent 47.2%),
+      linear-gradient(112deg, transparent 8.2%, rgba(163, 184, 255, 0.10) 9.2%, transparent 10.2%),
+      linear-gradient(294deg, transparent 52.2%, rgba(163, 184, 255, 0.13) 53.2%, transparent 54.2%),
+      radial-gradient(105% 120% at 50% 42%, rgba(245, 179, 1, 0.16) 0%, rgba(245, 179, 1, 0.06) 34%, transparent 62%),
+      radial-gradient(120% 90% at 88% 6%, rgba(83, 109, 254, 0.10) 0%, transparent 55%);
   }
 
   /* Ambient page atmosphere — faint gold aurora at the top. */

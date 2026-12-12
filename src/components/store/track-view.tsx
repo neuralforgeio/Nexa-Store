@@ -44,6 +44,7 @@ import {
 
   XCircle,
 } from "lucide-react";
+import { GeoShards } from "@/components/shared/geo-shards";
 
 /**
  * Lacak pesanan (v1.10.0 → demo-v2) — meja resi ala mockup v2.
@@ -445,10 +446,10 @@ function WaybillTicket({
             Dibuat {formatWib(order.createdAt)} WIB ·{" "}
             {order.source === "cart" ? "Dari keranjang" : "Pesan instan"}
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-col gap-2">
             <Button
               size="sm"
-              className="gap-1.5 rounded-lg px-4 font-bold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(245,179,1,0.6)]"
+              className="w-full gap-1.5 rounded-lg px-4 font-bold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(245,179,1,0.6)]"
               onClick={() =>
                 detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
@@ -459,7 +460,7 @@ function WaybillTicket({
             <Button
               variant="outline"
               size="sm"
-              className="gap-2 rounded-lg px-4 font-semibold"
+              className="w-full gap-2 rounded-lg px-4 font-semibold"
               onClick={() => void copyText(order.id, "ID Order tersalin.")}
             >
               <Copy aria-hidden="true" className="h-3.5 w-3.5" />
@@ -826,6 +827,7 @@ export function TrackView() {
 
   return (
     <main id="main" className="relative mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      <GeoShards variant="section" />
       {/* Heading — judul + subjudul ala mockup. */}
       <motion.header
         className="relative"
@@ -880,7 +882,7 @@ export function TrackView() {
           src="/mascot-track.webp"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute -top-6 right-0 hidden w-56 select-none lg:block"
+          className="pointer-events-none absolute right-0 top-0 hidden w-52 select-none rounded-2xl border border-border/60 lg:block"
           draggable={false}
         />
       </Reveal>
@@ -962,9 +964,7 @@ export function TrackView() {
               <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 Contoh <span className="font-mono text-foreground/70">NEXA-260914-A7KP</span>
               </p>
-              <p className="ml-auto hidden text-[11px] text-muted-foreground xl:block">
-                Strip dan huruf besar diisi otomatis saat kamu menempel ID.
-              </p>
+
             </div>
           </>
         ) : (

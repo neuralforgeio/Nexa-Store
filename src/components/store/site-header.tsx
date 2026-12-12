@@ -100,7 +100,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-      <div className="relative mx-auto flex h-16 w-full max-w-[1400px] items-center gap-3 px-4 sm:px-6 lg:h-20">
+      <div className="relative mx-auto flex h-16 w-full max-w-[1400px] items-center gap-3 px-4 sm:px-6 lg:h-[72px]">
         <RouteLink
           href="/"
           className="group flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
@@ -126,7 +126,7 @@ export function SiteHeader() {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative rounded-md py-1.5 text-[14px] font-medium transition-colors duration-200",
+                      "relative rounded-md py-1.5 text-[13px] font-medium transition-colors duration-200",
                       "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                       active
                         ? "text-foreground"

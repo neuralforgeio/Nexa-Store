@@ -26,9 +26,9 @@ import { track } from "@/lib/analytics/tracker";
 import { formatIdr } from "@/lib/format/idr";
 import { normalizeBuyerWhatsApp, prettyWa, readStoredWa } from "@/lib/format/phone";
 import {
-  Area,
-  AreaChart,
   CartesianGrid,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -48,6 +48,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { GeoShards } from "@/components/shared/geo-shards";
 
 /**
  * Laporan Transaksi (demo-v2) — riwayat transaksi per nomor WhatsApp dalam
@@ -166,7 +167,8 @@ export function ReportsView() {
   }, [rows, period]);
 
   return (
-    <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+    <main id="main" className="relative mx-auto w-full max-w-[1400px] overflow-hidden px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      <GeoShards variant="section" />
       {/* Heading — pill badge kuning + judul + pemilih periode ala mockup. */}
       <motion.header
         initial={reducedMotion ? false : { opacity: 0, y: 10 }}
@@ -303,13 +305,7 @@ export function ReportsView() {
             ) : (
               <div className="mt-4 h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={stats.points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="goldFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#f5b301" stopOpacity={0.32} />
-                        <stop offset="100%" stopColor="#f5b301" stopOpacity={0.02} />
-                      </linearGradient>
-                    </defs>
+                  <LineChart data={stats.points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid stroke="#1c2740" strokeDasharray="4 6" vertical={false} />
                     <XAxis
                       dataKey="date"
@@ -337,16 +333,15 @@ export function ReportsView() {
                       formatter={(value: number) => [formatIdr(value), "Pengeluaran"]}
                       labelStyle={{ color: "#98a4bc", fontSize: 11 }}
                     />
-                    <Area
+                    <Line
                       type="monotone"
                       dataKey="value"
                       stroke="#f5b301"
                       strokeWidth={2.5}
-                      fill="url(#goldFill)"
                       dot={{ r: 3.5, fill: "#f5b301", strokeWidth: 0 }}
                       activeDot={{ r: 5, fill: "#f5b301", strokeWidth: 0 }}
                     />
-                  </AreaChart>
+                  </LineChart>
                 </ResponsiveContainer>
               </div>
             )}

@@ -32,8 +32,8 @@ const PAGE_SIZE = 15;
 
 /** Trust badges ala mockup — tiga panel di bawah grid. */
 const TRUST_BADGES = [
-  { Icon: ShieldCheck, title: "Pembayaran Aman", sub: "100% Terjamin" },
-  { Icon: Zap, title: "Proses Instan", sub: "Secepat Kilat" },
+  { Icon: ShieldCheck, title: "Pembayaran Aman", sub: "100% Legal" },
+  { Icon: Zap, title: "Proses Instan", sub: "Semi-Otomatis" },
   { Icon: Headset, title: "Support 24/7", sub: "Siap Membantu" },
 ] as const;
 
