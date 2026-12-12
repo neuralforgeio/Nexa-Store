@@ -28,10 +28,16 @@
           "from": "bot",
           "text": "Hmm, aku belum paham yang kamu tanya 😅 Aku Nexa Bot — asisten khusus NEXA STORE.\n\nCoba tanya:\n- 💰 nama game (mis. `free fire`)\n- 🛒 `pesan 2000 diamonds free fire` — langsung masuk keranjang\n- 📦 `lacak pesanan`\n- 💸 `rekomendasi termurah`",
           "at": "2026-12-12T11:27:20.559Z"
+        },
+        {
+          "id": "m_mxkbysewt740",
+          "from": "user",
+          "text": "free fire itu game apa",
+          "at": "2026-12-12T11:27:29.624Z"
         }
       ],
-      "lastMessageAt": "2026-12-12T11:27:20.559Z",
-      "unreadByOwner": 2,
+      "lastMessageAt": "2026-12-12T11:27:29.624Z",
+      "unreadByOwner": 3,
       "ownerLastReadAt": null
     }
   ]
