@@ -299,12 +299,9 @@
     }
   }
 
-  /* Very low-opacity grid texture — supports depth, stays quiet. */
+  /* Canvas texture stays quiet and solid, matching the reference pack. */
   .bg-grid {
-    background-image:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 44px 44px;
+    background-color: transparent;
   }
 
   /* Controlled gold glow for primary moments only. */
@@ -328,30 +325,23 @@
     background: #111a2c;
   }
 
-  /* Hero canvas: navy solid + dua pancaran radial sangat halus. Pecahan
-     geometris dari GeoShards; halo emas hanya di belakang maskot. */
+  /* Hero canvas: satu surface navy solid dengan pecahan geometris tipis. */
   .bg-hero-facets {
     background-color: #0e1729;
-    background-image:
-      radial-gradient(120% 90% at 85% 6%, rgba(96, 128, 255, 0.10) 0%, transparent 55%),
-      radial-gradient(90% 80% at 6% 96%, rgba(96, 128, 255, 0.06) 0%, transparent 60%);
   }
 
   /* Piringan elips tempat maskot berdiri — kaki menyentuh piringan,
      bawah piringan rata dengan tepi bawah hero (referensi V2). */
   .mascot-platform {
     border-radius: 999px;
-    background:
-      radial-gradient(closest-side, rgba(22, 30, 52, 0.96) 0%, rgba(30, 40, 66, 0.92) 55%, rgba(35, 44, 69, 0.6) 82%, transparent 100%);
+    background: rgba(24, 37, 62, 0.88);
     border: 1px solid rgba(245, 179, 1, 0.14);
     box-shadow: 0 22px 60px -20px rgba(0, 0, 0, 0.85);
   }
 
-  /* Ambient page atmosphere — faint gold aurora at the top. */
+  /* The page atmosphere is transparent to preserve the solid canvas. */
   .bg-atmosphere {
-    background:
-      radial-gradient(60% 42% at 50% 0%, rgba(245, 179, 1, 0.06) 0%, transparent 70%),
-      radial-gradient(38% 30% at 85% 6%, rgba(59, 130, 246, 0.05) 0%, transparent 72%);
+    background-color: transparent;
   }
 
   /* Four-point sparkle star (decorative, from the mockup). */
@@ -404,12 +394,6 @@
     .sparkle-anim-slow {
       animation: none;
     }
-  }
-
-  /* Soft gold halo behind the hero mascot — kecil, hanya di belakang figur. */
-  .mascot-halo {
-    background: radial-gradient(closest-side, rgba(245, 179, 1, 0.26) 0%, rgba(245, 179, 1, 0.09) 50%, transparent 72%);
-    filter: blur(8px);
   }
 
   /* Amber badge pill — dark chip with gold hairline (mockup "Top Up Game Terpercaya"). */

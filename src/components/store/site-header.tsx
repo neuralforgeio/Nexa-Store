@@ -82,7 +82,7 @@ export function SiteHeader() {
     const onBreakpoint = (e: MediaQueryListEvent) => {
       if (e.matches) setOpen(false);
     };
-    const mq = window.matchMedia("(min-width: 768px)");
+    const mq = window.matchMedia("(min-width: 1024px)");
     document.addEventListener("keydown", onKeyDown);
     mq.addEventListener("change", onBreakpoint);
     const prevOverflow = document.body.style.overflow;
@@ -248,7 +248,7 @@ export function SiteHeader() {
           <Button
             variant="ghost"
             size="icon"
-            className="hidden h-10 w-10 rounded-full text-muted-foreground hover:text-foreground md:inline-flex"
+            className="hidden h-10 w-10 rounded-full text-muted-foreground hover:text-foreground lg:inline-flex"
             aria-label="Masuk akun"
             asChild
           >
@@ -261,7 +261,7 @@ export function SiteHeader() {
             ref={menuButtonRef}
             variant="ghost"
             size="icon"
-            className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground md:hidden"
+            className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground lg:hidden"
             aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={open}
             aria-controls="mobile-navigasi"
@@ -289,7 +289,7 @@ export function SiteHeader() {
                   transition={{ duration: reducedMotion ? 0 : 0.2, ease: "easeOut" }}
                   onClick={() => setOpen(false)}
                   aria-hidden="true"
-                  className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm md:hidden"
+                  className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm lg:hidden"
                 >
                   <motion.aside
                     ref={drawerRef}
@@ -334,6 +334,33 @@ export function SiteHeader() {
                         <X aria-hidden="true" className="h-4 w-4" />
                       </Button>
                     </div>
+
+                    <form
+                      role="search"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const q = searchTerm.trim();
+                        navigate(q ? `/games?q=${encodeURIComponent(q)}` : "/games");
+                        setSearchTerm("");
+                        setOpen(false);
+                      }}
+                      className="px-4 pb-3 pt-4"
+                    >
+                      <div className="relative">
+                        <Search
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                        />
+                        <input
+                          type="search"
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          placeholder="Cari game..."
+                          aria-label="Cari game di katalog"
+                          className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/50 focus-visible:outline-none"
+                        />
+                      </div>
+                    </form>
 
                     <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 scroll-slim">
                       <ul className="flex flex-col gap-1">
@@ -432,6 +459,17 @@ export function SiteHeader() {
                             />
                           )}
                         </button>
+                        <RouteLink
+                          href="/login"
+                          onClick={() => setOpen(false)}
+                          className="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold text-foreground/85 transition-colors hover:bg-accent hover:text-foreground"
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+                            <CircleUserRound aria-hidden="true" className="h-4 w-4" />
+                          </span>
+                          <span className="flex-1 truncate">Masuk Admin</span>
+                          <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground/50" />
+                        </RouteLink>
                       </div>
                     </nav>
                   </motion.aside>

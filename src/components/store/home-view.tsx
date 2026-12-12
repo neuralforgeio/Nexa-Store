@@ -180,12 +180,6 @@ export function HomeView() {
 
           {mascot.enabled ? (
             <>
-              {/* Halo emas di belakang figur. */}
-              <div
-                aria-hidden="true"
-                className="mascot-halo pointer-events-none absolute h-[400px] w-[400px] -translate-x-1/2 rounded-full"
-                style={{ left: `${mascot.heroX}%`, bottom: "6%" }}
-              />
               {/* Maskot — desktop: menjulang dari piringan di dasar hero sampai
                   atas. Posisi horizontal dari dashboard (default tengah). */}
               <div
@@ -207,9 +201,9 @@ export function HomeView() {
             </>
           ) : null}
 
-          <div className="relative grid w-full gap-8 px-6 pt-12 sm:px-12 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-20">
+          <div className="relative grid w-full gap-8 px-6 pt-12 sm:px-12 sm:pt-16 md:grid-cols-[1.05fr_0.95fr] md:gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-20">
             {/* Kolom teks. */}
-            <div className="relative z-10 text-center lg:text-left">
+            <div className="relative z-10 text-center md:text-left">
               <motion.p
                 initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -225,7 +219,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.05, ease: "easeOut" }}
-                className="mt-5 text-balance text-[36px] font-extrabold leading-[1.06] tracking-tight sm:text-[52px] lg:text-[54px]"
+                className="mt-5 text-balance text-[36px] font-extrabold leading-[1.06] tracking-tight sm:text-[52px] md:text-[42px] lg:text-[54px]"
               >
                 {store.name}: Power Up{" "}
                 <span className="text-primary">Instantly</span>
@@ -235,7 +229,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.1, ease: "easeOut" }}
-                className="mx-auto mt-5 max-w-md text-pretty text-[15px] leading-relaxed text-muted-foreground lg:mx-0"
+                className="mx-auto mt-5 max-w-md text-pretty text-[15px] leading-relaxed text-muted-foreground md:mx-0"
               >
                 Pilih game kamu, pilih nominal, dan langsung kembali bermain.
                 Proses cepat lewat WhatsApp.
@@ -245,7 +239,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.15, ease: "easeOut" }}
-                className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+                className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start"
               >
                 <Button
                   size="lg"
@@ -267,7 +261,7 @@ export function HomeView() {
                 initial={reducedMotion ? false : { opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4, delay: 0.15, ease: "easeOut" }}
-                className="relative z-10 mx-auto h-[320px] w-[min(66vw,320px)] sm:h-[380px] sm:w-[min(40vw,380px)] lg:hidden"
+                className="relative z-10 mx-auto h-[320px] w-[min(66vw,320px)] sm:h-[380px] sm:w-[min(40vw,380px)] md:hidden"
               >
                 <HeroMascotStanding mascot={mascot} eager className="h-full" />
               </motion.div>
