@@ -1,3 +1,20 @@
 {
-  "conversations": []
+  "conversations": [
+    {
+      "id": "c_ea15ae50451fa42dce6e8906",
+      "name": null,
+      "createdAt": "2026-12-12T11:26:56.515Z",
+      "messages": [
+        {
+          "id": "m_mxkby2v7byqb",
+          "from": "user",
+          "text": "halo kamu ini model ai apa, apakah kamu model ai yang di curi atau dibuat sendiri, dan dibuat oleh siapa kalau boleh tahu",
+          "at": "2026-12-12T11:26:56.515Z"
+        }
+      ],
+      "lastMessageAt": "2026-12-12T11:26:56.515Z",
+      "unreadByOwner": 1,
+      "ownerLastReadAt": null
+    }
+  ]
 }
