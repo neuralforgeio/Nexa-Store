@@ -10,9 +10,15 @@
           "from": "user",
           "text": "halo kamu ini model ai apa, apakah kamu model ai yang di curi atau dibuat sendiri, dan dibuat oleh siapa kalau boleh tahu",
           "at": "2026-12-12T11:26:56.515Z"
+        },
+        {
+          "id": "m_mxkby4r1cf05",
+          "from": "bot",
+          "text": "Aku diciptakan oleh **Dearly Febriano Irwansyah** 👨‍💻 — seorang Software Engineer asal Surabaya, Indonesia. Karya-karyanya ada di GitHub: `github.com/neuralforgeio`. Untuk urusan top up game, aku yang siap bantu!",
+          "at": "2026-12-12T11:26:58.957Z"
         }
       ],
-      "lastMessageAt": "2026-12-12T11:26:56.515Z",
+      "lastMessageAt": "2026-12-12T11:26:58.957Z",
       "unreadByOwner": 1,
       "ownerLastReadAt": null
     }
