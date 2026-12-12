@@ -14,9 +14,9 @@
         }
       ],
       "total": 84000,
-      "status": "pending",
-      "statusReason": "makasih sudah berbelanja menggunakna feature dari nexastoregame.vercel.app kak, selamat bersenang-senang dengan feature yang tersedia pada perangkat atau peramban kami ya, terimakasih sebelumnya sudah mempercayakan semuanya kepada kami",
-      "statusUpdatedAt": "2026-12-12T07:30:16.128Z",
+      "status": "success",
+      "statusReason": null,
+      "statusUpdatedAt": "2026-12-12T07:30:20.808Z",
       "createdAt": "2026-12-11T06:15:46.674Z",
       "history": [
         {
@@ -28,6 +28,11 @@
           "status": "pending",
           "at": "2026-12-12T07:30:16.128Z",
           "reason": "makasih sudah berbelanja menggunakna feature dari nexastoregame.vercel.app kak, selamat bersenang-senang dengan feature yang tersedia pada perangkat atau peramban kami ya, terimakasih sebelumnya sudah mempercayakan semuanya kepada kami"
+        },
+        {
+          "status": "success",
+          "at": "2026-12-12T07:30:20.808Z",
+          "reason": null
         }
       ],
       "conversationId": "c_42389f42159e02338e2623fd"
