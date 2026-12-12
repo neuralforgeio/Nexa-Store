@@ -3,6 +3,7 @@
   "whatsappNumber": "+62 85158690355",
   "currency": "IDR",
   "locale": "id-ID",
+  "announcement": "Testing pengumuman terbaru design baru v2",
   "maintenanceMode": false,
   "maintenanceMessage": "Store sedang tutup\nBuka kembali pada tanggal  26/10/2026",
   "supportNote": "Pesanan diproses melalui WhatsApp pada jam operasional. Setelah pesan terkirim, tim store akan mengonfirmasi ketersediaan dan pembayaran."
