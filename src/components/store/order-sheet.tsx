@@ -78,14 +78,20 @@ function buildSchema(game: OrderGame) {
     shape[f.key] = s;
   }
   shape["note"] = z.string().trim().max(300, "Catatan maksimal 300 karakter");
-  // v1.24.0: nomor WA pembeli — opsional, tapi kalau diisi harus sah.
-  shape["customerWa"] = z
+  // v1.24.0: nomor WA pembeli. demo-v2.5: WAJIB untuk semua game (bawaan;
+  // hanya developer dapat mematikannya per game). Kalau tidak wajib, tetap
+  // divalidasi bila diisi.
+  const waRequired = (game as { waRequired?: boolean }).waRequired !== false;
+  const waBase = z
     .string()
     .trim()
     .max(24, "Nomor terlalu panjang")
     .refine((v) => !v || normalizeBuyerWhatsApp(v) !== null, {
       message: "Nomor WhatsApp tidak valid — contoh: 0812-3456-7890",
     });
+  shape["customerWa"] = waRequired
+    ? waBase.min(1, "Nomor WhatsApp wajib diisi")
+    : waBase;
   return z.object(shape);
 }
 
@@ -119,6 +125,7 @@ export function OrderSheet({
   onOpenChange,
   initialFieldValues,
   quantity,
+  initialCustomerWa,
 }: {
   product: Product | null;
   game: OrderGame | null;
@@ -130,6 +137,8 @@ export function OrderSheet({
   initialFieldValues?: Record<string, string>;
   /** demo-v2: jumlah pesanan (default 1) — harga & pesan WA menyesuaikan. */
   quantity?: number;
+  /** demo-v2.5: nomor WA pra-isi dari halaman detail game. */
+  initialCustomerWa?: string;
 }) {
   const isMobile = useIsMobile();
 
@@ -153,6 +162,7 @@ export function OrderSheet({
       template={template}
       initialFieldValues={initialFieldValues}
       quantity={quantity}
+      initialCustomerWa={initialCustomerWa}
       onDone={() => onOpenChange(false)}
     />
   );
@@ -186,6 +196,7 @@ function OrderSheetBody({
   template,
   initialFieldValues,
   quantity,
+  initialCustomerWa,
   onDone,
 }: {
   product: Product;
@@ -194,9 +205,11 @@ function OrderSheetBody({
   template: string;
   initialFieldValues?: Record<string, string>;
   quantity?: number;
+  initialCustomerWa?: string;
   onDone: () => void;
 }) {
   const qty = Math.max(1, Math.min(99, Math.floor(quantity ?? 1)));
+  const waRequired = (game as { waRequired?: boolean }).waRequired !== false;
   const [step, setStep] = useState<Step>("form");
   const [successId, setSuccessId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string>("");
@@ -277,10 +290,12 @@ function OrderSheetBody({
     defaultValues: {
       customerName: "",
       // v1.24.0: cukup sekali isi — kunjungan berikutnya terisi otomatis.
-      customerWa: (() => {
-        const stored = readStoredWa();
-        return stored ? prettyWa(stored) : "";
-      })(),
+      customerWa: initialCustomerWa?.trim()
+        ? initialCustomerWa.trim()
+        : (() => {
+            const stored = readStoredWa();
+            return stored ? prettyWa(stored) : "";
+          })(),
       note: "",
       ...Object.fromEntries(
         game.orderFields.map((f) => [f.key, initialFieldValues?.[f.key] ?? ""])
@@ -574,12 +589,13 @@ function OrderSheetBody({
                   ) : null}
                 </div>
 
-                {/* v1.24.0: nomor WA pembeli — kunci riwayat pesanan (opsional). */}
+                {/* v1.24.0: nomor WA pembeli — kunci riwayat pesanan.
+                    demo-v2.5: wajib bawaan untuk semua game. */}
                 <div className="space-y-1.5">
                   <Label htmlFor="customerWa">
                     Nomor WhatsApp
                     <span className="ml-1.5 font-normal text-muted-foreground">
-                      (opsional)
+                      {waRequired ? "(wajib)" : "(opsional)"}
                     </span>
                   </Label>
                   <Input

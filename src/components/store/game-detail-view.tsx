@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { RouteLink } from "@/components/shared/route-link";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -20,6 +21,7 @@ import { useCatalog, type PublicCatalog } from "@/lib/queries";
 import type { Product } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { formatIdr } from "@/lib/format/idr";
+import { normalizeBuyerWhatsApp, prettyWa, readStoredWa } from "@/lib/format/phone";
 import {
   ArrowRight,
   ChevronRight,
@@ -57,6 +59,11 @@ export function GameDetailView({ slug }: { slug: string }) {
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
   const [activeArt, setActiveArt] = useState(0);
+  const [activeGroup, setActiveGroup] = useState<string | null>(null);
+  const [waValue, setWaValue] = useState(() => {
+    const stored = readStoredWa();
+    return stored ? prettyWa(stored) : "";
+  });
   const reducedMotion = useReducedMotion();
   const addItem = useCartStore((s) => s.addItem);
 
@@ -66,6 +73,8 @@ export function GameDetailView({ slug }: { slug: string }) {
     if (!data || !game) return [];
     const q = query.trim().toLowerCase();
     let list = data.products.filter((p) => p.gameId === game.id);
+    // demo-v2.5: hanya produk grup aktif (tab Diamond/Membership ala Itemku).
+    if (activeGroup) list = list.filter((p) => p.name === activeGroup);
     if (q) {
       list = list.filter(
         (p) =>
@@ -89,6 +98,17 @@ export function GameDetailView({ slug }: { slug: string }) {
   }, [data, game]);
   const selected =
     sortedByOrder.find((p) => p.id === selectedId) ?? sortedByOrder[0] ?? null;
+
+  // demo-v2.5: grup produk ala Itemku — tab "Diamond" / "Membership" dst.
+  // Diturunkan otomatis dari nama grup produk (product.name) game ini.
+  const groups = useMemo(
+    () => Array.from(new Set(sortedByOrder.map((p) => p.name))),
+    [sortedByOrder]
+  );
+  const grouped = useMemo(
+    () => (activeGroup ? sortedByOrder.filter((p) => p.name === activeGroup) : sortedByOrder),
+    [sortedByOrder, activeGroup]
+  );
 
   if (isPending) {
     return (
@@ -137,6 +157,8 @@ export function GameDetailView({ slug }: { slug: string }) {
 
   const maintenance = data.store.maintenanceMode;
   const orderFields = game.orderFields ?? [];
+  const waRequired = game.waRequired !== false;
+  const bgOpacity = game.backgroundOpacity ?? 50;
   // Galeri: thumbnail utama + galeri tambahan (konsisten, tanpa duplikat).
   const gallery = Array.from(
     new Set([game.thumbnail, ...(game.thumbnails ?? [])].filter((v): v is string => Boolean(v)))
@@ -179,17 +201,17 @@ export function GameDetailView({ slug }: { slug: string }) {
       id="main"
       className="relative mx-auto w-full max-w-[1400px] overflow-hidden px-4 pb-20 pt-6 sm:px-6 sm:pt-8"
     >
-      {/* Latar seni khas game — halus, tidak mengganggu pemesanan. */}
+      {/* Latar seni khas game — opacity diatur admin (default 50%). */}
       {game.background ? (
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-cover bg-center opacity-[0.16]"
-            style={{ backgroundImage: `url("${game.background}")` }}
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-cover bg-center"
+            style={{ backgroundImage: `url("${game.background}")`, opacity: bgOpacity / 100 }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-gradient-to-b from-background/40 via-background/70 to-background"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-gradient-to-b from-transparent via-background/25 to-background"
           />
         </>
       ) : null}
@@ -328,10 +350,44 @@ export function GameDetailView({ slug }: { slug: string }) {
                 {formatIdr(selected.priceIdr)}
               </p>
 
+              {/* Tab grup produk ala Itemku — Diamond / Membership / … */}
+              {groups.length > 1 ? (
+                <div
+                  role="tablist"
+                  aria-label="Jenis produk"
+                  className="no-scrollbar mt-5 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+                >
+                  {[null, ...groups].map((g) => {
+                    const active = activeGroup === g;
+                    return (
+                      <button
+                        key={g ?? "semua"}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => {
+                          setActiveGroup(g);
+                          setSelectedId(null);
+                        }}
+                        className={cn(
+                          "shrink-0 rounded-full border px-4 py-1.5 text-[13px] font-bold transition-all duration-150",
+                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                          active
+                            ? "border-primary bg-primary text-primary-foreground shadow-[0_0_18px_-6px_rgba(245,179,1,0.6)]"
+                            : "border-border bg-[#101a30] text-muted-foreground hover:border-primary/50 hover:text-primary"
+                        )}
+                      >
+                        {g ?? "Semua"}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+
               {/* Chip nominal — terpilih amber dengan glow, ala mockup. */}
               <p className="mt-5 text-sm font-semibold">Pilih Nominal</p>
               <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {sortedByOrder.slice(0, 12).map((p) => {
+                {grouped.slice(0, 12).map((p) => {
                   const active = p.id === selected.id;
                   return (
                     <button
@@ -420,6 +476,32 @@ export function GameDetailView({ slug }: { slug: string }) {
               Masukkan {orderFields.map((f) => f.label).join(" dan ") || "data akun"}{" "}
               {game.name} kamu — isian ini ikut terbawa ke lembar pesanan.
             </p>
+
+            {/* Nomor WhatsApp — kolom bawaan, wajib di semua game.
+                Admin tidak bisa mengubah; hanya developer (per game). */}
+            {waRequired ? (
+              <div className="mt-3.5">
+                <Label htmlFor="wa-input" className="text-xs">
+                  Nomor WhatsApp <span className="text-primary">*</span>
+                  <span className="ml-1 font-normal text-muted-foreground">(wajib)</span>
+                </Label>
+                <Input
+                  id="wa-input"
+                  value={waValue}
+                  onChange={(e) => setWaValue(e.target.value)}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="08xx-xxxx-xxxx"
+                  aria-label="Nomor WhatsApp (wajib)"
+                  className="mt-1.5 h-11 rounded-xl border-border bg-[#0c1322]"
+                />
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  Wajib bawaan semua game — dipakai admin mengonfirmasi pesanan &amp;
+                  membuka riwayat di halaman Lacak.
+                </p>
+              </div>
+            ) : null}
             {orderFields.length > 0 ? (
               <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
                 {orderFields.map((f) => (
@@ -563,6 +645,7 @@ export function GameDetailView({ slug }: { slug: string }) {
         store={data.store}
         template={data.checkoutTemplate}
         initialFieldValues={fieldValues}
+        initialCustomerWa={waValue}
         quantity={orderTarget?.product?.id === selected?.id ? qty : 1}
         open={orderTarget !== null}
         onOpenChange={(open) => {

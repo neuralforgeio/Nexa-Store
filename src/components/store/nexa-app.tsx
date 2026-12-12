@@ -339,7 +339,7 @@ function AdminSectionView({
     case "games":
       return (
         <SectionBoundary name="admin:games">
-          <AdminGames />
+          <AdminGames role={role} />
         </SectionBoundary>
       );
     case "categories":

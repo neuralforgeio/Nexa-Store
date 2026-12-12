@@ -37,7 +37,7 @@ import { toast } from "sonner";
 
 type DraftState = { games: Game[] };
 
-export function AdminGames() {
+export function AdminGames({ role }: { role?: "ADMIN" | "DEVELOPER" }) {
   const { data, isPending, isError, refetch } = useManagementCatalog(true);
   const qc = useQueryClient();
   const [draft, setDraft] = useState<DraftState | null>(null);
@@ -157,6 +157,7 @@ export function AdminGames() {
 
       <GameEditor
         editing={editing}
+        role={role}
         categories={data.categories}
         existingSlugs={new Set(working.map((g) => g.slug))}
         existingIds={new Set(working.map((g) => g.id))}
@@ -200,6 +201,7 @@ export function AdminGames() {
 
 function GameEditor({
   editing,
+  role,
   categories,
   existingSlugs,
   existingIds,
@@ -207,6 +209,7 @@ function GameEditor({
   onSave,
 }: {
   editing: Game | "new" | null;
+  role?: "ADMIN" | "DEVELOPER";
   categories: Array<{ id: string; name: string; enabled: boolean }>;
   existingSlugs: Set<string>;
   existingIds: Set<string>;
@@ -227,6 +230,12 @@ function GameEditor({
   const [gallery, setGallery] = useState<string[]>([]);
   const [background, setBackground] = useState<string | undefined>(undefined);
   const [editorTarget, setEditorTarget] = useState<"thumbnail" | "gallery" | "background">("thumbnail");
+  // demo-v2.5: wajib kolom WA (default ON; hanya developer dapat mengubah),
+  // opacity latar (default 50), dan URL mentah galeri/latar.
+  const [waRequired, setWaRequired] = useState(true);
+  const [bgOpacity, setBgOpacity] = useState(50);
+  const [galleryUrl, setGalleryUrl] = useState("");
+  const [bgUrl, setBgUrl] = useState("");
   const [enabled, setEnabled] = useState(true);
   const [sortOrder, setSortOrder] = useState("1");
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
@@ -291,6 +300,10 @@ function GameEditor({
       setThumbUrlDraft("");
       setGallery([]);
       setBackground(undefined);
+      setWaRequired(true);
+      setBgOpacity(50);
+      setGalleryUrl("");
+      setBgUrl("");
       setUrlDraft("");
       setProbe(null);
       setEnabled(true);
@@ -306,6 +319,10 @@ function GameEditor({
       setThumbUrlDraft(current.thumbnail && /^https?:\/\//i.test(current.thumbnail) ? current.thumbnail : "");
       setGallery(current.thumbnails ?? []);
       setBackground(current.background);
+      setWaRequired(current.waRequired !== false);
+      setBgOpacity(current.backgroundOpacity ?? 50);
+      setGalleryUrl("");
+      setBgUrl("");
       setUrlDraft(current.image && /^https?:\/\//i.test(current.image) ? current.image : "");
       setProbe(null);
       setEnabled(current.enabled);
@@ -341,6 +358,8 @@ function GameEditor({
       ...(thumbnail ? { thumbnail } : {}),
       ...(gallery.length > 0 ? { thumbnails: gallery } : {}),
       ...(background ? { background } : {}),
+      backgroundOpacity: bgOpacity,
+      waRequired,
       categoryIds,
       orderFieldSchema: fields,
       enabled,
@@ -590,38 +609,71 @@ function GameEditor({
                   </button>
                 </div>
               ))}
-              {gallery.length < 6 ? (
-                <label className="flex h-[72px] w-[115px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary">
-                  <ImagePlus aria-hidden="true" className="h-4 w-4" />
-                  <span className="text-[10px] font-medium">Tambah gambar</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    aria-label="Tambah gambar galeri"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      e.target.value = "";
-                      if (file) pickThumbUpload(file, "gallery");
-                    }}
-                  />
-                </label>
-              ) : null}
+            </div>
+            {/* demo-v2.5: galeri via URL gambar (hemat penyimpanan) — pasang
+                langsung ATAU potong dulu (crop/putar/balik) di editor. */}
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Link2 aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={galleryUrl}
+                  onChange={(e) => setGalleryUrl(e.target.value)}
+                  inputMode="url"
+                  spellCheck={false}
+                  placeholder="Tempel URL gambar galeri (jpg, png, webp…)"
+                  aria-label="URL gambar galeri"
+                  className="h-9 pl-8 text-xs"
+                />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!/^https?:\/\/\S+$/i.test(galleryUrl.trim()) || gallery.length >= 6}
+                onClick={() => {
+                  const url = galleryUrl.trim();
+                  setGalleryUrl("");
+                  // Pasang langsung tanpa potong — URL disimpan apa adanya.
+                  setGallery((prev) => (prev.length >= 6 ? prev : [...prev, url]));
+                  toast.success("Gambar galeri terpasang (URL)");
+                }}
+              >
+                Pasang
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!/^https?:\/\/\S+$/i.test(galleryUrl.trim()) || gallery.length >= 6}
+                onClick={() => {
+                  const url = galleryUrl.trim();
+                  setEditorTarget("gallery");
+                  setThumbEditorSrc(url);
+                }}
+              >
+                Potong
+              </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Gambar galeri tampil berurutan di rail kiri halaman detail — konsisten, tidak berubah-ubah.
-              Thumbnail utama selalu menjadi gambar pertama.
+              Galeri tampil di rail kiri halaman detail. Input via URL — &quot;Pasang&quot; pakai
+              URL apa adanya (hemat penyimpanan), &quot;Potong&quot; membuka editor crop/flip/putar.
+              Thumbnail utama selalu gambar pertama.
             </p>
           </div>
 
-          {/* demo-v2.1: latar seni khas game — halaman detail (subtle). */}
+          {/* demo-v2.5: latar via URL + slider opacity (default 50%). */}
           <div className="space-y-1.5">
             <Label>Latar halaman detail (opsional)</Label>
-            <div className="flex flex-wrap items-start gap-4">
+            <div className="space-y-2.5">
               <div className="relative">
                 <div className="flex h-[64px] w-[160px] items-center justify-center overflow-hidden rounded-xl border bg-card shadow-card">
                   {background ? (
-                    <img src={background} alt="Latar detail" className="h-full w-full object-cover opacity-80" />
+                    <img
+                      src={background}
+                      alt="Latar detail"
+                      className="h-full w-full object-cover"
+                      style={{ opacity: bgOpacity / 100 }}
+                    />
                   ) : (
                     <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                       latar
@@ -629,39 +681,84 @@ function GameEditor({
                   )}
                 </div>
               </div>
-              <div className="min-w-[220px] flex-1 space-y-2">
-                <div className="flex flex-wrap gap-2">
-                  <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent">
-                    <ImagePlus aria-hidden="true" className="h-3.5 w-3.5" />
-                    {background ? "Ganti latar" : "Unggah latar"}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="sr-only"
-                      aria-label="Unggah latar detail game"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = "";
-                        if (file) pickThumbUpload(file, "background");
-                      }}
-                    />
-                  </label>
-                  {background ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="gap-1 text-muted-foreground"
-                      onClick={() => setBackground(undefined)}
-                    >
-                      <X aria-hidden="true" className="h-3.5 w-3.5" />
-                      Hapus latar
-                    </Button>
-                  ) : null}
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Link2 aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={bgUrl}
+                    onChange={(e) => setBgUrl(e.target.value)}
+                    inputMode="url"
+                    spellCheck={false}
+                    placeholder="Tempel URL gambar latar (jpg, png, webp…)"
+                    aria-label="URL latar detail game"
+                    className="h-9 pl-8 text-xs"
+                  />
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Latar ditampilkan samar di belakang halaman detail game — jangan terlalu mencolok
-                  agar tidak mengganggu pemesanan.
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!/^https?:\/\/\S+$/i.test(bgUrl.trim())}
+                  onClick={() => {
+                    setBackground(bgUrl.trim());
+                    setBgUrl("");
+                    toast.success("Latar terpasang (URL)");
+                  }}
+                >
+                  Pasang
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!/^https?:\/\/\S+$/i.test(bgUrl.trim())}
+                  onClick={() => {
+                    setEditorTarget("background");
+                    setThumbEditorSrc(bgUrl.trim());
+                  }}
+                >
+                  Potong
+                </Button>
+                {background ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1 text-muted-foreground"
+                    onClick={() => {
+                      setBackground(undefined);
+                      setBgUrl("");
+                    }}
+                  >
+                    <X aria-hidden="true" className="h-3.5 w-3.5" />
+                    Hapus
+                  </Button>
+                ) : null}
+              </div>
+              {/* Slider opacity latar — default 50%. */}
+              <div className="rounded-lg border bg-card/60 px-3.5 py-3">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="bg-opacity" className="text-xs">
+                    Opacity latar
+                  </Label>
+                  <span className="font-mono text-xs font-bold tabular text-primary">
+                    {bgOpacity}%
+                  </span>
+                </div>
+                <input
+                  id="bg-opacity"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={bgOpacity}
+                  onChange={(e) => setBgOpacity(Number(e.target.value))}
+                  aria-label="Opacity latar halaman detail"
+                  className="mt-2 w-full accent-[var(--primary)]"
+                />
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  Terangkan (naikkan) atau redupkan (turunkan) tampilan latar di halaman
+                  detail game. Default 50%.
                 </p>
               </div>
             </div>
@@ -698,6 +795,27 @@ function GameEditor({
               </div>
             </div>
           ) : null}
+
+          {/* demo-v2.5: kolom Nomor WhatsApp — bawaan wajib semua game.
+              Admin tidak bisa mengubah; hanya developer. */}
+          <div className="flex items-center justify-between gap-3 rounded-lg border bg-card/60 px-3.5 py-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">
+                Nomor WhatsApp (wajib — bawaan)
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                {role === "DEVELOPER"
+                  ? "Kamu dapat mematikannya untuk game ini."
+                  : "Tidak bisa diubah Admin — hanya Developer yang dapat mengubahnya."}
+              </p>
+            </div>
+            <Switch
+              checked={waRequired}
+              aria-label="Wajibkan kolom Nomor WhatsApp"
+              disabled={role !== "DEVELOPER"}
+              onCheckedChange={setWaRequired}
+            />
+          </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -814,6 +932,7 @@ function GameEditor({
             });
           } else if (editorTarget === "background") {
             setBackground(dataUri);
+            setBgUrl("");
             toast.success("Latar detail terpasang", {
               description: "Tampil samar di halaman detail game. Simpan draft lalu sinkronkan.",
             });

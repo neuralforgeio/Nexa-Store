@@ -61,6 +61,9 @@ const gameSchema = z.object({
     .max(600_000)
     .refine(imageRefine.refine, { message: imageRefine.message })
     .optional(),
+  // demo-v2.5: opacity latar (0-100, default 50) + wajib kolom WA (default true).
+  backgroundOpacity: z.number().int().min(0).max(100).optional(),
+  waRequired: z.boolean().optional(),
   categoryIds: z.array(z.string().min(1)),
   orderFieldSchema: z.array(orderFieldSchema),
   enabled: z.boolean(),

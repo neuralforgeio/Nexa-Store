@@ -28,6 +28,10 @@ export type Game = {
   thumbnails?: string[];
   /** demo-v2.1: latar seni khas game untuk halaman detail (subtle, dikendalikan admin). */
   background?: string;
+  /** demo-v2.5: opacity latar detail (0-100), default 50. */
+  backgroundOpacity?: number;
+  /** demo-v2.5: wajibkan kolom Nomor WA (bawaan true; hanya developer dapat mematikan). */
+  waRequired?: boolean;
   categoryIds: string[];
   orderFieldSchema: OrderField[];
   enabled: boolean;

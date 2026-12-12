@@ -37,8 +37,18 @@ const INITIAL: EditorState = { rot: 0, flipH: false, flipV: false, zoom: 1, offX
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    // demo-v2.5: sumber bisa URL eksternal — crossOrigin diperlukan agar
+    // kanvas tidak ter-taint (toDataURL melempar SecurityError tanpa ini).
+    if (/^https?:\/\//i.test(src)) img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Gambar tidak dapat dibaca."));
+    img.onerror = () =>
+      reject(
+        new Error(
+          /^https?:\/\//i.test(src)
+            ? "Gambar tidak dapat dibaca (server tidak mengizinkan akses lintas domain). Coba \"Pasang\" tanpa potong, atau gunakan sumber lain."
+            : "Gambar tidak dapat dibaca."
+        )
+      );
     img.src = src;
   });
 }
