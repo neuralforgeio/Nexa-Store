@@ -611,26 +611,26 @@
       }
     },
     "2026-12-12": {
-      "views": 50,
+      "views": 52,
       "uniques": 9,
       "byPath": {
-        "/": 24,
+        "/": 25,
         "/games/free-fire": 4,
         "/login": 6,
         "/games/roblox": 2,
         "/games/magic-chees": 4,
         "/track": 2,
-        "/games": 5,
+        "/games": 6,
         "/admin/games": 1,
         "/games/ff-max": 1,
         "/games/pubg": 1
       },
       "byReferrer": {
-        "langsung": 48,
+        "langsung": 50,
         "vercel.com": 2
       },
       "byDevice": {
-        "desktop": 39,
+        "desktop": 41,
         "mobile": 11
       },
       "events": {
@@ -733,8 +733,6 @@
     "becb80dd0c11c9a2218a50d8": "2026-12-12"
   },
   "recent": [
-    1792670658487,
-    1792670755978,
     1792670755978,
     1792670755978,
     1792747385680,
@@ -1132,6 +1130,8 @@
     1797073501476,
     1797073501476,
     1797074485649,
-    1797074485649
+    1797074485649,
+    1797074564846,
+    1797074564846
   ]
 }
