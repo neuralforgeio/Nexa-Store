@@ -271,7 +271,10 @@ export const orderRecordSchema = z.object({
   history: z.array(orderHistorySchema).max(30),
   // v1.26.0: voucher yang dipakai (opsional — pesanan lama tetap valid).
   // subtotal = total sebelum potongan voucher; total = yang dibayar.
-  subtotal: z.number().int().min(0).optional(),
+  // FIX demo-v2.4: null diterima — sebelumnya route menulis subtotal:null
+  // untuk pesanan tanpa voucher sehingga SELURUH file gagal validasi dan
+  // pesanan tidak pernah tersimpan (tidak masuk lacak/Telegram/dashboard).
+  subtotal: z.number().int().min(0).nullable().optional(),
   voucher: z
     .object({
       code: z.string().regex(/^[A-Z0-9]{3,16}$/),

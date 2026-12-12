@@ -28,7 +28,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatIdr } from "@/lib/format/idr";
 import { POLL_DURATIONS, POLL_MAX_OPTIONS, type PublicPoll } from "@/lib/polls/schema";
-import { Check, ImagePlus, Loader2, Trash2, Video, X } from "lucide-react";
+import { Check, ImagePlus, Link2, Loader2, Trash2, Video, X } from "lucide-react";
 
 /**
  * Konsol Polling (demo-v2.2) — admin & developer:
@@ -90,6 +90,7 @@ export function AdminPolling() {
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState<string[]>(["", ""]);
   const [media, setMedia] = useState<{ type: "image" | "video"; data: string } | null>(null);
+  const [mediaUrl, setMediaUrl] = useState("");
   const [duration, setDuration] = useState<string>("1440");
   const [deleteTarget, setDeleteTarget] = useState<AdminPoll | null>(null);
   const [deleteAll, setDeleteAll] = useState(false);
@@ -124,6 +125,7 @@ export function AdminPolling() {
       setQuestion("");
       setOptions(["", ""]);
       setMedia(null);
+      setMediaUrl("");
       setDuration("1440");
       void queryClient.invalidateQueries({ queryKey: ["admin-polls"] });
     },
@@ -199,54 +201,93 @@ export function AdminPolling() {
                 </Button>
               </div>
             ) : (
-              <div className="flex flex-wrap gap-2">
-                <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent">
-                  <ImagePlus className="h-3.5 w-3.5" />
-                  Gambar
-                  <input
-                    ref={imgRef}
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    aria-label="Unggah gambar polling"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      e.target.value = "";
-                      if (!f) return;
-                      try {
-                        setMedia({ type: "image", data: await fileToDataUri(f, MAX_IMAGE_MB, "image") });
-                      } catch (err) {
-                        toast.error((err as Error).message);
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap gap-2">
+                  <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent">
+                    <ImagePlus className="h-3.5 w-3.5" />
+                    Gambar
+                    <input
+                      ref={imgRef}
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      aria-label="Unggah gambar polling"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!f) return;
+                        try {
+                          setMedia({ type: "image", data: await fileToDataUri(f, MAX_IMAGE_MB, "image") });
+                          setMediaUrl("");
+                        } catch (err) {
+                          toast.error((err as Error).message);
+                        }
+                      }}
+                    />
+                  </label>
+                  <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent">
+                    <Video className="h-3.5 w-3.5" />
+                    Video
+                    <input
+                      ref={vidRef}
+                      type="file"
+                      accept="video/*"
+                      className="sr-only"
+                      aria-label="Unggah video polling"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!f) return;
+                        try {
+                          setMedia({ type: "video", data: await fileToDataUri(f, MAX_VIDEO_MB, "video") });
+                          setMediaUrl("");
+                        } catch (err) {
+                          toast.error((err as Error).message);
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+                {/* Media via tautan — hemat penyimpanan perangkat. */}
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Link2 aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={mediaUrl}
+                      onChange={(e) => setMediaUrl(e.target.value)}
+                      inputMode="url"
+                      spellCheck={false}
+                      placeholder="Atau tempel tautan gambar/video (jpg, png, mp4, webm…)"
+                      aria-label="Tautan media polling"
+                      className="h-9 pl-8 text-xs"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!/^https?:\/\/\S+$/i.test(mediaUrl.trim())}
+                    onClick={() => {
+                      const url = mediaUrl.trim();
+                      if (!/^https?:\/\/\S+$/i.test(url)) {
+                        toast.error("Tautan harus URL http(s).");
+                        return;
                       }
+                      const isVideo = /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(url);
+                      setMedia({ type: isVideo ? "video" : "image", data: url });
+                      toast.success("Tautan media terpasang", {
+                        description: isVideo ? "Video" : "Gambar",
+                      });
                     }}
-                  />
-                </label>
-                <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent">
-                  <Video className="h-3.5 w-3.5" />
-                  Video
-                  <input
-                    ref={vidRef}
-                    type="file"
-                    accept="video/*"
-                    className="sr-only"
-                    aria-label="Unggah video polling"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      e.target.value = "";
-                      if (!f) return;
-                      try {
-                        setMedia({ type: "video", data: await fileToDataUri(f, MAX_VIDEO_MB, "video") });
-                      } catch (err) {
-                        toast.error((err as Error).message);
-                      }
-                    }}
-                  />
-                </label>
+                  >
+                    Pasang tautan
+                  </Button>
+                </div>
               </div>
             )}
             <p className="text-xs text-muted-foreground">
-              Gambar maks {MAX_IMAGE_MB} MB · video maks {MAX_VIDEO_MB} MB. Pengguna bisa membuka
-              media fullscreen dari toast.
+              Upload: gambar maks {MAX_IMAGE_MB} MB · video maks {MAX_VIDEO_MB} MB. Atau pakai
+              tautan ( hemat penyimpanan perangkat). Pengguna bisa membuka media fullscreen.
             </p>
           </div>
 
