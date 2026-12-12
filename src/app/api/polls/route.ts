@@ -82,8 +82,13 @@ export async function POST(req: NextRequest) {
     return { polls: file.polls.map((p) => (p.id === pollId ? next : p)) };
   });
 
-  if (!outcome.ok) {
-    return jsonError(outcome.status as 404 | 409, "poll", outcome.message);
+  // Cast me-reset penyempitan tipe TS (penugasan di dalam callback tidak
+  // terlacak control-flow analysis).
+  const result = outcome as
+    | { ok: true; poll: PollRecord }
+    | { ok: false; status: number; message: string };
+  if (!result.ok) {
+    return jsonError(result.status as 404 | 409, "poll", result.message);
   }
-  return jsonOk({ poll: toPublicPoll(outcome.poll) });
+  return jsonOk({ poll: toPublicPoll(result.poll) });
 }
